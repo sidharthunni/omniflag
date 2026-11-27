@@ -66,21 +66,42 @@ const state = {
   visualizer: null
 };
 
+function setText(id, text) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = text;
+}
+
 // Initialize Application
 document.addEventListener('DOMContentLoaded', () => {
-  // 1. Render Icons
-  renderStaticIcons();
-
-  // 2. Initialize Three.js 3D Canvas
-  if (typeof TelemetryVisualizer !== 'undefined') {
-    state.visualizer = new TelemetryVisualizer('threeCanvas');
+  try {
+    // 1. Setup Event Handlers FIRST so buttons are immediately responsive
+    setupEventListeners();
+  } catch (e) {
+    console.error("Error setting up event listeners:", e);
   }
 
-  // 3. Render Initial Bayesian SVG Curves
-  updateChartsAndMetrics();
+  try {
+    // 2. Render Icons
+    renderStaticIcons();
+  } catch (e) {
+    console.error("Error rendering static icons:", e);
+  }
 
-  // 4. Setup Event Handlers
-  setupEventListeners();
+  try {
+    // 3. Render Initial Bayesian SVG Curves & Metrics
+    updateChartsAndMetrics();
+  } catch (e) {
+    console.error("Error updating charts and metrics:", e);
+  }
+
+  try {
+    // 4. Initialize Three.js 3D Canvas
+    if (typeof TelemetryVisualizer !== 'undefined') {
+      state.visualizer = new TelemetryVisualizer('threeCanvas');
+    }
+  } catch (e) {
+    console.error("Error initializing 3D visualizer:", e);
+  }
 
   logTerminal("OmniFlag Cockpit initialized. Connecting to Flagsmith MCP Server...");
   logTerminal("Active Experiment: 'ai_routing_engine' (3 Multivariate Arms).", "success");
@@ -102,23 +123,27 @@ function updateChartsAndMetrics() {
   const ens = state.variants.variant_ensemble;
 
   // Speculative Winner Card
-  document.getElementById('specCvr').textContent = `${(spec.cvr * 100).toFixed(1)}%`;
-  document.getElementById('specUplift').textContent = `+${(spec.uplift * 100).toFixed(1)}%`;
-  document.getElementById('specWinProb').textContent = `${(spec.winProb * 100).toFixed(1)}%`;
-  document.getElementById('specImpressions').textContent = `${spec.impressions.toLocaleString()} reqs`;
+  setText('specCvr', `${(spec.cvr * 100).toFixed(1)}%`);
+  setText('specUplift', `+${(spec.uplift * 100).toFixed(1)}%`);
+  setText('specWinProb', `${(spec.winProb * 100).toFixed(1)}% Win Chance`);
+  setText('specImpressions', `${spec.impressions.toLocaleString()} reqs`);
 
   // Control Card
-  document.getElementById('ctrlCvr').textContent = `${(ctrl.cvr * 100).toFixed(1)}%`;
-  document.getElementById('ctrlImpressions').textContent = `${ctrl.impressions.toLocaleString()} reqs`;
+  setText('ctrlCvr', `${(ctrl.cvr * 100).toFixed(1)}%`);
+  setText('ctrlImpressions', `${ctrl.impressions.toLocaleString()} reqs`);
 
   // Ensemble Card
-  document.getElementById('ensCvr').textContent = `${(ens.cvr * 100).toFixed(1)}%`;
-  document.getElementById('ensUplift').textContent = `+${(ens.uplift * 100).toFixed(1)}%`;
-  document.getElementById('ensImpressions').textContent = `${ens.impressions.toLocaleString()} reqs`;
+  setText('ensCvr', `${(ens.cvr * 100).toFixed(1)}%`);
+  setText('ensUplift', `+${(ens.uplift * 100).toFixed(1)}%`);
+  setText('ensImpressions', `${ens.impressions.toLocaleString()} reqs`);
 
   // Render Posterior Density Curves
-  if (typeof BayesianChartRenderer !== 'undefined') {
-    BayesianChartRenderer.renderPosteriorCurves(state.variants, 'posteriorChart');
+  try {
+    if (typeof BayesianChartRenderer !== 'undefined') {
+      BayesianChartRenderer.renderPosteriorCurves(state.variants, 'posteriorChart');
+    }
+  } catch (e) {
+    console.error("Error rendering posterior curves:", e);
   }
 }
 
