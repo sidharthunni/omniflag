@@ -21,6 +21,7 @@ class OmniAnimations {
     this.initPixelReveal();
     this.initAmbientCursorGlow();
     this.initHero3DGateway();
+    this.initTaglineReveal();
   }
 
   /**
@@ -375,6 +376,47 @@ class OmniAnimations {
         el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
       });
     });
+  }
+
+  /**
+   * 9. B11 Mandatory Tagline Word-by-Word Scroll Reveal
+   * Conforms to Landing Page Design standard:
+   * Words begin in muted 30% opacity, and sweep to 100% white on scroll entrance.
+   */
+  static initTaglineReveal() {
+    const tagline = document.getElementById('taglineRevealText');
+    if (!tagline) return;
+
+    // Wrap words in span.tagline-word if not already wrapped
+    if (!tagline.querySelector('.tagline-word')) {
+      const rawText = tagline.textContent.trim();
+      const words = rawText.split(/\s+/);
+      tagline.innerHTML = words.map(word => `<span class="tagline-word">${word}</span> `).join('');
+    }
+
+    const wordSpans = tagline.querySelectorAll('.tagline-word');
+    if (!wordSpans.length) return;
+
+    if (!('IntersectionObserver' in window)) {
+      // Fallback: reveal immediately
+      wordSpans.forEach(span => span.classList.add('revealed'));
+      return;
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          wordSpans.forEach((span, idx) => {
+            setTimeout(() => {
+              span.classList.add('revealed');
+            }, idx * 40);
+          });
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.2 });
+
+    observer.observe(tagline);
   }
 }
 

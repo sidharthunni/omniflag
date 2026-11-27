@@ -23,12 +23,37 @@
   --color-ruby: #EF4444;
   --color-purple: #8B5CF6;
   
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+  /* Typography conforming to Landing Page Design standard */
+  --font-sans: 'Geist', 'Manrope', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: 'Geist Mono', 'Fira Code', monospace;
+  
+  /* Strict spacing scale: 0, 2, 4, 8, 12, 16, 24, 32, 40, 48, 64, 80, 96 */
+  --space-0: 0px;
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-40: 40px;
+  --space-48: 48px;
+  --space-64: 64px;
+  --space-80: 80px;
+  --space-96: 96px;
+
+  /* Nested radius tokens: inner = outer - gap */
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 16px;
+  --radius-inner-4: 4px; /* 16px - 12px gap = 4px */
+  --radius-inner-8: 8px; /* 16px - 8px gap = 8px */
   --radius-full: 9999px;
+
+  /* Standard Motion Curve */
+  --ease-base: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-layout: 500ms;
+  --duration-hover: 300ms;
   
   --shadow-card: 0 4px 24px -2px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--border-subtle);
   --shadow-glow: 0 0 30px -5px var(--color-cyan-glow);
@@ -38,6 +63,16 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  text-wrap: balance;
+  font-weight: 600;
+}
+
+p, span, li {
+  text-wrap: pretty;
+  hyphens: none;
 }
 
 body {
@@ -853,15 +888,18 @@ body {
 }
 
 .hero-headline {
-  font-size: clamp(32px, 5vw, 54px);
-  font-weight: 800;
+  font-size: clamp(34px, 5.2vw, 56px);
+  font-weight: 700;
   letter-spacing: -0.03em;
-  line-height: 1.15;
+  line-height: 1.12;
   color: #FFFFFF;
+  max-width: 680px;
+  margin: 0 auto;
+  text-wrap: balance;
 }
 
 .gradient-text {
-  background: linear-gradient(135deg, #06B6D4 0%, #10B981 100%);
+  background: linear-gradient(90deg, #FFFFFF 0%, #9B9B9B 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -882,12 +920,101 @@ body {
   line-height: 1.6;
   max-width: 680px;
   margin: 0 auto 36px auto;
+  text-wrap: pretty;
+  hyphens: none;
 }
 
 .hero-cta-group {
   display: flex;
   justify-content: center;
   gap: 16px;
+}
+
+/* =========================================================================
+   B11 MANDATORY TAGLINE REVEAL SECTION (Landing Page Design System)
+   ========================================================================= */
+.tagline-reveal-section {
+  text-align: center;
+  max-width: 860px;
+  margin: 36px auto 56px auto;
+  padding: 40px 28px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+}
+
+.tagline-pill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  background: rgba(6, 182, 212, 0.08);
+  border: 1px solid rgba(6, 182, 212, 0.25);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-cyan);
+  margin-bottom: 24px;
+}
+
+.tagline-reveal-text {
+  font-size: clamp(22px, 3.2vw, 34px);
+  font-weight: 600;
+  line-height: 1.38;
+  letter-spacing: -0.02em;
+  color: #FFFFFF;
+  margin-bottom: 28px;
+  text-wrap: balance;
+}
+
+.tagline-word {
+  display: inline-block;
+  opacity: 0.28;
+  transform: translateY(3px);
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.tagline-word.revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.tagline-proof-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
+}
+
+.tagline-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tagline-metric-val {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--color-emerald);
+}
+
+.tagline-metric-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.tagline-divider {
+  width: 1px;
+  height: 28px;
+  background: var(--border-subtle);
 }
 
 /* Business Problem & ROI Grid */
@@ -981,10 +1108,10 @@ body {
   border-color: var(--color-cyan);
 }
 
-.stack-card.card-t1 { border-top: 3px solid var(--color-emerald); }
-.stack-card.card-t2 { border-top: 3px solid var(--color-amber); }
-.stack-card.card-t3 { border-top: 3px solid var(--color-cyan); }
-.stack-card.card-t4 { border-top: 3px solid var(--color-purple); }
+.stack-card.card-t1 .stack-card-badge { color: var(--color-emerald); }
+.stack-card.card-t2 .stack-card-badge { color: var(--color-amber); }
+.stack-card.card-t3 .stack-card-badge { color: var(--color-cyan); }
+.stack-card.card-t4 .stack-card-badge { color: var(--color-purple); }
 
 .stack-card-badge {
   font-size: 10px;
@@ -1017,4 +1144,97 @@ body {
   color: var(--color-emerald);
   padding-top: 10px;
   border-top: 1px solid var(--border-subtle);
+}
+
+/* =========================================================================
+   RESPONSIVE DESIGN SYSTEM (Down to 390px Mobile Viewport)
+   ========================================================================= */
+@media (max-width: 960px) {
+  .cockpit-container {
+    padding: 16px 16px 64px 16px;
+  }
+  
+  .top-nav {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 14px 16px;
+  }
+
+  .nav-view-switcher {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    width: 100%;
+    scrollbar-width: none;
+  }
+  .nav-view-switcher::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nav-status-cluster {
+    justify-content: flex-end;
+  }
+
+  .hero-grid,
+  .dual-column-layout,
+  .roi-grid,
+  .metrics-row {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .three-canvas-container {
+    height: 300px;
+  }
+
+  .card-stack-container {
+    height: 320px;
+  }
+  
+  .stack-card {
+    width: 220px;
+    height: 220px;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero-headline {
+    font-size: 28px;
+    line-height: 1.15;
+  }
+
+  .hero-subtext {
+    font-size: 14px;
+  }
+
+  .hero-cta-group {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .tagline-reveal-section {
+    padding: 28px 16px;
+    margin: 24px auto 40px auto;
+  }
+
+  .tagline-reveal-text {
+    font-size: 20px;
+  }
+
+  .tagline-proof-row {
+    gap: 16px;
+  }
+
+  .tagline-divider {
+    display: none;
+  }
+
+  .tagline-metric {
+    width: 45%;
+    text-align: center;
+  }
+
+  .hero-interactive-box {
+    max-width: 100% !important;
+  }
 }

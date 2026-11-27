@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>OmniFlag | The Autonomous Flagsmith Experimentation & Reliability Suite</title>
   
-  <!-- Fonts -->
+  <!-- Fonts: Geist, Geist Mono, Manrope conforming to Landing Page Design standard -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
   
   <!-- Three.js from CDN for 3D WebGL Telemetry Canvas -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -109,14 +109,45 @@
         </div>
 
         <div class="hero-cta-group">
-          <button id="heroLaunchCockpitBtn" class="btn-primary magnetic-btn" style="padding: 14px 26px; font-size: 14px;">
+          <button id="heroLaunchCockpitBtn" class="btn-primary magnetic-btn" style="padding: 12px 24px; font-size: 14px;">
             <span data-icon="play"></span> Launch Live Telemetry Cockpit
           </button>
-          <a href="https://github.com/sidharthunni/omniflag" target="_blank" rel="noopener noreferrer" class="btn-secondary magnetic-btn" style="padding: 14px 24px; font-size: 14px; text-decoration: none;">
+          <a href="https://github.com/sidharthunni/omniflag" target="_blank" rel="noopener noreferrer" class="btn-secondary magnetic-btn" style="padding: 12px 24px; font-size: 14px; text-decoration: none;">
             <span data-icon="code"></span> View GitHub Repository ↗
           </a>
         </div>
       </div>
+
+      <!-- B11 Mandatory Tagline Reveal Section (Landing Page Design System) -->
+      <section class="tagline-reveal-section">
+        <div class="tagline-pill-badge">
+          <span class="pulse-dot"></span> AUTONOMOUS RELIABILITY STANDARD
+        </div>
+        <h2 class="tagline-reveal-text" id="taglineRevealText">
+          Ship fearlessly without ever breaking production. OmniFlag unites Bayesian mathematical rigor, sub-300ms autonomous sentry rollbacks, and self-hosted infrastructure into a single unified enterprise experimentation cockpit.
+        </h2>
+        <div class="tagline-proof-row">
+          <div class="tagline-metric">
+            <span class="tagline-metric-val">98.4%</span>
+            <span class="tagline-metric-label">Posterior Win Confidence</span>
+          </div>
+          <div class="tagline-divider"></div>
+          <div class="tagline-metric">
+            <span class="tagline-metric-val">&lt; 300ms</span>
+            <span class="tagline-metric-label">Automated Canary Rollback</span>
+          </div>
+          <div class="tagline-divider"></div>
+          <div class="tagline-metric">
+            <span class="tagline-metric-val">90.6%</span>
+            <span class="tagline-metric-label">Flag Debt Reduction</span>
+          </div>
+          <div class="tagline-divider"></div>
+          <div class="tagline-metric">
+            <span class="tagline-metric-val">100%</span>
+            <span class="tagline-metric-label">Local & Open Source</span>
+          </div>
+        </div>
+      </section>
 
       <!-- Business Problem & ROI Impact Grid -->
       <div class="roi-grid" style="margin-bottom: 40px;">
