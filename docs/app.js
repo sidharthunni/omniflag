@@ -225,6 +225,66 @@ function setupEventListeners() {
   if (createPrBtn) {
     createPrBtn.addEventListener('click', stageGitHubPR);
   }
+
+  // Multi-View Navigation Switcher
+  const switchView = (targetView, targetSection = null) => {
+    document.querySelectorAll('.nav-tab').forEach(t => {
+      t.classList.toggle('active', t.getAttribute('data-view') === targetView);
+    });
+
+    const overviewEl = document.getElementById('viewOverview');
+    const cockpitEl = document.getElementById('viewCockpit');
+
+    if (targetView === 'overview') {
+      if (overviewEl) overviewEl.classList.add('active');
+      if (cockpitEl) cockpitEl.classList.remove('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      if (overviewEl) overviewEl.classList.remove('active');
+      if (cockpitEl) cockpitEl.classList.add('active');
+
+      // Trigger Three.js resize so 3D canvas scales properly
+      if (state.visualizer) {
+        setTimeout(() => state.visualizer.onResize(), 100);
+      }
+
+      if (targetSection) {
+        const sec = document.getElementById(targetSection);
+        if (sec) {
+          setTimeout(() => sec.scrollIntoView({ behavior: 'smooth' }), 120);
+        }
+      }
+    }
+  };
+
+  document.querySelectorAll('.nav-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const view = tab.getAttribute('data-view');
+      if (view === 'track01') switchView('cockpit', 'track01Section');
+      else if (view === 'track02') switchView('cockpit', 'track02Section');
+      else if (view === 'track03') switchView('cockpit', 'track03Section');
+      else if (view === 'track04') switchView('cockpit', 'track04Section');
+      else switchView(view);
+    });
+  });
+
+  // Launch Cockpit CTAs
+  const quickLaunch = document.getElementById('quickLaunchBtn');
+  if (quickLaunch) quickLaunch.addEventListener('click', () => switchView('cockpit'));
+
+  const heroLaunch = document.getElementById('heroLaunchCockpitBtn');
+  if (heroLaunch) heroLaunch.addEventListener('click', () => switchView('cockpit'));
+
+  // Stack Card Jumps
+  document.querySelectorAll('.stack-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const jump = card.getAttribute('data-jump');
+      if (jump === 'track01') switchView('cockpit', 'track01Section');
+      else if (jump === 'track02') switchView('cockpit', 'track02Section');
+      else if (jump === 'track03') switchView('cockpit', 'track03Section');
+      else if (jump === 'track04') switchView('cockpit', 'track04Section');
+    });
+  });
 }
 
 function runSyntheticSimulation() {

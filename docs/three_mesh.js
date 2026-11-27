@@ -125,9 +125,49 @@ class TelemetryVisualizer {
     this.particles = new THREE.Points(particleGeo, particleMat);
     this.meshGroup.add(this.particles);
 
+    // Interactive Drag & Momentum Orbit
+    this.isDragging = false;
+    this.previousPointerX = 0;
+    this.previousPointerY = 0;
+    this.angularVelocityX = 0;
+    this.angularVelocityY = 0;
+
     // Event Listeners
     window.addEventListener('resize', () => this.onResize());
     window.addEventListener('mousemove', (e) => this.onMouseMove(e));
+
+    this.container.addEventListener('pointerdown', (e) => {
+      this.isDragging = true;
+      this.previousPointerX = e.clientX;
+      this.previousPointerY = e.clientY;
+      this.container.style.cursor = 'grabbing';
+    });
+
+    window.addEventListener('pointerup', () => {
+      this.isDragging = false;
+      if (this.container) this.container.style.cursor = 'grab';
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!this.isDragging) return;
+      const deltaX = e.clientX - this.previousPointerX;
+      const deltaY = e.clientY - this.previousPointerY;
+
+      this.angularVelocityY = deltaX * 0.005;
+      this.angularVelocityX = deltaY * 0.005;
+
+      this.meshGroup.rotation.y += this.angularVelocityY;
+      this.meshGroup.rotation.x += this.angularVelocityX;
+
+      this.previousPointerX = e.clientX;
+      this.previousPointerY = e.clientY;
+    });
+
+    this.container.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const zoomSpeed = 0.02;
+      this.camera.position.z = Math.max(12, Math.min(38, this.camera.position.z + e.deltaY * zoomSpeed));
+    }, { passive: false });
 
     this.animate();
   }
@@ -158,13 +198,20 @@ class TelemetryVisualizer {
   animate() {
     requestAnimationFrame(() => this.animate());
 
-    const speed = this.isEmergencyMode ? 0.025 : 0.006;
-    this.meshGroup.rotation.y += speed;
-    this.meshGroup.rotation.x += speed * 0.5;
+    const baseSpeed = this.isEmergencyMode ? 0.025 : 0.004;
 
-    // Responsive parallax towards mouse
-    this.meshGroup.rotation.y += (this.mouseX * 0.4 - this.meshGroup.rotation.y) * 0.05;
-    this.meshGroup.rotation.x += (-this.mouseY * 0.4 - this.meshGroup.rotation.x) * 0.05;
+    if (!this.isDragging) {
+      this.meshGroup.rotation.y += baseSpeed + (this.angularVelocityY || 0);
+      this.meshGroup.rotation.x += (this.angularVelocityX || 0);
+
+      // Dampen velocity
+      this.angularVelocityX *= 0.94;
+      this.angularVelocityY *= 0.94;
+
+      // Responsive parallax towards mouse
+      this.meshGroup.rotation.y += (this.mouseX * 0.25 - this.meshGroup.rotation.y) * 0.03;
+      this.meshGroup.rotation.x += (-this.mouseY * 0.25 - this.meshGroup.rotation.x) * 0.03;
+    }
 
     // Node rotation
     this.nodes.forEach(node => {
