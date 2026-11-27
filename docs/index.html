@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OmniFlag Cockpit | Flagsmith Autonomous Reliability & Experimentation Suite</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <!-- Three.js from CDN for 3D WebGL Telemetry Canvas -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ambient-bg"></div>
+
+  <div class="cockpit-container">
+    <!-- Top Navigation Header -->
+    <header class="top-nav">
+      <div class="brand-section">
+        <div class="brand-logo-badge" data-icon="activity"></div>
+        <div class="brand-text">
+          <h1>OmniFlag Cockpit</h1>
+          <span>Flagsmith Autonomous Reliability & Experimentation Suite</span>
+        </div>
+      </div>
+
+      <div class="nav-status-cluster">
+        <div class="status-pill">
+          <div class="pulse-dot"></div>
+          <span>Flagsmith v2.x Self-Hosted</span>
+        </div>
+        <div class="status-pill">
+          <div class="pulse-dot"></div>
+          <span>MCP Server: JSON-RPC 2.0</span>
+        </div>
+        <div class="status-pill">
+          <span style="color: var(--color-cyan); font-weight: 600;">Track 01 &bull; 02 &bull; 03 &bull; 04</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero Section: 3D Telemetry Canvas & Interactive Control Deck -->
+    <div class="hero-grid">
+      <!-- 3D WebGL Canvas Card -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <span data-icon="cpu" style="color: var(--color-cyan);"></span>
+            <h2>Interactive 3D Experimentation Mesh</h2>
+          </div>
+          <span class="track-badge">Track 03 &bull; Self-Hosted WebGL</span>
+        </div>
+
+        <div class="three-canvas-container" id="threeCanvas">
+          <div class="canvas-overlay-hud">
+            <div class="hud-tag">Flag: <code>ai_routing_engine</code></div>
+            <div class="hud-tag">Targeting: <code>3-Way Multivariate</code></div>
+          </div>
+
+          <div class="canvas-footer-stats">
+            <div class="hud-stat-pill">
+              <span>TOTAL EVENTS</span>
+              <strong id="hudTotalEvents">4,850</strong>
+            </div>
+            <div class="hud-stat-pill">
+              <span>BAYESIAN WINNER</span>
+              <strong style="color: var(--color-emerald);">Variant Speculative</strong>
+            </div>
+            <div class="hud-stat-pill">
+              <span>SRM CHI-SQUARE P</span>
+              <strong style="color: var(--color-cyan);">0.941 (No Bias)</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Simulation & Experiment Controls -->
+      <div class="card sim-controls-panel">
+        <div class="card-header">
+          <div class="card-title-group">
+            <span data-icon="sliders" style="color: var(--color-cyan);"></span>
+            <h2>Autonomous Experiment Controller</h2>
+          </div>
+          <span class="track-badge">Track 01 &bull; Experimentation</span>
+        </div>
+
+        <div style="font-size: 13px; color: var(--text-secondary); line-height: 1.6;">
+          <p>
+            OmniFlag tests prompt routing topologies with live Bayesian posterior convergence.
+            Fire 5,000 synthetic persona journeys or inject chaos anomalies to verify automated Sentry safeguards.
+          </p>
+        </div>
+
+        <div class="sim-btn-group" style="flex-direction: column;">
+          <button id="runSimBtn" class="btn-primary">
+            <span data-icon="play"></span> Run 5,000 Synthetic Users
+          </button>
+          
+          <button id="injectErrorBtn" class="btn-secondary">
+            <span data-icon="alertTriangle" style="color: var(--color-ruby);"></span> Inject 8.5% Error Anomaly (Test Sentry)
+          </button>
+
+          <button id="runTokenBenchBtn" class="btn-secondary">
+            <span data-icon="terminal" style="color: var(--color-cyan);"></span> Run Agent Skill Debt Scan (Track 04)
+          </button>
+        </div>
+
+        <div style="background: var(--bg-surface-elevated); padding: 12px 16px; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); font-size: 12px;">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+            <span style="color: var(--text-muted); font-family: var(--font-mono);">Sampling Policy:</span>
+            <span style="color: var(--text-primary); font-family: var(--font-mono);">Deterministic Hash Bucketing</span>
+          </div>
+          <div style="display: flex; justify-content: space-between;">
+            <span style="color: var(--text-muted); font-family: var(--font-mono);">Sample Ratio Mismatch:</span>
+            <span style="color: var(--color-emerald); font-family: var(--font-mono);">PASSED (p > 0.05)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Metric Cards -->
+    <div class="metrics-row">
+      <!-- Winner Variant -->
+      <div class="metric-card winner">
+        <div class="metric-header">
+          <span>VARIANT SPECULATIVE (WINNER)</span>
+          <span class="track-badge" style="background: rgba(16, 185, 129, 0.15); color: var(--color-emerald); border-color: rgba(16, 185, 129, 0.4);">
+            98.4% Win Chance
+          </span>
+        </div>
+        <div class="metric-value-box">
+          <div class="metric-large" id="specCvr" style="color: var(--color-emerald);">12.3%</div>
+          <div class="metric-uplift" id="specUplift">+49.0%</div>
+        </div>
+        <div class="metric-sub">
+          Posterior Mean: 0.1225 &bull; <span id="specImpressions">1,616 reqs</span> &bull; Latency: 64ms
+        </div>
+      </div>
+
+      <!-- Control Standard -->
+      <div class="metric-card control">
+        <div class="metric-header">
+          <span>CONTROL (STANDARD)</span>
+          <span class="track-badge" style="background: rgba(148, 163, 184, 0.15); color: var(--text-secondary); border-color: rgba(148, 163, 184, 0.3);">
+            Baseline
+          </span>
+        </div>
+        <div class="metric-value-box">
+          <div class="metric-large" id="ctrlCvr">8.2%</div>
+          <div class="metric-uplift" style="color: var(--text-muted);">0.0%</div>
+        </div>
+        <div class="metric-sub">
+          Posterior Mean: 0.0822 &bull; <span id="ctrlImpressions">1,618 reqs</span> &bull; Latency: 142ms
+        </div>
+      </div>
+
+      <!-- Variant Ensemble -->
+      <div class="metric-card ensemble">
+        <div class="metric-header">
+          <span>VARIANT ENSEMBLE</span>
+          <span class="track-badge" style="background: rgba(139, 92, 246, 0.15); color: var(--color-purple); border-color: rgba(139, 92, 246, 0.4);">
+            Challenger
+          </span>
+        </div>
+        <div class="metric-value-box">
+          <div class="metric-large" id="ensCvr">9.4%</div>
+          <div class="metric-uplift" id="ensUplift" style="color: var(--color-purple);">+14.5%</div>
+        </div>
+        <div class="metric-sub">
+          Posterior Mean: 0.0941 &bull; <span id="ensImpressions">1,616 reqs</span> &bull; Latency: 218ms
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Dashboard Body: Bayesian Curves & Autonomous Sentry Console -->
+    <div class="dual-column-layout">
+      <!-- Bayesian Posterior Density Curves (Track 01) -->
+      <div class="card chart-card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <span data-icon="barChart" style="color: var(--color-cyan);"></span>
+            <h2>Bayesian Posterior Probability Distributions</h2>
+          </div>
+          <span class="track-badge">Conjugate Beta-Binomial</span>
+        </div>
+
+        <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 14px;">
+          Calculated via Flagsmith's Bayesian statistics engine. Curves show the posterior probability density of true conversion rates. Narrower curves indicate higher statistical certainty.
+        </div>
+
+        <div id="posteriorChart" style="width: 100%; min-height: 240px;"></div>
+
+        <div class="chart-legend">
+          <div class="legend-item">
+            <div class="legend-swatch" style="background: #94a3b8;"></div>
+            <span>Control Standard (Baseline)</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-swatch" style="background: #10b981;"></div>
+            <span>Variant Speculative (Winner: 98.4%)</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-swatch" style="background: #8b5cf6;"></div>
+            <span>Variant Ensemble (+14.5%)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Autonomous Sentry Console (Track 02) -->
+      <div class="card sentry-console">
+        <div class="card-header">
+          <div class="card-title-group">
+            <span data-icon="shieldCheck" style="color: var(--color-emerald);"></span>
+            <h2>Autonomous Sentry Incident Console</h2>
+          </div>
+          <span class="track-badge">Track 02 &bull; Human-in-the-Loop</span>
+        </div>
+
+        <div id="proposalContainer" class="proposal-box winner-ready">
+          <div class="proposal-header">
+            <div class="proposal-tag winner">
+              <span data-icon="checkCircle"></span>
+              PROMOTE_WINNER
+            </div>
+            <span style="font-size: 11px; font-family: var(--font-mono); color: var(--text-muted);">prop_win_984</span>
+          </div>
+          <div class="proposal-body">
+            <h3 style="font-size: 14px; font-weight: 600; margin-bottom: 6px; color: var(--color-emerald);">
+              Bayesian Convergence: Promote Variant Speculative
+            </h3>
+            <p>
+              Variant <code>variant_speculative</code> has achieved 98.4% Win Probability with +49.0% conversion uplift over 1,600+ impressions. Expected loss is near zero.
+            </p>
+            <div class="human-gate-banner">
+              <span data-icon="lock"></span>
+              <strong>Human-in-the-Loop Safeguard:</strong> Production changes will not be committed to Flagsmith without operator authorization.
+            </div>
+            <div style="display: flex; gap: 10px;">
+              <button id="approveProposalBtn" class="btn-primary" style="flex: 1;">
+                <span data-icon="check"></span> Approve & Apply via Flagsmith API / MCP
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Token Frugality Callout for Track 04 -->
+        <div style="background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 14px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+            <strong style="font-size: 12px; font-family: var(--font-mono); color: var(--color-cyan);">Flagsmith Agent Skill (Track 04)</strong>
+            <span style="font-size: 11px; font-family: var(--font-mono); color: var(--color-emerald);">90% Token Reduction</span>
+          </div>
+          <p style="font-size: 12px; color: var(--text-secondary); line-height: 1.5;">
+            Pipes <code>flagsmith --json</code> through targeted <code>jq</code> projections to compress raw 360-token responses down to 34 tokens per agent step.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Streaming CLI & Telemetry Terminal -->
+    <div class="terminal-window">
+      <div class="terminal-header">
+        <div class="terminal-dots">
+          <div class="terminal-dot"></div>
+          <div class="terminal-dot"></div>
+          <div class="terminal-dot"></div>
+        </div>
+        <div class="terminal-title">Flagsmith CLI & MCP Stream &bull; telemetry.log</div>
+        <span style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">STDOUT / JSON-RPC</span>
+      </div>
+      <div class="terminal-body" id="terminalBody">
+        <div class="cmd">$ flagsmith features get ai_routing_engine --environment production --json | jq</div>
+        <div class="output">{"name": "ai_routing_engine", "type": "MULTIVARIATE", "state": "HEALTHY", "arms": 3}</div>
+      </div>
+    </div>
+
+    <!-- Co-Founders & Open-Source Attribution -->
+    <footer class="cockpit-footer">
+      <div>
+        <strong>OmniFlag Open-Source Project</strong> &bull; Toggle Wars Hackathon by WeMakeDevs & Flagsmith
+      </div>
+      <div class="founders-cluster">
+        <div class="founder-tag">
+          <span>Co-Founder:</span> <strong>Sidharth Unni</strong>
+        </div>
+        <div class="founder-tag">
+          <span>Co-Founder:</span> <strong>Karthikeya Chowdary Mannam</strong>
+        </div>
+        <div class="founder-tag">
+          <span>Co-Founder:</span> <strong>Kashinadh Nair</strong>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Application Scripts -->
+  <script src="icons.js"></script>
+  <script src="three_mesh.js"></script>
+  <script src="bayesian_charts.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
