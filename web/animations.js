@@ -1,21 +1,26 @@
 /**
- * OmniFlag 6-Pillar Animation Engine
- * Native implementation of Shakir Cheppali's design catalog:
- * 1. Smooth Branded Intro Loader
- * 2. 3D Drag & Orbit Motion
- * 3. Card Stack Fan Reveal on Hover
- * 4. Pixel Grid Entrance Reveal
- * 5. Magnetic Button Micro-Interactions
- * 6. Multi-Layer Depth Parallax
+ * OmniFlag Awwwards-Standard Animation Engine
+ * Incorporates Awwwards Jury Standards:
+ * - One Signature Moment: Interactive 3D Kinetic Feature Flag Gateway (Drag, Hover, Click shockwave)
+ * - 3D Gyroscopic Card Tilt with Dynamic Specular Glare
+ * - Ambient Light-Field Cursor Glow with 60fps Lerp
+ * - Smooth Branded Intro Loader with Iris Dissolve
+ * - Card Stack 3D Perspective Fan-Out
+ * - Canvas Pixel-Grid Entrance Reveal
+ * - Magnetic Micro-Interactions
+ * - Multi-Layer Depth Parallax
  */
 
 class OmniAnimations {
   static init() {
     this.initPreloader();
     this.initMagneticButtons();
+    this.init3DCardTilt();
     this.initCardStackHover();
     this.initMultiLayerParallax();
     this.initPixelReveal();
+    this.initAmbientCursorGlow();
+    this.initHero3DGateway();
   }
 
   /**
@@ -47,8 +52,190 @@ class OmniAnimations {
   }
 
   /**
-   * 2. Magnetic Button Micro-Interactions
-   * Buttons smoothly gravitate toward the user's cursor within a magnetic radius.
+   * 2. Awwwards 3D Card Tilt with Specular Glare Highlight
+   * Dynamically tilts cards in 3D perspective and casts a radial specular light beam.
+   */
+  static init3DCardTilt() {
+    const tiltTargets = document.querySelectorAll('.roi-card, .metric-card, .hero-interactive-box');
+
+    tiltTargets.forEach(card => {
+      // Ensure positioning for specular shine
+      card.style.transformStyle = 'preserve-3d';
+
+      // Inject specular glare element if not already present
+      let shine = card.querySelector('.card-specular-shine');
+      if (!shine) {
+        shine = document.createElement('div');
+        shine.className = 'card-specular-shine';
+        card.appendChild(shine);
+      }
+
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+
+        // Max tilt of +/- 7 degrees
+        const tiltX = ((y - centerY) / centerY) * -7;
+        const tiltY = ((x - centerX) / centerX) * 7;
+
+        card.style.transform = `perspective(1000px) rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) translateY(-4px)`;
+        card.style.transition = 'transform 0.08s ease-out';
+
+        // Update specular shine coordinates
+        shine.style.opacity = '1';
+        shine.style.background = `radial-gradient(circle 180px at ${x}px ${y}px, rgba(6, 182, 212, 0.18), transparent 80%)`;
+      });
+
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+        card.style.transition = 'transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+        if (shine) {
+          shine.style.opacity = '0';
+          shine.style.transition = 'opacity 0.4s ease';
+        }
+      });
+    });
+  }
+
+  /**
+   * 3. Ambient Light-Field Cursor Glow (60fps requestAnimationFrame Lerp)
+   */
+  static initAmbientCursorGlow() {
+    let glow = document.getElementById('cursorGlow');
+    if (!glow) {
+      glow = document.createElement('div');
+      glow.id = 'cursorGlow';
+      glow.className = 'cursor-ambient-glow';
+      document.body.appendChild(glow);
+    }
+
+    let targetX = window.innerWidth / 2;
+    let targetY = window.innerHeight / 2;
+    let currentX = targetX;
+    let currentY = targetY;
+
+    window.addEventListener('mousemove', (e) => {
+      targetX = e.clientX;
+      targetY = e.clientY;
+    });
+
+    function renderGlow() {
+      currentX += (targetX - currentX) * 0.12;
+      currentY += (targetY - currentY) * 0.12;
+      glow.style.transform = `translate3d(${currentX - 200}px, ${currentY - 200}px, 0)`;
+      requestAnimationFrame(renderGlow);
+    }
+    requestAnimationFrame(renderGlow);
+  }
+
+  /**
+   * 4. Signature Moment: 3D Kinetic Feature Flag Gateway in Hero
+   * Interactive rotatable 3D toggle core that reacts to mouse hover and click.
+   */
+  static initHero3DGateway() {
+    const container = document.getElementById('heroGateway3D');
+    if (!container || typeof THREE === 'undefined') return;
+
+    const width = container.clientWidth || 340;
+    const height = container.clientHeight || 260;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
+    camera.position.z = 14;
+
+    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    renderer.setSize(width, height);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    const gatewayGroup = new THREE.Group();
+    scene.add(gatewayGroup);
+
+    // 1. Central Rotating Toggle Prism (Feature Switch Core)
+    const toggleGeo = new THREE.CylinderGeometry(1.4, 1.4, 3.8, 8);
+    const toggleMat = new THREE.MeshBasicMaterial({
+      color: 0x06b6d4, // Electric cyan
+      wireframe: true,
+      transparent: true,
+      opacity: 0.75
+    });
+    const toggleCore = new THREE.Mesh(toggleGeo, toggleMat);
+    toggleCore.rotation.z = Math.PI / 4;
+    gatewayGroup.add(toggleCore);
+
+    // 2. Dual Variant Energy Orbs (Arm A vs Arm B)
+    const orbGeo = new THREE.IcosahedronGeometry(0.7, 1);
+    
+    // Control Orb (Silver)
+    const orbControlMat = new THREE.MeshBasicMaterial({ color: 0x94a3b8, wireframe: true });
+    const orbControl = new THREE.Mesh(orbGeo, orbControlMat);
+    orbControl.position.set(-4.2, 1.8, 0);
+    gatewayGroup.add(orbControl);
+
+    // Winner Speculative Orb (Emerald)
+    const orbWinnerMat = new THREE.MeshBasicMaterial({ color: 0x10b981, wireframe: true });
+    const orbWinner = new THREE.Mesh(orbGeo, orbWinnerMat);
+    orbWinner.position.set(4.2, -1.8, 0);
+    gatewayGroup.add(orbWinner);
+
+    // Connecting Energy Lines
+    const lineGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(-4.2, 1.8, 0),
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(4.2, -1.8, 0)
+    ]);
+    const lineMat = new THREE.LineBasicMaterial({ color: 0x06b6d4, transparent: true, opacity: 0.4 });
+    const energyBeam = new THREE.Line(lineGeo, lineMat);
+    gatewayGroup.add(energyBeam);
+
+    // Interactive Hover Tilt & State Flip
+    let mouseX = 0;
+    let mouseY = 0;
+    let isFlipped = false;
+
+    container.addEventListener('mousemove', (e) => {
+      const rect = container.getBoundingClientRect();
+      mouseX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      mouseY = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
+    });
+
+    container.addEventListener('click', () => {
+      isFlipped = !isFlipped;
+      // Pulse animation
+      toggleMat.color.setHex(isFlipped ? 0x10b981 : 0x06b6d4);
+      toggleCore.scale.set(1.2, 1.2, 1.2);
+      setTimeout(() => { toggleCore.scale.set(1, 1, 1); }, 200);
+
+      // Status pill update
+      const statusPill = document.getElementById('heroGatewayStatus');
+      if (statusPill) {
+        statusPill.textContent = isFlipped ? "100% SPECULATIVE WINNER PROMOTED" : "MULTIVARIATE EXPERIMENT RUNNING";
+        statusPill.style.color = isFlipped ? "var(--color-emerald)" : "var(--color-cyan)";
+      }
+    });
+
+    function animateGateway() {
+      requestAnimationFrame(animateGateway);
+
+      toggleCore.rotation.y += 0.015;
+      orbControl.rotation.y -= 0.02;
+      orbWinner.rotation.y += 0.025;
+
+      // Smooth gyroscopic response to mouse
+      gatewayGroup.rotation.y += (mouseX * 0.6 - gatewayGroup.rotation.y) * 0.06;
+      gatewayGroup.rotation.x += (-mouseY * 0.6 - gatewayGroup.rotation.x) * 0.06;
+
+      renderer.render(scene, camera);
+    }
+    animateGateway();
+  }
+
+  /**
+   * 5. Magnetic Button Micro-Interactions
    */
   static initMagneticButtons() {
     const magneticElements = document.querySelectorAll('.magnetic-btn, .btn-primary, .btn-secondary');
@@ -74,8 +261,7 @@ class OmniAnimations {
   }
 
   /**
-   * 3. Card Stack Fan Reveal on Hover
-   * Stacked cards fan out smoothly with perspective upon hovering over the container.
+   * 6. Card Stack Fan Reveal on Hover
    */
   static initCardStackHover() {
     const stackContainer = document.getElementById('cardStackContainer');
@@ -84,11 +270,9 @@ class OmniAnimations {
     const cards = stackContainer.querySelectorAll('.stack-card');
     if (cards.length === 0) return;
 
-    // Reset default stacked state
     const applyStackState = (isHovered) => {
       cards.forEach((card, idx) => {
         if (isHovered) {
-          // Fan out horizontally with staggered rotation
           const offsets = [
             { x: -140, r: -7, y: 10 },
             { x: -45, r: -2.5, y: -5 },
@@ -100,7 +284,6 @@ class OmniAnimations {
           card.style.zIndex = 10 + idx;
           card.style.boxShadow = '0 16px 36px -4px rgba(0, 0, 0, 0.7), 0 0 20px rgba(6, 182, 212, 0.15)';
         } else {
-          // Closed deck stack
           const stackedRotation = (idx - 1.5) * 3.5;
           const stackedY = idx * 4;
           card.style.transform = `translateX(0px) translateY(${stackedY}px) rotate(${stackedRotation}deg) scale(0.96)`;
@@ -116,8 +299,7 @@ class OmniAnimations {
   }
 
   /**
-   * 4. Pixel Grid Entrance Reveal
-   * Unveils the headline with high-tech dissolving canvas pixel blocks.
+   * 7. Pixel Grid Entrance Reveal
    */
   static initPixelReveal() {
     const canvas = document.getElementById('pixelRevealCanvas');
@@ -158,7 +340,6 @@ class OmniAnimations {
           allDissolved = false;
           ctx.fillStyle = `rgba(8, 12, 20, ${b.alpha})`;
           ctx.fillRect(b.x, b.y, blockSize - 1, blockSize - 1);
-          // High-tech cyan edge highlight
           if (b.alpha > 0.2 && b.alpha < 0.8) {
             ctx.strokeStyle = `rgba(6, 182, 212, ${b.alpha * 0.4})`;
             ctx.strokeRect(b.x, b.y, blockSize - 1, blockSize - 1);
@@ -180,8 +361,7 @@ class OmniAnimations {
   }
 
   /**
-   * 5. Multi-Layer Depth Parallax
-   * Smoothly shifts background ambient lights and foreground elements at varying speeds.
+   * 8. Multi-Layer Depth Parallax
    */
   static initMultiLayerParallax() {
     window.addEventListener('mousemove', (e) => {
