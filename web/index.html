@@ -261,6 +261,139 @@
       </div>
     </div>
 
+    <!-- NEW INTERACTIVE MODULE 1: Live AI Routing Gateway Playground (Track 01 Hands-On) -->
+    <div class="card" style="margin-bottom: 28px;">
+      <div class="card-header">
+        <div class="card-title-group">
+          <span data-icon="zap" style="color: var(--color-cyan);"></span>
+          <h2>Live AI Gateway Test Drive (Experience Track 01)</h2>
+        </div>
+        <span class="track-badge">Real-Time Evaluation</span>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 24px;">
+        <div>
+          <label style="display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 8px;">
+            User Prompt (Routed dynamically based on identity & Flagsmith feature state):
+          </label>
+          <div style="display: flex; gap: 10px; margin-bottom: 12px;">
+            <input type="text" id="userPromptInput" value="Refactor legacy authentication middleware to async token validation" 
+              style="flex: 1; background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 10px 14px; color: var(--text-primary); font-family: var(--font-mono); font-size: 13px;" />
+            <button id="sendPromptBtn" class="btn-primary">
+              <span data-icon="play"></span> Route Request
+            </button>
+          </div>
+
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <span style="font-size: 11px; color: var(--text-muted); align-self: center;">Try presets:</span>
+            <button class="preset-btn" data-preset="Analyze financial statement quarterly cashflow table">Financial Analysis</button>
+            <button class="preset-btn" data-preset="Generate low-latency autocomplete suggestions for SQL editor">SQL Autocomplete</button>
+            <button class="preset-btn" data-preset="Classify customer support ticket sentiment and priority">Sentiment Triage</button>
+          </div>
+        </div>
+
+        <!-- Gateway Telemetry Response Card -->
+        <div id="gatewayResultBox" style="background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 16px; font-family: var(--font-mono); font-size: 12px;">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 8px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 6px;">
+            <span style="color: var(--text-muted);">EVALUATED ARM:</span>
+            <span id="resArm" style="color: var(--color-emerald); font-weight: 600;">variant_speculative</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+            <span style="color: var(--text-muted);">TARGET MODEL:</span>
+            <span id="resModel" style="color: var(--text-primary);">speculative-gemini-v2</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+            <span style="color: var(--text-muted);">EXECUTION LATENCY:</span>
+            <span id="resLatency" style="color: var(--color-emerald);">62.4 ms (-56% vs control)</span>
+          </div>
+          <div style="display: flex; justify-content: space-between;">
+            <span style="color: var(--text-muted);">ESTIMATED COST:</span>
+            <span id="resCost" style="color: var(--color-cyan);">$0.00018 / 1k tokens</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NEW INTERACTIVE MODULE 2 & 3: Dynamic Traffic Sliders & Code Diff Inspector -->
+    <div class="dual-column-layout" style="margin-bottom: 28px;">
+      <!-- Interactive Traffic Allocator (Track 03) -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <span data-icon="sliders" style="color: var(--color-cyan);"></span>
+            <h2>Dynamic Traffic Allocation Sliders</h2>
+          </div>
+          <span class="track-badge">Remote Weight Control</span>
+        </div>
+
+        <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 16px;">
+          Adjust variant split weights in real time. The 3D WebGL mesh and Bayesian priors dynamically update their particle velocities and distributions.
+        </p>
+
+        <div style="display: flex; flex-direction: column; gap: 14px;">
+          <div>
+            <div style="display: flex; justify-content: space-between; font-size: 12px; font-family: var(--font-mono); margin-bottom: 4px;">
+              <span>Control (Standard)</span>
+              <span id="sliderValCtrl">33.3%</span>
+            </div>
+            <input type="range" id="sliderCtrl" min="0" max="100" value="33" style="width: 100%; accent-color: #94A3B8;">
+          </div>
+
+          <div>
+            <div style="display: flex; justify-content: space-between; font-size: 12px; font-family: var(--font-mono); margin-bottom: 4px;">
+              <span style="color: var(--color-emerald);">Variant Speculative (Winner)</span>
+              <span id="sliderValSpec" style="color: var(--color-emerald);">33.3%</span>
+            </div>
+            <input type="range" id="sliderSpec" min="0" max="100" value="33" style="width: 100%; accent-color: #10B981;">
+          </div>
+
+          <div>
+            <div style="display: flex; justify-content: space-between; font-size: 12px; font-family: var(--font-mono); margin-bottom: 4px;">
+              <span style="color: var(--color-purple);">Variant Ensemble</span>
+              <span id="sliderValEns" style="color: var(--color-purple);">33.4%</span>
+            </div>
+            <input type="range" id="sliderEns" min="0" max="100" value="34" style="width: 100%; accent-color: #8B5CF6;">
+          </div>
+        </div>
+
+        <div style="margin-top: 18px; display: flex; gap: 10px;">
+          <button id="applyWeightsBtn" class="btn-secondary" style="flex: 1; font-size: 12px;">
+            <span data-icon="refreshCw"></span> Sync Weights to Flagsmith API
+          </button>
+        </div>
+      </div>
+
+      <!-- AST Code Diff Inspector (Track 04) -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <span data-icon="gitBranch" style="color: var(--color-emerald);"></span>
+            <h2>Stale Flag AST Code Pruner</h2>
+          </div>
+          <span class="track-badge">Track 04 &bull; Debt Eradication</span>
+        </div>
+
+        <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 12px;">
+          Side-by-side inspection of dead-code removal executed by the <code>flagsmith-lifecycle</code> Agent Skill.
+        </p>
+
+        <div class="diff-viewer" style="background: #050811; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); font-family: var(--font-mono); font-size: 11px; padding: 12px; line-height: 1.6; max-height: 170px; overflow-y: auto;">
+          <div style="color: var(--color-ruby);">- if flagsmith.has_feature("legacy_stripe_tokenization"):</div>
+          <div style="color: var(--color-ruby);">-     return legacy_token_process(payment_intent)</div>
+          <div style="color: var(--color-ruby);">- else:</div>
+          <div style="color: var(--color-emerald);">+ # Flag retired via Flagsmith Skill: Permanent default active</div>
+          <div style="color: var(--color-emerald);">+ return modern_vault_process(payment_intent)</div>
+        </div>
+
+        <div style="margin-top: 14px; display: flex; justify-content: space-between; align-items: center;">
+          <button id="createPrBtn" class="btn-primary" style="font-size: 12px; padding: 10px 14px;">
+            <span data-icon="checkCircle"></span> Stage GitHub Cleanup PR
+          </button>
+          <span id="prStatusBadge" style="font-size: 11px; font-family: var(--font-mono); color: var(--text-muted);">PR: #42 Ready</span>
+        </div>
+      </div>
+    </div>
+
     <!-- Live Streaming CLI & Telemetry Terminal -->
     <div class="terminal-window">
       <div class="terminal-header">

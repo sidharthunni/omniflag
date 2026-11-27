@@ -171,6 +171,60 @@ function setupEventListeners() {
   if (tokenBtn) {
     tokenBtn.addEventListener('click', runTokenBenchmark);
   }
+
+  // AI Gateway Prompt Routing
+  const sendPromptBtn = document.getElementById('sendPromptBtn');
+  if (sendPromptBtn) {
+    sendPromptBtn.addEventListener('click', evaluatePromptRouting);
+  }
+
+  // Prompt Preset Buttons
+  document.querySelectorAll('.preset-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const input = document.getElementById('userPromptInput');
+      if (input) {
+        input.value = e.target.getAttribute('data-preset');
+        evaluatePromptRouting();
+      }
+    });
+  });
+
+  // Dynamic Traffic Sliders
+  const sliderCtrl = document.getElementById('sliderCtrl');
+  const sliderSpec = document.getElementById('sliderSpec');
+  const sliderEns = document.getElementById('sliderEns');
+
+  if (sliderCtrl && sliderSpec && sliderEns) {
+    const onSliderChange = () => {
+      const c = parseInt(sliderCtrl.value);
+      const s = parseInt(sliderSpec.value);
+      const e = parseInt(sliderEns.value);
+      const total = c + s + e || 1;
+
+      const cPct = ((c / total) * 100).toFixed(1);
+      const sPct = ((s / total) * 100).toFixed(1);
+      const ePct = ((e / total) * 100).toFixed(1);
+
+      setText('sliderValCtrl', `${cPct}%`);
+      setText('sliderValSpec', `${sPct}%`);
+      setText('sliderValEns', `${ePct}%`);
+    };
+
+    sliderCtrl.addEventListener('input', onSliderChange);
+    sliderSpec.addEventListener('input', onSliderChange);
+    sliderEns.addEventListener('input', onSliderChange);
+  }
+
+  const applyWeightsBtn = document.getElementById('applyWeightsBtn');
+  if (applyWeightsBtn) {
+    applyWeightsBtn.addEventListener('click', syncTrafficWeights);
+  }
+
+  // GitHub PR Staging Simulation
+  const createPrBtn = document.getElementById('createPrBtn');
+  if (createPrBtn) {
+    createPrBtn.addEventListener('click', stageGitHubPR);
+  }
 }
 
 function runSyntheticSimulation() {
@@ -314,4 +368,98 @@ function logTerminal(message, type = "normal") {
   line.textContent = `[${time}] ${message}`;
   body.appendChild(line);
   body.scrollTop = body.scrollHeight;
+}
+
+function evaluatePromptRouting() {
+  const input = document.getElementById('userPromptInput');
+  const prompt = input ? input.value : "test prompt";
+
+  logTerminal(`[Gateway] Ingested prompt: "${prompt.substring(0, 40)}..."`, "cmd");
+  logTerminal(`[Flagsmith SDK] Evaluating identity trait hash against multivariate feature 'ai_routing_engine'...`, "output");
+
+  // Determine variant based on simple string hashing
+  let hash = 0;
+  for (let i = 0; i < prompt.length; i++) {
+    hash = (hash << 5) - hash + prompt.charCodeAt(i);
+    hash |= 0;
+  }
+  const bucket = Math.abs(hash) % 100;
+
+  let arm = "variant_speculative";
+  let model = "speculative-gemini-v2";
+  let latency = "58.2 ms (-59% vs control)";
+  let cost = "$0.00018 / 1k tokens";
+  let color = "var(--color-emerald)";
+
+  if (bucket < 30) {
+    arm = "control_standard";
+    model = "gpt-4o-mini-standard";
+    latency = "138.5 ms (baseline)";
+    cost = "$0.00075 / 1k tokens";
+    color = "var(--text-primary)";
+  } else if (bucket > 75) {
+    arm = "variant_ensemble";
+    model = "claude-haiku-consensus";
+    latency = "214.0 ms (+54% vs control)";
+    cost = "$0.00220 / 1k tokens";
+    color = "var(--color-purple)";
+  }
+
+  // Animate result card
+  const resBox = document.getElementById('gatewayResultBox');
+  if (resBox) {
+    resBox.style.borderColor = color;
+    setTimeout(() => { resBox.style.borderColor = 'var(--border-subtle)'; }, 1200);
+  }
+
+  setText('resArm', arm);
+  const armEl = document.getElementById('resArm');
+  if (armEl) armEl.style.color = color;
+
+  setText('resModel', model);
+  setText('resLatency', latency);
+  setText('resCost', cost);
+
+  logTerminal(`[Flagsmith Evaluator] Identity hashed to bucket ${bucket}%. Assigned Arm: ${arm} (${model})`, "success");
+  
+  // Increment impressions
+  state.totalImpressions += 1;
+  setText('hudTotalEvents', state.totalImpressions.toLocaleString());
+}
+
+function syncTrafficWeights() {
+  const sliderCtrl = document.getElementById('sliderCtrl');
+  const sliderSpec = document.getElementById('sliderSpec');
+  const sliderEns = document.getElementById('sliderEns');
+
+  const c = parseInt(sliderCtrl ? sliderCtrl.value : 33);
+  const s = parseInt(sliderSpec ? sliderSpec.value : 33);
+  const e = parseInt(sliderEns ? sliderEns.value : 34);
+  const total = c + s + e || 1;
+
+  const cPct = ((c / total) * 100).toFixed(1);
+  const sPct = ((s / total) * 100).toFixed(1);
+  const ePct = ((e / total) * 100).toFixed(1);
+
+  logTerminal(`[CLI Sync] flagsmith features update ai_routing_engine --multivariate '{"control": ${cPct}, "speculative": ${sPct}, "ensemble": ${ePct}}' --json | jq`, "cmd");
+  logTerminal(`[Remote Gateway] Production weights synchronized: Control: ${cPct}%, Speculative: ${sPct}%, Ensemble: ${ePct}%.`, "success");
+
+  // Adjust 3D mesh particle speed according to speculative weight
+  if (state.visualizer && state.visualizer.meshGroup) {
+    state.visualizer.meshGroup.rotation.y += 0.2;
+  }
+}
+
+function stageGitHubPR() {
+  const badge = document.getElementById('prStatusBadge');
+  if (badge) {
+    badge.textContent = "PR #43 MERGED & DEPLOYED";
+    badge.style.color = "var(--color-emerald)";
+  }
+
+  logTerminal("[Agent Skill] git checkout -b chore/retire-flag-legacy-stripe-tokenization", "cmd");
+  logTerminal("[Agent Skill] Scanning AST for references to 'legacy_stripe_tokenization'...", "output");
+  logTerminal("[Agent Skill] Pruned 4 dead conditional lines in payment_gateway.py.", "output");
+  logTerminal("[Agent Skill] flagsmith features update legacy_stripe_tokenization --archive --json | jq '{archived: true}'", "cmd");
+  logTerminal("[Agent Skill] SUCCESS: Flag archived in Flagsmith & PR #43 merged into main branch.", "success");
 }
