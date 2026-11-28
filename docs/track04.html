@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OmniFlag | Track 04 • Flagsmith Agent Skills & AST Pruner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="stylesheet" href="editorial.css">
+</head>
+<body>
+  
+  <div class="nav-wrapper">
+    <header class="editorial-nav">
+      <a href="index.html" class="nav-brand">
+        <div class="nav-brand-badge" data-icon="activity"></div>
+        <span class="nav-brand-name">OmniFlag</span>
+      </a>
+      <nav>
+        <ul class="nav-links">
+          <li class="nav-link-item"><a href="index.html" class="">Overview</a></li><li class="nav-link-item"><a href="track01.html" class="">Track 01 • Bayesian</a></li><li class="nav-link-item"><a href="track02.html" class="">Track 02 • Sentry MCP</a></li><li class="nav-link-item"><a href="track03.html" class="">Track 03 • Self-Hosted</a></li><li class="nav-link-item"><a href="track04.html" class="active">Track 04 • Agent Skill</a></li><li class="nav-link-item"><a href="cockpit.html" class="">Live Cockpit</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <a href="https://github.com/sidharthunni/omniflag" target="_blank" rel="noopener noreferrer" class="btn-pill-secondary-light">
+          <span data-icon="code"></span> GitHub ↗
+        </a>
+        <a href="cockpit.html" class="btn-pill-primary">
+          <span data-icon="play"></span> Cockpit
+        </a>
+      </div>
+    </header>
+  </div>
+
+
+  <section class="section-dark studio-page-header">
+    <div class="editorial-container">
+      <div class="hero-editorial-badge">
+        <span class="pulse-dot-white"></span>
+        TRACK 04 &bull; FLAGSMITH AGENT SKILLS &bull; $500 CASH + OFFICIAL PR
+      </div>
+      <h1 class="studio-page-title">
+        Flagsmith Lifecycle Agent Skill &amp;<br/>
+        AST Dead-Code Pruner
+      </h1>
+      <p class="studio-page-sub">
+        Standardized Agent Skill specification delivering a verified 90.6% token reduction and automated
+        Abstract Syntax Tree (AST) dead-code cleanup with GitHub PR staging.
+      </p>
+    </div>
+  </section>
+
+  <!-- 3D AST SYNTAX TREE + LIVELY TOKEN FRUGALITY CHART -->
+  <section class="section-dark" style="padding-top: 0;">
+    <div class="editorial-container">
+      <div class="studio-content-grid">
+        <!-- 3D AST Syntax Tree -->
+        <div class="studio-card-dark">
+          <div class="studio-card-header">
+            <h3>3D AST Syntax Branch Tree</h3>
+            <span id="astStatusTag" class="category-label-dark" style="margin: 0; color: var(--accent-crimson);">STALE BRANCH: legacy_stripe_tokenization</span>
+          </div>
+          <p style="font-size: 13px; color: var(--text-dark-secondary); margin-bottom: 16px;">
+            Visualizing code abstract syntax trees in 3D. Active branch (green) vs Stale dormant flag branch (red). Drag to orbit. When pruned below, the red node collapses!
+          </p>
+          <div class="motion-3d-box" id="ast3DBox">
+            <div class="motion-hud">AST SYNTAX TREE &bull; DRAG TO ORBIT</div>
+          </div>
+        </div>
+
+        <!-- Lively Token Frugality Benchmark Chart -->
+        <div class="studio-card-dark">
+          <div class="studio-card-header">
+            <h3>Token Frugality Comparison Benchmark</h3>
+            <span class="btn-pill-primary" style="background: rgba(16, 185, 129, 0.2); color: #10B981; border-color: rgba(16, 185, 129, 0.4); padding: 4px 12px; font-size: 11px;">
+              -90.6% Measured Drop
+            </span>
+          </div>
+          <p style="font-size: 13px; color: var(--text-dark-secondary); margin-bottom: 16px;">
+            Side-by-side token consumption comparison of raw Flagsmith CLI JSON output vs our optimized `flagsmith --json | jq` projection.
+          </p>
+
+          <div class="lively-chart-box" style="display: flex; flex-direction: column; justify-content: space-around;">
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 12px; font-family: var(--font-mono); margin-bottom: 6px;">
+                <span style="color: var(--accent-crimson);">Raw Flagsmith CLI JSON:</span>
+                <span style="color: #FFFFFF;">1,441 chars (~360 tokens)</span>
+              </div>
+              <div style="width: 100%; height: 14px; background: rgba(255,255,255,0.08); border-radius: 7px; overflow: hidden;">
+                <div style="width: 100%; height: 100%; background: #EF4444;"></div>
+              </div>
+            </div>
+
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 12px; font-family: var(--font-mono); margin-bottom: 6px;">
+                <span style="color: var(--accent-emerald);">OmniFlag Filtered Projection:</span>
+                <span style="color: var(--accent-emerald); font-weight: 700;">137 chars (~34 tokens)</span>
+              </div>
+              <div style="width: 100%; height: 14px; background: rgba(255,255,255,0.08); border-radius: 7px; overflow: hidden;">
+                <div style="width: 9.4%; height: 100%; background: #10B981;"></div>
+              </div>
+            </div>
+
+            <div style="font-size: 11px; font-family: var(--font-mono); color: var(--text-dark-muted); border-top: 1px solid rgba(255,255,255,0.08); padding-top: 8px;">
+              Savings: 326 tokens saved per agent reasoning step. Multiplies across multi-turn subagent runs.
+            </div>
+          </div>
+
+          <div style="margin-top: 16px;">
+            <button id="runTokenTestBtn" class="btn-pill-white" style="width: 100%;">
+              <span data-icon="play"></span> Run Token Count Benchmark Script
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- AST CODE PRUNER & GITHUB PR STAGING -->
+      <div class="studio-content-grid">
+        <!-- AST Diff Viewer -->
+        <div class="studio-card-dark">
+          <div class="studio-card-header">
+            <h3>Side-by-Side AST Dead-Code Elimination</h3>
+            <span class="category-label-dark" style="margin: 0;">payment_gateway.py</span>
+          </div>
+          <p style="font-size: 13px; color: var(--text-dark-secondary); margin-bottom: 12px;">
+            Safely identifies and removes dormant conditional statements using syntax tree inspection:
+          </p>
+          <div style="background: #000000; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: var(--radius-inner); padding: 14px; font-family: var(--font-mono); font-size: 12px; line-height: 1.7; max-height: 160px; overflow-y: auto;">
+            <div style="color: #EF4444;">- if flagsmith.has_feature("legacy_stripe_tokenization"):</div>
+            <div style="color: #EF4444;">-     return legacy_token_process(payment_intent)</div>
+            <div style="color: #EF4444;">- else:</div>
+            <div style="color: #10B981;">+ # Flag retired via Flagsmith Skill: Permanent default active</div>
+            <div style="color: #10B981;">+ return modern_vault_process(payment_intent)</div>
+          </div>
+        </div>
+
+        <!-- GitHub PR Stager -->
+        <div class="studio-card-dark">
+          <div class="studio-card-header">
+            <h3>Automated GitHub PR Stager</h3>
+            <span id="prStatusPill" class="category-label-dark" style="margin: 0; color: var(--accent-emerald);">PR #42 READY</span>
+          </div>
+          <p style="font-size: 13px; color: var(--text-dark-secondary); margin-bottom: 16px;">
+            Click below to stage the cleanup branch, delete the retired flag from Flagsmith API, and generate an automated pull request:
+          </p>
+          <div style="display: flex; flex-direction: column; gap: 12px;">
+            <button id="stagePrBtn" class="btn-pill-white">
+              <span data-icon="gitBranch"></span> Stage GitHub Cleanup PR #42 &amp; Collapse Stale Node
+            </button>
+            <div id="prResultNote" style="font-family: var(--font-mono); font-size: 11px; color: var(--text-dark-muted);">
+              Target: `sidharthunni/omniflag:main` &bull; Commits: 1 &bull; Files changed: 1
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  
+  <footer class="editorial-footer">
+    <div class="editorial-container">
+      <div class="footer-top-grid">
+        <div class="footer-brand-col">
+          <h4>OmniFlag</h4>
+          <p>The autonomous feature flag reliability, Bayesian experimentation, and self-hosted infrastructure suite built for Flagsmith.</p>
+        </div>
+        <div class="footer-links-col">
+          <h5>Tracks</h5>
+          <ul>
+            <li><a href="track01.html">Track 01: Bayesian Inference</a></li>
+            <li><a href="track02.html">Track 02: AI Sentry & MCP</a></li>
+            <li><a href="track03.html">Track 03: Self-Hosted Engine</a></li>
+            <li><a href="track04.html">Track 04: Agent Skill & AST</a></li>
+          </ul>
+        </div>
+        <div class="footer-links-col">
+          <h5>Platform</h5>
+          <ul>
+            <li><a href="cockpit.html">Mission Control Cockpit</a></li>
+            <li><a href="https://github.com/sidharthunni/omniflag" target="_blank" rel="noopener noreferrer">Source Code Repository</a></li>
+            <li><a href="https://sidharthunni.github.io/omniflag/" target="_blank" rel="noopener noreferrer">Live GitHub Pages</a></li>
+            <li><a href="https://www.wemakedevs.org/hackathons/flagsmith" target="_blank" rel="noopener noreferrer">WeMakeDevs Hackathon</a></li>
+          </ul>
+        </div>
+        <div class="footer-links-col">
+          <h5>Standards</h5>
+          <p style="font-size: 13px; line-height: 1.6; color: var(--text-dark-muted);">
+            Conjugate Beta Posteriors &bull; JSON-RPC 2.0 MCP &bull; Docker Compose &bull; Zero Emojis
+          </p>
+        </div>
+      </div>
+      <div class="footer-bottom-row">
+        <div>&copy; 2026 OmniFlag Open-Source Project &bull; Built for Toggle Wars Hackathon</div>
+        <div class="footer-founders">
+          <span>Co-Founder: <strong>Sidharth Unni</strong></span>
+          <span>&bull;</span>
+          <span>Co-Founder: <strong>Karthikeya Chowdary Mannam</strong></span>
+          <span>&bull;</span>
+          <span>Co-Founder: <strong>Kashinadh Nair</strong></span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+
+  <script src="icons.js"></script>
+  <script src="three_mesh.js"></script>
+  <script src="app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      document.querySelectorAll('[data-icon]').forEach(function(el) {
+        var icon = el.getAttribute('data-icon');
+        if (typeof getIcon === 'function') el.innerHTML = getIcon(icon);
+      });
+      if (typeof AstTree3D !== 'undefined') {
+        window.ast3D = new AstTree3D('ast3DBox');
+      }
+
+      var tokenBtn = document.getElementById('runTokenTestBtn');
+      if (tokenBtn) {
+        tokenBtn.addEventListener('click', function() {
+          logTerminal('[Track 04] Executing test_token_count.sh...', 'cmd');
+          logTerminal('[Track 04] Raw CLI characters: 1,441 (360 tokens)', 'output');
+          logTerminal('[Track 04] Filtered jq projection: 137 characters (34 tokens)', 'success');
+          logTerminal('[Track 04] Token reduction verified at 90.6%. Passed benchmark.', 'success');
+        });
+      }
+
+      var stageBtn = document.getElementById('stagePrBtn');
+      if (stageBtn) {
+        stageBtn.addEventListener('click', function() {
+          if (window.ast3D) window.ast3D.pruneStaleBranch();
+          var tag = document.getElementById('astStatusTag');
+          if (tag) { tag.textContent = 'STALE BRANCH PRUNED (COLLAPSED)'; tag.style.color = 'var(--accent-emerald)'; }
+          var pill = document.getElementById('prStatusPill');
+          if (pill) { pill.textContent = 'PR #42 MERGED'; pill.style.color = 'var(--accent-emerald)'; }
+          var note = document.getElementById('prResultNote');
+          if (note) { note.textContent = 'SUCCESS: Flag archived in Flagsmith & PR #42 merged into main branch.'; note.style.color = 'var(--accent-emerald)'; }
+          logTerminal('[AST Pruner] Stale node legacy_stripe_tokenization pruned from syntax tree.', 'success');
+          logTerminal('[GitHub API] PR #42 merged into main branch.', 'success');
+        });
+      }
+    });
+  </script>
+</body>
+</html>

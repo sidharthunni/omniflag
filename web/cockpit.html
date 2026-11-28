@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OmniFlag | Live Operations Cockpit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="stylesheet" href="editorial.css">
+</head>
+<body>
+  
+  <div class="nav-wrapper">
+    <header class="editorial-nav">
+      <a href="index.html" class="nav-brand">
+        <div class="nav-brand-badge" data-icon="activity"></div>
+        <span class="nav-brand-name">OmniFlag</span>
+      </a>
+      <nav>
+        <ul class="nav-links">
+          <li class="nav-link-item"><a href="index.html" class="">Overview</a></li><li class="nav-link-item"><a href="track01.html" class="">Track 01 • Bayesian</a></li><li class="nav-link-item"><a href="track02.html" class="">Track 02 • Sentry MCP</a></li><li class="nav-link-item"><a href="track03.html" class="">Track 03 • Self-Hosted</a></li><li class="nav-link-item"><a href="track04.html" class="">Track 04 • Agent Skill</a></li><li class="nav-link-item"><a href="cockpit.html" class="active">Live Cockpit</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <a href="https://github.com/sidharthunni/omniflag" target="_blank" rel="noopener noreferrer" class="btn-pill-secondary-light">
+          <span data-icon="code"></span> GitHub ↗
+        </a>
+        <a href="cockpit.html" class="btn-pill-primary">
+          <span data-icon="play"></span> Cockpit
+        </a>
+      </div>
+    </header>
+  </div>
+
+
+  <section class="section-dark studio-page-header">
+    <div class="editorial-container">
+      <div class="hero-editorial-badge">
+        <span class="pulse-dot-white"></span>
+        UNIFIED LIVE OPERATIONS COCKPIT
+      </div>
+      <h1 class="studio-page-title">
+        Telemetry Mission Control
+      </h1>
+      <p class="studio-page-sub">
+        Real-time telemetry, 3D WebGL experimentation mesh, conjugate Beta curves, Sentry incident triggers, and streaming terminal.
+      </p>
+    </div>
+  </section>
+
+  <section class="section-dark" style="padding-top: 0;">
+    <div class="editorial-container">
+      <!-- Top Grid: 3D Canvas & Simulation Controls -->
+      <div class="studio-content-grid">
+        <div class="studio-card-dark">
+          <div class="studio-card-header">
+            <h3>3D Telemetry Mesh</h3>
+            <span class="category-label-dark" style="margin: 0;">Drag to Orbit</span>
+          </div>
+          <div class="motion-3d-box" id="cockpit3DBox" style="height: 340px;">
+            <div class="motion-hud">FLAG: ai_routing_engine &bull; 3-WAY MULTIVARIATE</div>
+          </div>
+        </div>
+
+        <div class="studio-card-dark">
+          <div class="studio-card-header">
+            <h3>Experiment Controller</h3>
+            <span class="category-label-dark" style="margin: 0;">Track 01 &bull; Bayesian</span>
+          </div>
+          <p style="font-size: 13px; color: var(--text-dark-secondary); margin-bottom: 20px;">
+            Simulate 5,000 synthetic persona journeys or test the automated Sentry circuit breaker:
+          </p>
+          <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px;">
+            <button id="runSimBtn" class="btn-pill-white">
+              <span data-icon="play"></span> Run 5,000 Synthetic Users
+            </button>
+            <button id="injectErrorBtn" class="btn-pill-secondary-dark" style="color: #EF4444; border-color: rgba(239, 68, 68, 0.5);">
+              <span data-icon="alertTriangle"></span> Inject 8.5% Outage Anomaly
+            </button>
+            <button id="runTokenBenchBtn" class="btn-pill-secondary-dark">
+              <span data-icon="terminal"></span> Run Token Debt Scan (Track 04)
+            </button>
+          </div>
+          <div style="background: #000000; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: var(--radius-inner); padding: 14px; font-family: var(--font-mono); font-size: 12px;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+              <span style="color: var(--text-dark-muted);">Sampling:</span>
+              <span style="color: #FFFFFF;">Deterministic Hash Bucketing</span>
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+              <span style="color: var(--text-dark-muted);">SRM Test:</span>
+              <span style="color: var(--accent-emerald);">PASSED (p > 0.05)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bayesian Curves & Sentry Incident Deck -->
+      <div class="studio-content-grid">
+        <div class="studio-card-dark">
+          <div class="studio-card-header">
+            <h3>Bayesian Posterior Probability Curves</h3>
+            <span class="btn-pill-primary" style="background: rgba(16, 185, 129, 0.2); color: #10B981; border-color: rgba(16, 185, 129, 0.4); padding: 4px 12px; font-size: 11px;">
+              Winner: 98.4%
+            </span>
+          </div>
+          <div class="lively-chart-box" id="posteriorChart" style="height: 240px;"></div>
+        </div>
+
+        <div class="studio-card-dark">
+          <div class="studio-card-header">
+            <h3>Autonomous Sentry Incident Console</h3>
+            <span class="category-label-dark" style="margin: 0;">Track 02 &bull; Human-in-the-Loop</span>
+          </div>
+          <div id="proposalContainer" style="background: #000000; border: 1px solid rgba(16, 185, 129, 0.4); border-radius: var(--radius-inner); padding: 18px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <span style="font-family: var(--font-mono); font-size: 11px; color: var(--accent-emerald); font-weight: 600;">[PROPOSAL] PROMOTE_WINNER</span>
+              <span style="font-family: var(--font-mono); font-size: 10px; color: var(--text-dark-muted);">prop_win_984</span>
+            </div>
+            <h4 style="font-size: 14px; color: #FFFFFF; margin-bottom: 6px;">Promote Variant Speculative</h4>
+            <p style="font-size: 12px; color: var(--text-dark-secondary); margin-bottom: 14px;">98.4% Win Chance with +49.0% uplift over 1,600+ requests.</p>
+            <button id="approveProposalBtn" class="btn-pill-white" style="width: 100%;">
+              <span data-icon="check"></span> Approve &amp; Apply via Flagsmith API / MCP
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Terminal -->
+      <div class="studio-card-dark" style="margin-bottom: 64px;">
+        <div class="studio-card-header">
+          <h3>Flagsmith CLI &amp; MCP Live Stream</h3>
+          <span style="font-family: var(--font-mono); font-size: 11px; color: var(--text-dark-muted);">STDOUT / JSON-RPC</span>
+        </div>
+        <div id="terminalBody" style="background: #000000; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: var(--radius-inner); padding: 16px; font-family: var(--font-mono); font-size: 12px; line-height: 1.8; color: var(--text-dark-secondary); max-height: 220px; overflow-y: auto;">
+          <div style="color: #FFFFFF;">$ flagsmith features get ai_routing_engine --environment production --json | jq</div>
+          <div style="color: var(--accent-emerald);">{"name": "ai_routing_engine", "type": "MULTIVARIATE", "state": "HEALTHY", "arms": 3}</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  
+  <footer class="editorial-footer">
+    <div class="editorial-container">
+      <div class="footer-top-grid">
+        <div class="footer-brand-col">
+          <h4>OmniFlag</h4>
+          <p>The autonomous feature flag reliability, Bayesian experimentation, and self-hosted infrastructure suite built for Flagsmith.</p>
+        </div>
+        <div class="footer-links-col">
+          <h5>Tracks</h5>
+          <ul>
+            <li><a href="track01.html">Track 01: Bayesian Inference</a></li>
+            <li><a href="track02.html">Track 02: AI Sentry & MCP</a></li>
+            <li><a href="track03.html">Track 03: Self-Hosted Engine</a></li>
+            <li><a href="track04.html">Track 04: Agent Skill & AST</a></li>
+          </ul>
+        </div>
+        <div class="footer-links-col">
+          <h5>Platform</h5>
+          <ul>
+            <li><a href="cockpit.html">Mission Control Cockpit</a></li>
+            <li><a href="https://github.com/sidharthunni/omniflag" target="_blank" rel="noopener noreferrer">Source Code Repository</a></li>
+            <li><a href="https://sidharthunni.github.io/omniflag/" target="_blank" rel="noopener noreferrer">Live GitHub Pages</a></li>
+            <li><a href="https://www.wemakedevs.org/hackathons/flagsmith" target="_blank" rel="noopener noreferrer">WeMakeDevs Hackathon</a></li>
+          </ul>
+        </div>
+        <div class="footer-links-col">
+          <h5>Standards</h5>
+          <p style="font-size: 13px; line-height: 1.6; color: var(--text-dark-muted);">
+            Conjugate Beta Posteriors &bull; JSON-RPC 2.0 MCP &bull; Docker Compose &bull; Zero Emojis
+          </p>
+        </div>
+      </div>
+      <div class="footer-bottom-row">
+        <div>&copy; 2026 OmniFlag Open-Source Project &bull; Built for Toggle Wars Hackathon</div>
+        <div class="footer-founders">
+          <span>Co-Founder: <strong>Sidharth Unni</strong></span>
+          <span>&bull;</span>
+          <span>Co-Founder: <strong>Karthikeya Chowdary Mannam</strong></span>
+          <span>&bull;</span>
+          <span>Co-Founder: <strong>Kashinadh Nair</strong></span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+
+  <script src="icons.js"></script>
+  <script src="three_mesh.js"></script>
+  <script src="bayesian_charts.js"></script>
+  <script src="app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      document.querySelectorAll('[data-icon]').forEach(function(el) {
+        var icon = el.getAttribute('data-icon');
+        if (typeof getIcon === 'function') el.innerHTML = getIcon(icon);
+      });
+      if (typeof TelemetryVisualizer !== 'undefined') {
+        state.visualizer = new TelemetryVisualizer('cockpit3DBox');
+      }
+      if (typeof BayesianChartRenderer !== 'undefined' && typeof state !== 'undefined') {
+        BayesianChartRenderer.renderPosteriorCurves(state.variants, 'posteriorChart');
+      }
+      setupEventListeners();
+    });
+  </script>
+</body>
+</html>

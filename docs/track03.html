@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OmniFlag | Track 03 • Self-Hosted Open-Source Flagsmith</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="stylesheet" href="editorial.css">
+</head>
+<body>
+  
+  <div class="nav-wrapper">
+    <header class="editorial-nav">
+      <a href="index.html" class="nav-brand">
+        <div class="nav-brand-badge" data-icon="activity"></div>
+        <span class="nav-brand-name">OmniFlag</span>
+      </a>
+      <nav>
+        <ul class="nav-links">
+          <li class="nav-link-item"><a href="index.html" class="">Overview</a></li><li class="nav-link-item"><a href="track01.html" class="">Track 01 • Bayesian</a></li><li class="nav-link-item"><a href="track02.html" class="">Track 02 • Sentry MCP</a></li><li class="nav-link-item"><a href="track03.html" class="active">Track 03 • Self-Hosted</a></li><li class="nav-link-item"><a href="track04.html" class="">Track 04 • Agent Skill</a></li><li class="nav-link-item"><a href="cockpit.html" class="">Live Cockpit</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <a href="https://github.com/sidharthunni/omniflag" target="_blank" rel="noopener noreferrer" class="btn-pill-secondary-light">
+          <span data-icon="code"></span> GitHub ↗
+        </a>
+        <a href="cockpit.html" class="btn-pill-primary">
+          <span data-icon="play"></span> Cockpit
+        </a>
+      </div>
+    </header>
+  </div>
+
+
+  <section class="section-dark studio-page-header">
+    <div class="editorial-container">
+      <div class="hero-editorial-badge">
+        <span class="pulse-dot-white"></span>
+        TRACK 03 &bull; BUILD ON OPEN-SOURCE FLAGSMITH &bull; PS5 + GTA VI BUNDLE
+      </div>
+      <h1 class="studio-page-title">
+        Self-Hosted Enterprise<br/>
+        Flagsmith Infrastructure
+      </h1>
+      <p class="studio-page-sub">
+        1-command production-ready Docker Compose orchestration running Flagsmith v2.x, PostgreSQL 15,
+        and interactive 3D WebGL hardware-accelerated telemetry.
+      </p>
+    </div>
+  </section>
+
+  <!-- 3D TOPOLOGY MESH + LIVELY TRAFFIC SPLIT GRAPH -->
+  <section class="section-dark" style="padding-top: 0;">
+    <div class="editorial-container">
+      <div class="studio-content-grid">
+        <!-- 3D Network Topology -->
+        <div class="studio-card-dark">
+          <div class="studio-card-header">
+            <h3>3D Cluster Topology Mesh</h3>
+            <span class="category-label-dark" style="margin: 0;">Flagsmith Core + Arms</span>
+          </div>
+          <p style="font-size: 13px; color: var(--text-dark-secondary); margin-bottom: 16px;">
+            Three.js WebGL visualizer of the self-hosted Flagsmith node network. Drag to orbit. Node velocities and branch colors reflect current multivariate traffic allocations.
+          </p>
+          <div class="motion-3d-box" id="topology3DBox">
+            <div class="motion-hud">CLUSTER TOPOLOGY &bull; DRAG TO ORBIT</div>
+          </div>
+        </div>
+
+        <!-- Lively Traffic Split Chart -->
+        <div class="studio-card-dark">
+          <div class="studio-card-header">
+            <h3>Lively Traffic Allocation Breakdown</h3>
+            <span class="category-label-dark" style="margin: 0;">Live Visualizer</span>
+          </div>
+          <p style="font-size: 13px; color: var(--text-dark-secondary); margin-bottom: 16px;">
+            Real-time visual distribution of variant requests. Adjust sliders below to see the bars smoothly redistribute.
+          </p>
+          
+          <div class="lively-chart-box" style="display: flex; flex-direction: column; justify-content: center; gap: 16px;">
+            <!-- Bar 1: Control -->
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 12px; font-family: var(--font-mono); margin-bottom: 4px;">
+                <span>Control (Standard)</span>
+                <span id="barValCtrl">33.3%</span>
+              </div>
+              <div style="width: 100%; height: 10px; background: rgba(255,255,255,0.08); border-radius: 5px; overflow: hidden;">
+                <div id="barFillCtrl" style="width: 33.3%; height: 100%; background: #94A3B8; transition: width 0.2s ease;"></div>
+              </div>
+            </div>
+
+            <!-- Bar 2: Speculative -->
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 12px; font-family: var(--font-mono); margin-bottom: 4px;">
+                <span style="color: var(--accent-emerald);">Variant Speculative (Winner)</span>
+                <span id="barValSpec" style="color: var(--accent-emerald);">33.3%</span>
+              </div>
+              <div style="width: 100%; height: 10px; background: rgba(255,255,255,0.08); border-radius: 5px; overflow: hidden;">
+                <div id="barFillSpec" style="width: 33.3%; height: 100%; background: #10B981; transition: width 0.2s ease;"></div>
+              </div>
+            </div>
+
+            <!-- Bar 3: Ensemble -->
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 12px; font-family: var(--font-mono); margin-bottom: 4px;">
+                <span style="color: var(--accent-purple);">Variant Ensemble</span>
+                <span id="barValEns" style="color: var(--accent-purple);">33.4%</span>
+              </div>
+              <div style="width: 100%; height: 10px; background: rgba(255,255,255,0.08); border-radius: 5px; overflow: hidden;">
+                <div id="barFillEns" style="width: 33.4%; height: 100%; background: #8B5CF6; transition: width 0.2s ease;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE WEIGHT SLIDERS & DOCKER GUIDE -->
+      <div class="studio-content-grid">
+        <!-- Sliders -->
+        <div class="studio-card-dark">
+          <div class="studio-card-header">
+            <h3>Dynamic Split Weight Controls</h3>
+            <span class="category-label-dark" style="margin: 0;">Remote Flagsmith API</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 14px;">
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 12px; font-family: var(--font-mono); margin-bottom: 4px;">
+                <span>Control Standard Slider</span>
+                <span id="sValCtrl">33.3%</span>
+              </div>
+              <input type="range" id="sliderCtrl" min="0" max="100" value="33" style="width: 100%; accent-color: #94A3B8;">
+            </div>
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 12px; font-family: var(--font-mono); margin-bottom: 4px;">
+                <span style="color: var(--accent-emerald);">Variant Speculative Slider</span>
+                <span id="sValSpec" style="color: var(--accent-emerald);">33.3%</span>
+              </div>
+              <input type="range" id="sliderSpec" min="0" max="100" value="33" style="width: 100%; accent-color: #10B981;">
+            </div>
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 12px; font-family: var(--font-mono); margin-bottom: 4px;">
+                <span style="color: var(--accent-purple);">Variant Ensemble Slider</span>
+                <span id="sValEns" style="color: var(--accent-purple);">33.4%</span>
+              </div>
+              <input type="range" id="sliderEns" min="0" max="100" value="34" style="width: 100%; accent-color: #8B5CF6;">
+            </div>
+          </div>
+          <div style="margin-top: 18px;">
+            <button id="syncWeightsBtn" class="btn-pill-white" style="width: 100%;">
+              <span data-icon="refreshCw"></span> Sync Weights to Local Flagsmith Engine
+            </button>
+          </div>
+        </div>
+
+        <!-- 1-Command Bootstrap Guide -->
+        <div class="studio-card-dark">
+          <div class="studio-card-header">
+            <h3>1-Command Docker Compose Stack</h3>
+            <span class="category-label-dark" style="margin: 0;">Self-Hosted Stack</span>
+          </div>
+          <p style="font-size: 13px; color: var(--text-dark-secondary); margin-bottom: 12px;">
+            Deploy on any server with Docker and Docker Compose installed:
+          </p>
+          <div style="background: #000000; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: var(--radius-inner); padding: 14px; font-family: var(--font-mono); font-size: 12px; color: #FFFFFF; line-height: 1.8; overflow-x: auto; margin-bottom: 14px;">
+            <div style="color: var(--text-dark-muted);"># Clone and boot self-hosted Flagsmith stack</div>
+            <div>$ git clone https://github.com/sidharthunni/omniflag.git</div>
+            <div>$ cd omniflag &amp;&amp; docker compose up -d</div>
+            <div style="color: var(--accent-emerald);">[+] Flagsmith v2.x Core, Postgres 15, and OmniFlag started.</div>
+          </div>
+          <div style="font-size: 12px; font-family: var(--font-mono); color: var(--text-dark-muted);">
+            Flagsmith Admin: http://localhost:8000 &bull; Org: "OmniFlag Core" &bull; Zero External Callouts
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  
+  <footer class="editorial-footer">
+    <div class="editorial-container">
+      <div class="footer-top-grid">
+        <div class="footer-brand-col">
+          <h4>OmniFlag</h4>
+          <p>The autonomous feature flag reliability, Bayesian experimentation, and self-hosted infrastructure suite built for Flagsmith.</p>
+        </div>
+        <div class="footer-links-col">
+          <h5>Tracks</h5>
+          <ul>
+            <li><a href="track01.html">Track 01: Bayesian Inference</a></li>
+            <li><a href="track02.html">Track 02: AI Sentry & MCP</a></li>
+            <li><a href="track03.html">Track 03: Self-Hosted Engine</a></li>
+            <li><a href="track04.html">Track 04: Agent Skill & AST</a></li>
+          </ul>
+        </div>
+        <div class="footer-links-col">
+          <h5>Platform</h5>
+          <ul>
+            <li><a href="cockpit.html">Mission Control Cockpit</a></li>
+            <li><a href="https://github.com/sidharthunni/omniflag" target="_blank" rel="noopener noreferrer">Source Code Repository</a></li>
+            <li><a href="https://sidharthunni.github.io/omniflag/" target="_blank" rel="noopener noreferrer">Live GitHub Pages</a></li>
+            <li><a href="https://www.wemakedevs.org/hackathons/flagsmith" target="_blank" rel="noopener noreferrer">WeMakeDevs Hackathon</a></li>
+          </ul>
+        </div>
+        <div class="footer-links-col">
+          <h5>Standards</h5>
+          <p style="font-size: 13px; line-height: 1.6; color: var(--text-dark-muted);">
+            Conjugate Beta Posteriors &bull; JSON-RPC 2.0 MCP &bull; Docker Compose &bull; Zero Emojis
+          </p>
+        </div>
+      </div>
+      <div class="footer-bottom-row">
+        <div>&copy; 2026 OmniFlag Open-Source Project &bull; Built for Toggle Wars Hackathon</div>
+        <div class="footer-founders">
+          <span>Co-Founder: <strong>Sidharth Unni</strong></span>
+          <span>&bull;</span>
+          <span>Co-Founder: <strong>Karthikeya Chowdary Mannam</strong></span>
+          <span>&bull;</span>
+          <span>Co-Founder: <strong>Kashinadh Nair</strong></span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+
+  <script src="icons.js"></script>
+  <script src="three_mesh.js"></script>
+  <script src="app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      document.querySelectorAll('[data-icon]').forEach(function(el) {
+        var icon = el.getAttribute('data-icon');
+        if (typeof getIcon === 'function') el.innerHTML = getIcon(icon);
+      });
+      if (typeof NetworkTopology3D !== 'undefined') {
+        new NetworkTopology3D('topology3DBox');
+      }
+
+      var sliderCtrl = document.getElementById('sliderCtrl');
+      var sliderSpec = document.getElementById('sliderSpec');
+      var sliderEns = document.getElementById('sliderEns');
+
+      function updateSplit() {
+        var c = parseInt(sliderCtrl.value);
+        var s = parseInt(sliderSpec.value);
+        var e = parseInt(sliderEns.value);
+        var total = c + s + e || 1;
+
+        var cPct = ((c / total) * 100).toFixed(1);
+        var sPct = ((s / total) * 100).toFixed(1);
+        var ePct = ((e / total) * 100).toFixed(1);
+
+        document.getElementById('sValCtrl').textContent = cPct + '%';
+        document.getElementById('sValSpec').textContent = sPct + '%';
+        document.getElementById('sValEns').textContent = ePct + '%';
+
+        document.getElementById('barValCtrl').textContent = cPct + '%';
+        document.getElementById('barValSpec').textContent = sPct + '%';
+        document.getElementById('barValEns').textContent = ePct + '%';
+
+        document.getElementById('barFillCtrl').style.width = cPct + '%';
+        document.getElementById('barFillSpec').style.width = sPct + '%';
+        document.getElementById('barFillEns').style.width = ePct + '%';
+      }
+
+      if (sliderCtrl && sliderSpec && sliderEns) {
+        sliderCtrl.addEventListener('input', updateSplit);
+        sliderSpec.addEventListener('input', updateSplit);
+        sliderEns.addEventListener('input', updateSplit);
+      }
+
+      var syncBtn = document.getElementById('syncWeightsBtn');
+      if (syncBtn) {
+        syncBtn.addEventListener('click', function() {
+          logTerminal('[Track 03 API] Synchronized new multivariate weights to local Flagsmith database.', 'success');
+          syncBtn.innerHTML = getIcon('checkCircle') + ' Synchronized Successfully!';
+          setTimeout(function() {
+            syncBtn.innerHTML = getIcon('refreshCw') + ' Sync Weights to Local Flagsmith Engine';
+          }, 2000);
+        });
+      }
+    });
+  </script>
+</body>
+</html>

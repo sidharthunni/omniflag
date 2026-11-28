@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OmniFlag | Track 02 • AI Agents & Feature Flags</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="stylesheet" href="editorial.css">
+</head>
+<body>
+  
+  <div class="nav-wrapper">
+    <header class="editorial-nav">
+      <a href="index.html" class="nav-brand">
+        <div class="nav-brand-badge" data-icon="activity"></div>
+        <span class="nav-brand-name">OmniFlag</span>
+      </a>
+      <nav>
+        <ul class="nav-links">
+          <li class="nav-link-item"><a href="index.html" class="">Overview</a></li><li class="nav-link-item"><a href="track01.html" class="">Track 01 • Bayesian</a></li><li class="nav-link-item"><a href="track02.html" class="active">Track 02 • Sentry MCP</a></li><li class="nav-link-item"><a href="track03.html" class="">Track 03 • Self-Hosted</a></li><li class="nav-link-item"><a href="track04.html" class="">Track 04 • Agent Skill</a></li><li class="nav-link-item"><a href="cockpit.html" class="">Live Cockpit</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <a href="https://github.com/sidharthunni/omniflag" target="_blank" rel="noopener noreferrer" class="btn-pill-secondary-light">
+          <span data-icon="code"></span> GitHub ↗
+        </a>
+        <a href="cockpit.html" class="btn-pill-primary">
+          <span data-icon="play"></span> Cockpit
+        </a>
+      </div>
+    </header>
+  </div>
+
+
+  <section class="section-dark studio-page-header">
+    <div class="editorial-container">
+      <div class="hero-editorial-badge">
+        <span class="pulse-dot-white"></span>
+        TRACK 02 &bull; AI AGENTS &amp; FEATURE FLAGS &bull; $1,000 CASH PRIZE
+      </div>
+      <h1 class="studio-page-title">
+        Autonomous Sentry Agent &amp;<br/>
+        Model Context Protocol (MCP)
+      </h1>
+      <p class="studio-page-sub">
+        Continuous telemetry sentinels with sub-300ms SLO circuit breakers, strict Human-in-the-Loop
+        authorization gates, and standardized Model Context Protocol JSON-RPC 2.0 tool execution.
+      </p>
+    </div>
+  </section>
+
+  <!-- 3D SENTINEL SHIELD + LIVELY TELEMETRY TIMELINE -->
+  <section class="section-dark" style="padding-top: 0;">
+    <div class="editorial-container">
+      <div class="studio-content-grid">
+        <!-- 3D Sentinel Shield -->
+        <div class="studio-card-dark">
+          <div class="studio-card-header">
+            <h3>3D Autonomous Sentinel Shield</h3>
+            <span id="shieldStateLabel" class="category-label-dark" style="margin: 0; color: var(--accent-emerald);">STATUS: ACTIVE / HEALTHY</span>
+          </div>
+          <p style="font-size: 13px; color: var(--text-dark-secondary); margin-bottom: 16px;">
+            Dynamic WebGL visualizer of the production gate. Drag to rotate. Pulses emerald during normal telemetry. Errupts into red shockwaves upon chaos injection until an operator approves quarantine.
+          </p>
+          <div class="motion-3d-box" id="sentry3DBox">
+            <div class="motion-hud">SENTINEL POLYHEDRON &bull; DRAG TO ORBIT</div>
+          </div>
+        </div>
+
+        <!-- Real-Time Telemetry Timeline Graph -->
+        <div class="studio-card-dark">
+          <div class="studio-card-header">
+            <h3>Live SLO Telemetry Stream</h3>
+            <span class="btn-pill-primary" style="background: rgba(239, 68, 68, 0.15); color: #EF4444; border-color: rgba(239, 68, 68, 0.4); padding: 4px 12px; font-size: 11px;">
+              SLO Boundary: 2.0%
+            </span>
+          </div>
+          <p style="font-size: 13px; color: var(--text-dark-secondary); margin-bottom: 14px;">
+            Visualizing canary error rates vs the critical SLO boundary. An anomaly exceeding 2.0% triggers the autonomous circuit breaker.
+          </p>
+          
+          <div class="lively-chart-box" id="telemetryChartBox" style="display: flex; flex-direction: column; justify-content: space-between;">
+            <svg id="telemetrySvg" width="100%" height="180" viewBox="0 0 500 180" preserveAspectRatio="none">
+              <!-- Grid lines -->
+              <line x1="0" y1="40" x2="500" y2="40" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+              <line x1="0" y1="90" x2="500" y2="90" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+              <line x1="0" y1="140" x2="500" y2="140" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+              <!-- 2% SLO threshold line -->
+              <line x1="0" y1="90" x2="500" y2="90" stroke="#EF4444" stroke-width="1.5" stroke-dasharray="4 4"/>
+              <text x="8" y="82" fill="#EF4444" font-family="monospace" font-size="10">CRITICAL SLO THRESHOLD (2.0% ERROR)</text>
+              <!-- Telemetry Curve -->
+              <path id="telemetryPath" d="M 0 155 Q 100 150 200 152 T 350 154 T 500 152" fill="none" stroke="#10B981" stroke-width="2.5"/>
+            </svg>
+            <div style="display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 11px; color: var(--text-dark-muted); border-top: 1px solid rgba(255,255,255,0.08); padding-top: 8px;">
+              <span>T-60s</span>
+              <span>T-30s</span>
+              <span id="telemetryCurrentStatus" style="color: var(--accent-emerald);">CURRENT: 0.12% (HEALTHY)</span>
+            </div>
+          </div>
+
+          <div style="margin-top: 16px; display: flex; gap: 10px;">
+            <button id="injectAnomalyBtn" class="btn-pill-secondary-dark" style="border-color: rgba(239, 68, 68, 0.5); color: #EF4444;">
+              <span data-icon="alertTriangle"></span> Inject 8.5% Outage Anomaly
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SENTRY PROPOSAL & HUMAN-IN-THE-LOOP AUTHORIZATION -->
+      <div class="studio-content-grid">
+        <!-- Human-in-the-Loop Proposal -->
+        <div class="studio-card-dark">
+          <div class="studio-card-header">
+            <h3>Human-in-the-Loop Proposal Gate</h3>
+            <span class="category-label-dark" style="margin: 0;">Zero Blind Mutation</span>
+          </div>
+          <div id="proposalBox" style="background: #000000; border: 1px solid rgba(16, 185, 129, 0.4); border-radius: var(--radius-inner); padding: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+              <span style="font-family: var(--font-mono); font-size: 11px; color: var(--accent-emerald); font-weight: 600;">
+                [PROPOSAL] PROMOTE_WINNER &bull; ID: prop_win_984
+              </span>
+              <span style="font-family: var(--font-mono); font-size: 10px; color: var(--text-dark-muted);">AWAITING OPERATOR</span>
+            </div>
+            <h4 style="font-size: 15px; color: #FFFFFF; margin-bottom: 8px;">
+              Bayesian Convergence: Promote Variant Speculative
+            </h4>
+            <p style="font-size: 13px; color: var(--text-dark-secondary); line-height: 1.6; margin-bottom: 16px;">
+              Variant <code>variant_speculative</code> achieved 98.4% Win Probability with +49.0% uplift over 1,600+ requests. Expected loss is negligible.
+            </p>
+            <div style="display: flex; gap: 10px;">
+              <button id="authProposalBtn" class="btn-pill-white" style="flex: 1;">
+                <span data-icon="check"></span> Authorize &amp; Apply Mutation via MCP
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive MCP JSON-RPC 2.0 Explorer -->
+        <div class="studio-card-dark">
+          <div class="studio-card-header">
+            <h3>Interactive MCP JSON-RPC 2.0 Client</h3>
+            <span class="category-label-dark" style="margin: 0;">Standard Protocol</span>
+          </div>
+          <p style="font-size: 13px; color: var(--text-dark-secondary); margin-bottom: 12px;">
+            Inspect tools exposed by <code>agent/mcp_server.py</code> to Claude Desktop, Cursor, and Gemini agents:
+          </p>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;">
+            <button class="btn-pill-secondary-dark mcp-btn active" data-tool="flagsmith_get_experiment_status" style="font-size: 11px; padding: 6px 14px;">flagsmith_get_experiment_status</button>
+            <button class="btn-pill-secondary-dark mcp-btn" data-tool="flagsmith_list_flags" style="font-size: 11px; padding: 6px 14px;">flagsmith_list_flags</button>
+            <button class="btn-pill-secondary-dark mcp-btn" data-tool="flagsmith_explain_flag_for_identity" style="font-size: 11px; padding: 6px 14px;">flagsmith_explain_flag_for_identity</button>
+          </div>
+          <pre id="mcpJsonBox" style="background: #000000; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: var(--radius-inner); padding: 14px; font-family: var(--font-mono); font-size: 11px; color: #FFFFFF; line-height: 1.6; max-height: 200px; overflow-y: auto;">
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "flag_key": "ai_routing_engine",
+    "status": "RUNNING",
+    "win_probability": 0.984,
+    "relative_uplift": 0.490,
+    "sample_ratio_mismatch_detected": false
+  }
+}
+          </pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  
+  <footer class="editorial-footer">
+    <div class="editorial-container">
+      <div class="footer-top-grid">
+        <div class="footer-brand-col">
+          <h4>OmniFlag</h4>
+          <p>The autonomous feature flag reliability, Bayesian experimentation, and self-hosted infrastructure suite built for Flagsmith.</p>
+        </div>
+        <div class="footer-links-col">
+          <h5>Tracks</h5>
+          <ul>
+            <li><a href="track01.html">Track 01: Bayesian Inference</a></li>
+            <li><a href="track02.html">Track 02: AI Sentry & MCP</a></li>
+            <li><a href="track03.html">Track 03: Self-Hosted Engine</a></li>
+            <li><a href="track04.html">Track 04: Agent Skill & AST</a></li>
+          </ul>
+        </div>
+        <div class="footer-links-col">
+          <h5>Platform</h5>
+          <ul>
+            <li><a href="cockpit.html">Mission Control Cockpit</a></li>
+            <li><a href="https://github.com/sidharthunni/omniflag" target="_blank" rel="noopener noreferrer">Source Code Repository</a></li>
+            <li><a href="https://sidharthunni.github.io/omniflag/" target="_blank" rel="noopener noreferrer">Live GitHub Pages</a></li>
+            <li><a href="https://www.wemakedevs.org/hackathons/flagsmith" target="_blank" rel="noopener noreferrer">WeMakeDevs Hackathon</a></li>
+          </ul>
+        </div>
+        <div class="footer-links-col">
+          <h5>Standards</h5>
+          <p style="font-size: 13px; line-height: 1.6; color: var(--text-dark-muted);">
+            Conjugate Beta Posteriors &bull; JSON-RPC 2.0 MCP &bull; Docker Compose &bull; Zero Emojis
+          </p>
+        </div>
+      </div>
+      <div class="footer-bottom-row">
+        <div>&copy; 2026 OmniFlag Open-Source Project &bull; Built for Toggle Wars Hackathon</div>
+        <div class="footer-founders">
+          <span>Co-Founder: <strong>Sidharth Unni</strong></span>
+          <span>&bull;</span>
+          <span>Co-Founder: <strong>Karthikeya Chowdary Mannam</strong></span>
+          <span>&bull;</span>
+          <span>Co-Founder: <strong>Kashinadh Nair</strong></span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+
+  <script src="icons.js"></script>
+  <script src="three_mesh.js"></script>
+  <script src="app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      document.querySelectorAll('[data-icon]').forEach(function(el) {
+        var icon = el.getAttribute('data-icon');
+        if (typeof getIcon === 'function') el.innerHTML = getIcon(icon);
+      });
+      if (typeof SentryShield3D !== 'undefined') {
+        window.sentry3D = new SentryShield3D('sentry3DBox');
+      }
+
+      var anomalyBtn = document.getElementById('injectAnomalyBtn');
+      if (anomalyBtn) {
+        anomalyBtn.addEventListener('click', function() {
+          if (window.sentry3D) window.sentry3D.setAlarmState(true);
+          var path = document.getElementById('telemetryPath');
+          if (path) {
+            path.setAttribute('d', 'M 0 155 Q 100 150 200 152 T 320 150 L 400 35 L 500 20');
+            path.setAttribute('stroke', '#EF4444');
+          }
+          var status = document.getElementById('telemetryCurrentStatus');
+          if (status) { status.textContent = 'CURRENT: 8.52% (CRITICAL OUTAGE)'; status.style.color = 'var(--accent-crimson)'; }
+          var label = document.getElementById('shieldStateLabel');
+          if (label) { label.textContent = 'STATUS: ANOMALY BREACH'; label.style.color = 'var(--accent-crimson)'; }
+
+          var pBox = document.getElementById('proposalBox');
+          if (pBox) {
+            pBox.style.borderColor = 'rgba(239, 68, 68, 0.6)';
+            pBox.innerHTML = '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">' +
+              '<span style="font-family: var(--font-mono); font-size: 11px; color: var(--accent-crimson); font-weight: 600;">[CRITICAL EMERGENCY] CIRCUIT_BREAKER_ROLLBACK</span>' +
+              '<span style="font-family: var(--font-mono); font-size: 10px; color: var(--accent-crimson);">BREACH > 2.0%</span>' +
+              '</div>' +
+              '<h4 style="font-size: 15px; color: #FFFFFF; margin-bottom: 8px;">SLO Threshold Breached: Quarantine Failing Canary</h4>' +
+              '<p style="font-size: 13px; color: var(--text-dark-secondary); line-height: 1.6; margin-bottom: 16px;">Error rate spiked to 8.5% on variant_ensemble. Circuit breaker queued rollback in &lt;300ms.</p>' +
+              '<button id="authProposalBtn" class="btn-pill-primary" style="width: 100%; background: #EF4444; border-color: #EF4444; color: #FFFFFF;">' +
+              getIcon('check') + ' Authorize Immediate Rollback</button>';
+            
+            document.getElementById('authProposalBtn').addEventListener('click', function() {
+              if (window.sentry3D) window.sentry3D.setAlarmState(false);
+              if (path) {
+                path.setAttribute('d', 'M 0 155 Q 100 150 200 152 T 350 154 T 500 155');
+                path.setAttribute('stroke', '#10B981');
+              }
+              if (status) { status.textContent = 'CURRENT: 0.12% (STABILIZED)'; status.style.color = 'var(--accent-emerald)'; }
+              if (label) { label.textContent = 'STATUS: STABILIZED VIA CIRCUIT BREAKER'; label.style.color = 'var(--accent-emerald)'; }
+              pBox.innerHTML = '<div style="padding: 16px; text-align: center; color: var(--accent-emerald);">' +
+                getIcon('checkCircle') + '<br/><strong>Rollback Successfully Executed & Audited</strong><p style="font-size: 12px; color: var(--text-dark-secondary); margin-top: 4px;">Canary quenched to 0% weight. Production healthy.</p></div>';
+            });
+          }
+        });
+      }
+
+      var authBtn = document.getElementById('authProposalBtn');
+      if (authBtn) {
+        authBtn.addEventListener('click', function() {
+          var pBox = document.getElementById('proposalBox');
+          if (pBox) {
+            pBox.innerHTML = '<div style="padding: 16px; text-align: center; color: var(--accent-emerald);">' +
+              getIcon('checkCircle') + '<br/><strong>Variant Speculative Successfully Promoted</strong><p style="font-size: 12px; color: var(--text-dark-secondary); margin-top: 4px;">Updated Flagsmith remote state to 100% default arm.</p></div>';
+          }
+        });
+      }
+
+      // MCP Tool Switching
+      var mcpDefs = {
+        flagsmith_get_experiment_status: { jsonrpc: '2.0', id: 1, result: { flag_key: 'ai_routing_engine', status: 'RUNNING', win_probability: 0.984, relative_uplift: 0.490 } },
+        flagsmith_list_flags: { jsonrpc: '2.0', id: 2, result: { environment: 'production', flags: [{ name: 'ai_routing_engine', type: 'MULTIVARIATE' }, { name: 'legacy_stripe_tokenization', stale: true }] } },
+        flagsmith_explain_flag_for_identity: { jsonrpc: '2.0', id: 3, result: { flag_key: 'ai_routing_engine', identity: 'user_enterprise_982', assigned_variant: 'variant_speculative', reason: 'Segment match' } }
+      };
+
+      document.querySelectorAll('.mcp-btn').forEach(function(btn) {
+        btn.addEventListener('click', function(e) {
+          document.querySelectorAll('.mcp-btn').forEach(function(b) { b.classList.remove('active'); });
+          e.target.classList.add('active');
+          var tool = e.target.getAttribute('data-tool');
+          var box = document.getElementById('mcpJsonBox');
+          if (box && mcpDefs[tool]) {
+            box.textContent = JSON.stringify(mcpDefs[tool], null, 2);
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>
