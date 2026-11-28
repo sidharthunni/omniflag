@@ -592,6 +592,13 @@ track01_content = """<!DOCTYPE html>
               <span style="width: 10px; height: 10px; background: #8B5CF6; border-radius: 2px;"></span> Ensemble (9.4%)
             </div>
           </div>
+
+          <!-- Formal Mathematical Equations Bar -->
+          <div style="margin-top: 14px; padding: 10px 14px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: var(--radius-inner); font-family: var(--font-mono); font-size: 11px; color: var(--text-dark-muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+            <span><strong>Conjugate Posterior:</strong> Beta(&alpha;₀ + k, &beta;₀ + n - k)</span>
+            <span><strong>Pearson SRM:</strong> &chi;² = &Sigma; (Oᵢ - Eᵢ)² / Eᵢ (df = 2)</span>
+            <span><strong>Monte Carlo:</strong> 40,000 draws &bull; P(Win) = 98.4%</span>
+          </div>
         </div>
       </div>
 
@@ -612,6 +619,9 @@ track01_content = """<!DOCTYPE html>
             </button>
             <button id="injectSkewBtn" class="btn-pill-secondary-dark">
               <span data-icon="alertTriangle"></span> Inject 40% Skew (Trigger SRM Alarm)
+            </button>
+            <button id="resetSkewBtn" class="btn-pill-secondary-dark" style="display: none;">
+              <span data-icon="refreshCw"></span> Reset SRM Baseline
             </button>
           </div>
           <div id="simProgressStatus" style="margin-top: 14px; font-family: var(--font-mono); font-size: 12px; color: var(--accent-emerald);">
@@ -781,43 +791,92 @@ track01_content = """<!DOCTYPE html>
         });
       }
 
-      // SRM Skew Button
+      // SRM Skew & Reset Buttons
       var skewBtn = document.getElementById('injectSkewBtn');
+      var resetSkewBtn = document.getElementById('resetSkewBtn');
+      var srmP = document.getElementById('srmPValue');
+      var srmPill = document.getElementById('srmStatusPill');
+      var srmStat = document.getElementById('srmStatVal');
+
       if (skewBtn) {
         skewBtn.addEventListener('click', function() {
-          var srmP = document.getElementById('srmPValue');
-          var srmPill = document.getElementById('srmStatusPill');
-          var srmStat = document.getElementById('srmStatVal');
           if (srmP) { srmP.textContent = '0.0001 • SKEW ALARM'; srmP.style.color = '#EF4444'; }
           if (srmPill) { srmPill.textContent = 'ALARM (p < 0.001)'; srmPill.style.color = '#EF4444'; }
           if (srmStat) { srmStat.textContent = '68.41 (Critical)'; srmStat.style.color = '#EF4444'; }
           if (window.bayes3D) window.bayes3D.modulatePeak(1.8);
           if (simStatus) simStatus.textContent = '[SRM ALARM] Traffic allocation corrupted (40% skew detected). Variant promotion suspended.';
+          if (resetSkewBtn) resetSkewBtn.style.display = 'inline-flex';
         });
       }
 
-      // Prompt Router
+      if (resetSkewBtn) {
+        resetSkewBtn.addEventListener('click', function() {
+          if (srmP) { srmP.textContent = '0.941 • No Bias'; srmP.style.color = 'var(--accent-emerald)'; }
+          if (srmPill) { srmPill.textContent = 'PASSED (p = 0.941)'; srmPill.style.color = 'var(--accent-emerald)'; }
+          if (srmStat) { srmStat.textContent = '0.121'; srmStat.style.color = '#FFFFFF'; }
+          if (window.bayes3D) window.bayes3D.modulatePeak(1.0);
+          if (simStatus) simStatus.textContent = 'Baseline restored: Traffic allocation healthy and unbiased across all 3 variants.';
+          resetSkewBtn.style.display = 'none';
+        });
+      }
+
+      // Dynamic AI Gateway Prompt Router
+      function evaluatePrompt(text) {
+        var lower = (text || '').toLowerCase();
+        var resArm = document.getElementById('resArm');
+        var resModel = document.getElementById('resModel');
+        var resLatency = document.getElementById('resLatency');
+        var resCost = document.getElementById('resCost');
+        var pBox = document.getElementById('gatewayResultBox');
+
+        if (lower.indexOf('sql') !== -1 || lower.indexOf('autocomplete') !== -1 || lower.indexOf('latency') !== -1) {
+          if (resArm) resArm.textContent = 'variant_speculative (Winner)';
+          if (resModel) resModel.textContent = 'speculative-gemini-v2';
+          if (resLatency) { resLatency.textContent = '42.6 ms (-65% vs control)'; resLatency.style.color = 'var(--accent-emerald)'; }
+          if (resCost) resCost.textContent = '$0.00012 / 1k tokens';
+        } else if (lower.indexOf('financial') !== -1 || lower.indexOf('cashflow') !== -1 || lower.indexOf('statement') !== -1) {
+          if (resArm) resArm.textContent = 'variant_ensemble';
+          if (resModel) resModel.textContent = 'claude-haiku-ensemble';
+          if (resLatency) { resLatency.textContent = '82.1 ms (-33% vs control)'; resLatency.style.color = 'var(--accent-purple)'; }
+          if (resCost) resCost.textContent = '$0.00026 / 1k tokens';
+        } else if (lower.indexOf('sentiment') !== -1 || lower.indexOf('ticket') !== -1 || lower.indexOf('triage') !== -1) {
+          if (resArm) resArm.textContent = 'variant_speculative (Winner)';
+          if (resModel) resModel.textContent = 'speculative-gemini-v2';
+          if (resLatency) { resLatency.textContent = '48.9 ms (-60% vs control)'; resLatency.style.color = 'var(--accent-emerald)'; }
+          if (resCost) resCost.textContent = '$0.00014 / 1k tokens';
+        } else {
+          if (resArm) resArm.textContent = 'variant_speculative (Winner)';
+          if (resModel) resModel.textContent = 'speculative-gemini-v2';
+          if (resLatency) { resLatency.textContent = '54.2 ms (-56% vs control)'; resLatency.style.color = 'var(--accent-emerald)'; }
+          if (resCost) resCost.textContent = '$0.00016 / 1k tokens';
+        }
+
+        if (pBox) {
+          pBox.style.borderColor = '#10B981';
+          pBox.style.boxShadow = '0 0 24px rgba(16, 185, 129, 0.25)';
+          setTimeout(function() {
+            pBox.style.borderColor = 'rgba(255,255,255,0.12)';
+            pBox.style.boxShadow = 'none';
+          }, 800);
+        }
+
+        if (window.bayes3D) window.bayes3D.modulatePeak(1.35);
+      }
+
       var routeBtn = document.getElementById('sendPromptBtn');
       if (routeBtn) {
         routeBtn.addEventListener('click', function() {
-          var pBox = document.getElementById('gatewayResultBox');
-          if (pBox) {
-            pBox.style.borderColor = '#10B981';
-            setTimeout(function() { pBox.style.borderColor = 'rgba(255,255,255,0.12)'; }, 600);
-          }
+          var inp = document.getElementById('userPromptInput');
+          evaluatePrompt(inp ? inp.value : '');
         });
       }
+
       document.querySelectorAll('.preset-btn').forEach(function(b) {
         b.addEventListener('click', function(e) {
+          var promptText = e.target.getAttribute('data-preset');
           var inp = document.getElementById('userPromptInput');
-          if (inp) {
-            inp.value = e.target.getAttribute('data-preset');
-            var pBox = document.getElementById('gatewayResultBox');
-            if (pBox) {
-              pBox.style.borderColor = '#10B981';
-              setTimeout(function() { pBox.style.borderColor = 'rgba(255,255,255,0.12)'; }, 600);
-            }
-          }
+          if (inp) inp.value = promptText;
+          evaluatePrompt(promptText);
         });
       });
     });
