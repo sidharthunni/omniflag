@@ -57,7 +57,7 @@ class OmniAnimations {
    * Dynamically tilts cards in 3D perspective and casts a radial specular light beam.
    */
   static init3DCardTilt() {
-    const tiltTargets = document.querySelectorAll('.roi-card, .metric-card, .hero-interactive-box');
+    const tiltTargets = document.querySelectorAll('.roi-card, .metric-card, .hero-interactive-box, .card, .rubric-card, .studio-card');
 
     tiltTargets.forEach(card => {
       // Ensure positioning for specular shine
@@ -384,39 +384,53 @@ class OmniAnimations {
    * Words begin in muted 30% opacity, and sweep to 100% white on scroll entrance.
    */
   static initTaglineReveal() {
-    const tagline = document.getElementById('taglineRevealText');
-    if (!tagline) return;
+    const taglines = document.querySelectorAll('.tagline-reveal-text');
+    if (!taglines.length) return;
 
-    // Wrap words in span.tagline-word if not already wrapped
-    if (!tagline.querySelector('.tagline-word')) {
-      const rawText = tagline.textContent.trim();
-      const words = rawText.split(/\s+/);
-      tagline.innerHTML = words.map(word => `<span class="tagline-word">${word}</span> `).join('');
-    }
+    taglines.forEach(tagline => {
+      // Wrap words in span.tagline-word if not already wrapped
+      if (!tagline.querySelector('.tagline-word')) {
+        const rawText = tagline.textContent.trim();
+        const words = rawText.split(/\s+/);
+        tagline.innerHTML = words.map(word => `<span class="tagline-word">${word}</span> `).join('');
+      }
 
-    const wordSpans = tagline.querySelectorAll('.tagline-word');
-    if (!wordSpans.length) return;
+      const wordSpans = tagline.querySelectorAll('.tagline-word');
+      if (!wordSpans.length) return;
 
-    if (!('IntersectionObserver' in window)) {
-      // Fallback: reveal immediately
-      wordSpans.forEach(span => span.classList.add('revealed'));
-      return;
-    }
+      if (!('IntersectionObserver' in window)) {
+        wordSpans.forEach(span => span.classList.add('revealed'));
+        return;
+      }
 
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          wordSpans.forEach((span, idx) => {
-            setTimeout(() => {
-              span.classList.add('revealed');
-            }, idx * 40);
-          });
-          observer.unobserve(entry.target);
-        }
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            wordSpans.forEach((span, idx) => {
+              setTimeout(() => {
+                span.classList.add('revealed');
+              }, idx * 35);
+            });
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.15 });
+
+      observer.observe(tagline);
+    });
+  }
+
+  static triggerViewTaglines(viewEl) {
+    if (!viewEl) return;
+    const taglines = viewEl.querySelectorAll('.tagline-reveal-text');
+    taglines.forEach(tagline => {
+      const wordSpans = tagline.querySelectorAll('.tagline-word');
+      wordSpans.forEach((span, idx) => {
+        setTimeout(() => {
+          span.classList.add('revealed');
+        }, idx * 30);
       });
-    }, { threshold: 0.2 });
-
-    observer.observe(tagline);
+    });
   }
 }
 

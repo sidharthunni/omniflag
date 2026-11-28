@@ -630,6 +630,634 @@
       </div>
     </section>
 
+    <!-- ================================================================= -->
+    <!-- VIEW 3: TRACK 01 STUDIO (Bayesian Experimentation Engine)          -->
+    <!-- ================================================================= -->
+    <section id="viewTrack01" class="app-view">
+      <div class="studio-hero">
+        <div class="studio-badge-row">
+          <span class="track-badge" style="background: rgba(16, 185, 129, 0.12); color: var(--color-emerald); border-color: rgba(16, 185, 129, 0.4);">
+            TRACK 01 &bull; TEST SOMETHING REAL &bull; $2,000 CASH
+          </span>
+          <span class="track-badge">BAYESIAN INFERENCE</span>
+        </div>
+        <h1 class="studio-headline">
+          Multivariate Bayesian <br/>
+          <span class="gradient-text">Experimentation Engine</span>
+        </h1>
+        <p class="studio-subtext">
+          Closed-form Conjugate Beta-Binomial posterior updates, Monte Carlo win probability, 95% Credible Intervals,
+          and Pearson Chi-Square Sample Ratio Mismatch (SRM) diagnostics across 5,000 synthetic persona journeys.
+        </p>
+      </div>
+
+      <!-- B11 Tagline Reveal Section for Track 01 -->
+      <section class="tagline-reveal-section">
+        <div class="tagline-pill-badge">
+          <span class="pulse-dot"></span> MATHEMATICAL RIGOR BENCHMARK
+        </div>
+        <h2 class="tagline-reveal-text">
+          Ship high-impact feature variants with mathematical certainty. OmniFlag replaces fragile p-hacking with conjugate Beta posteriors that identify genuine revenue winners in hours instead of weeks.
+        </h2>
+        <div class="tagline-proof-row">
+          <div class="tagline-metric">
+            <span class="tagline-metric-val">98.4%</span>
+            <span class="tagline-metric-label">Monte Carlo Win Prob</span>
+          </div>
+          <div class="tagline-divider"></div>
+          <div class="tagline-metric">
+            <span class="tagline-metric-val">+49.0%</span>
+            <span class="tagline-metric-label">Conversion Uplift</span>
+          </div>
+          <div class="tagline-divider"></div>
+          <div class="tagline-metric">
+            <span class="tagline-metric-val">p = 0.941</span>
+            <span class="tagline-metric-label">SRM Chi-Square Check</span>
+          </div>
+          <div class="tagline-divider"></div>
+          <div class="tagline-metric">
+            <span class="tagline-metric-val">5,000</span>
+            <span class="tagline-metric-label">Deterministic Personas</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Track 01 Rubric & Technical Scorecard Grid -->
+      <div class="rubric-grid">
+        <div class="rubric-card">
+          <div class="rubric-card-header">
+            <span data-icon="barChart" style="color: var(--color-cyan);"></span>
+            <span class="track-badge">30 PTS</span>
+          </div>
+          <h4>Conjugate Beta Posteriors</h4>
+          <p>Analytical Beta updates f(x; α, β) with continuous Monte Carlo integration yielding exact win probabilities without reliance on large-sample normality assumptions.</p>
+        </div>
+
+        <div class="rubric-card">
+          <div class="rubric-card-header">
+            <span data-icon="checkCircle" style="color: var(--color-emerald);"></span>
+            <span class="track-badge">25 PTS</span>
+          </div>
+          <h4>Sample Ratio Mismatch</h4>
+          <p>Pearson Chi-Square test (p = 0.941) safeguards against traffic allocation bias and telemetry bot skews before declaring any variant an experimental winner.</p>
+        </div>
+
+        <div class="rubric-card">
+          <div class="rubric-card-header">
+            <span data-icon="users" style="color: var(--color-purple);"></span>
+            <span class="track-badge">25 PTS</span>
+          </div>
+          <h4>5,000 Persona Generator</h4>
+          <p>Deterministic user journey engine with 4 distinct archetypes (Enterprise Lead, Growth Dev, Self-Serve Pro, Curious Visitor) generating realistic conversion signals.</p>
+        </div>
+
+        <div class="rubric-card">
+          <div class="rubric-card-header">
+            <span data-icon="zap" style="color: var(--color-amber);"></span>
+            <span class="track-badge">20 PTS</span>
+          </div>
+          <h4>Live AI Gateway Routing</h4>
+          <p>Dynamic evaluation routing user prompts across speculative decoding, baseline, and ensemble arms based on Flagsmith traits and experiment status.</p>
+        </div>
+      </div>
+
+      <!-- Track 01 Interactive Bayesian Studio -->
+      <div class="dual-column-layout" style="margin-bottom: 28px;">
+        <div class="card chart-card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <span data-icon="barChart" style="color: var(--color-emerald);"></span>
+              <h2>Bayesian Posterior Probability Curves</h2>
+            </div>
+            <span class="track-badge">Beta(α, β) Density</span>
+          </div>
+          <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 14px;">
+            Real-time SVG rendering of true conversion rate probability densities. Notice the narrow, elevated distribution of Variant Speculative centered at 12.3% CVR.
+          </p>
+          <div id="posteriorChartT1" style="width: 100%; min-height: 240px;"></div>
+          <div class="chart-legend">
+            <div class="legend-item">
+              <div class="legend-swatch" style="background: #94a3b8;"></div>
+              <span>Control Standard (8.2%)</span>
+            </div>
+            <div class="legend-item">
+              <div class="legend-swatch" style="background: #10b981;"></div>
+              <span>Variant Speculative (12.3% &bull; Winner)</span>
+            </div>
+            <div class="legend-item">
+              <div class="legend-swatch" style="background: #8b5cf6;"></div>
+              <span>Variant Ensemble (9.4%)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card sim-controls-panel">
+          <div class="card-header">
+            <div class="card-title-group">
+              <span data-icon="sliders" style="color: var(--color-cyan);"></span>
+              <h2>Traffic & Persona Controls</h2>
+            </div>
+            <span class="track-badge">Real-Time Simulation</span>
+          </div>
+          <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.6;">
+            Trigger synthetic user cohorts across all 4 persona archetypes or inject traffic skew to test the automated Chi-Square SRM alarm.
+          </p>
+          <div class="sim-btn-group" style="flex-direction: column;">
+            <button id="runSimBtnT1" class="btn-primary magnetic-btn">
+              <span data-icon="play"></span> Dispatch 5,000 Persona Cohorts
+            </button>
+            <button id="injectSkewBtnT1" class="btn-secondary magnetic-btn">
+              <span data-icon="alertTriangle" style="color: var(--color-ruby);"></span> Inject 40% Traffic Skew (Trigger SRM Alarm)
+            </button>
+          </div>
+          <div style="background: var(--bg-surface-elevated); padding: 14px; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); font-size: 12px;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+              <span style="color: var(--text-muted); font-family: var(--font-mono);">Sample Ratio Mismatch:</span>
+              <span id="srmStatusT1" style="color: var(--color-emerald); font-family: var(--font-mono); font-weight: 600;">PASSED (p = 0.941)</span>
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+              <span style="color: var(--text-muted); font-family: var(--font-mono);">Expected Loss E(L):</span>
+              <span style="color: var(--color-emerald); font-family: var(--font-mono); font-weight: 600;">&lt; 0.0002 (Safe to Promote)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- VIEW 4: TRACK 02 STUDIO (AI Agents & Feature Flags)                -->
+    <!-- ================================================================= -->
+    <section id="viewTrack02" class="app-view">
+      <div class="studio-hero">
+        <div class="studio-badge-row">
+          <span class="track-badge" style="background: rgba(6, 182, 212, 0.12); color: var(--color-cyan); border-color: rgba(6, 182, 212, 0.4);">
+            TRACK 02 &bull; AI AGENTS & FEATURE FLAGS &bull; $1,000 CASH
+          </span>
+          <span class="track-badge">MCP JSON-RPC 2.0</span>
+        </div>
+        <h1 class="studio-headline">
+          Autonomous Sentry Agent & <br/>
+          <span class="gradient-text">Model Context Protocol (MCP)</span>
+        </h1>
+        <p class="studio-subtext">
+          Autonomous release monitoring with sub-300ms SLO circuit-breaker rollbacks, strict Human-in-the-Loop operator authorization,
+          and standardized Model Context Protocol JSON-RPC 2.0 tool execution.
+        </p>
+      </div>
+
+      <!-- B11 Tagline Reveal Section for Track 02 -->
+      <section class="tagline-reveal-section">
+        <div class="tagline-pill-badge">
+          <span class="pulse-dot"></span> AUTONOMOUS RELIABILITY STANDARD
+        </div>
+        <h2 class="tagline-reveal-text">
+          Automate release engineering without relinquishing human authority. The OmniFlag Sentry intercepts production anomalies and stages authorized rollbacks in under three hundred milliseconds.
+        </h2>
+        <div class="tagline-proof-row">
+          <div class="tagline-metric">
+            <span class="tagline-metric-val">&lt; 300ms</span>
+            <span class="tagline-metric-label">Circuit Breaker Trip</span>
+          </div>
+          <div class="tagline-divider"></div>
+          <div class="tagline-metric">
+            <span class="tagline-metric-val">100%</span>
+            <span class="tagline-metric-label">Human-in-the-Loop Gate</span>
+          </div>
+          <div class="tagline-divider"></div>
+          <div class="tagline-metric">
+            <span class="tagline-metric-val">JSON-RPC</span>
+            <span class="tagline-metric-label">MCP 2.0 Protocol</span>
+          </div>
+          <div class="tagline-divider"></div>
+          <div class="tagline-metric">
+            <span class="tagline-metric-val">0 Outages</span>
+            <span class="tagline-metric-label">SLO Threshold Guard</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Track 02 Rubric & Technical Scorecard Grid -->
+      <div class="rubric-grid">
+        <div class="rubric-card">
+          <div class="rubric-card-header">
+            <span data-icon="shieldCheck" style="color: var(--color-cyan);"></span>
+            <span class="track-badge">30 PTS</span>
+          </div>
+          <h4>Real-Time Telemetry Sentinel</h4>
+          <p>Continuous telemetry polling checks error spikes and P99 latency against strict SLO boundaries (>2.0% error rate triggers immediate intervention).</p>
+        </div>
+
+        <div class="rubric-card">
+          <div class="rubric-card-header">
+            <span data-icon="lock" style="color: var(--color-amber);"></span>
+            <span class="track-badge">25 PTS</span>
+          </div>
+          <h4>Human-in-the-Loop Safety Gate</h4>
+          <p>The agent drafts structured proposals with projected blast radius and awaits explicit cryptographic or UI operator confirmation before modifying production.</p>
+        </div>
+
+        <div class="rubric-card">
+          <div class="rubric-card-header">
+            <span data-icon="terminal" style="color: var(--color-emerald);"></span>
+            <span class="track-badge">25 PTS</span>
+          </div>
+          <h4>MCP JSON-RPC Server</h4>
+          <p>Standards-compliant Model Context Protocol server exposing flagsmith_list_flags, flagsmith_get_experiment_status, and flagsmith_explain_flag_for_identity.</p>
+        </div>
+
+        <div class="rubric-card">
+          <div class="rubric-card-header">
+            <span data-icon="alertTriangle" style="color: var(--color-ruby);"></span>
+            <span class="track-badge">20 PTS</span>
+          </div>
+          <h4>Emergency Circuit Breaker</h4>
+          <p>Autonomous circuit breaker quenches failing canary traffic back to baseline control in &lt;300ms, eliminating 2:00 AM outage escalation delays.</p>
+        </div>
+      </div>
+
+      <!-- Track 02 Interactive Sentry & MCP Explorer -->
+      <div class="dual-column-layout" style="margin-bottom: 28px;">
+        <div class="card sentry-console">
+          <div class="card-header">
+            <div class="card-title-group">
+              <span data-icon="shieldCheck" style="color: var(--color-emerald);"></span>
+              <h2>Autonomous Sentry Incident Deck</h2>
+            </div>
+            <span class="track-badge">Live Incident Pipeline</span>
+          </div>
+
+          <div id="proposalContainerT2" class="proposal-box winner-ready">
+            <div class="proposal-header">
+              <div class="proposal-tag winner">
+                <span data-icon="checkCircle"></span>
+                PROMOTE_WINNER
+              </div>
+              <span style="font-size: 11px; font-family: var(--font-mono); color: var(--text-muted);">prop_win_984</span>
+            </div>
+            <div class="proposal-body">
+              <h3 style="font-size: 14px; font-weight: 600; margin-bottom: 6px; color: var(--color-emerald);">
+                Bayesian Convergence: Promote Variant Speculative
+              </h3>
+              <p>
+                Variant <code>variant_speculative</code> has achieved 98.4% Win Probability with +49.0% conversion uplift over 1,600+ impressions. Expected loss is near zero.
+              </p>
+              <div class="human-gate-banner">
+                <span data-icon="lock"></span>
+                <strong>Human-in-the-Loop Safeguard:</strong> Production changes will not be committed to Flagsmith without operator authorization.
+              </div>
+              <div style="display: flex; gap: 10px; margin-top: 14px;">
+                <button id="approveProposalBtnT2" class="btn-primary magnetic-btn" style="flex: 1;">
+                  <span data-icon="check"></span> Authorize & Apply Mutation
+                </button>
+                <button id="injectErrorBtnT2" class="btn-danger magnetic-btn" style="font-size: 12px;">
+                  <span data-icon="alertTriangle"></span> Simulate 8.5% Outage
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <span data-icon="terminal" style="color: var(--color-cyan);"></span>
+              <h2>Interactive MCP Tool Explorer</h2>
+            </div>
+            <span class="track-badge">JSON-RPC 2.0 API</span>
+          </div>
+          <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 12px;">
+            Select an MCP tool exposed by <code>agent/mcp_server.py</code> to inspect real-time tool schemas and sample execution payloads:
+          </p>
+          <div class="mcp-tool-selector">
+            <button class="mcp-tool-btn active" data-mcp-tool="flagsmith_get_experiment_status">flagsmith_get_experiment_status</button>
+            <button class="mcp-tool-btn" data-mcp-tool="flagsmith_list_flags">flagsmith_list_flags</button>
+            <button class="mcp-tool-btn" data-mcp-tool="flagsmith_explain_flag_for_identity">flagsmith_explain_flag_for_identity</button>
+          </div>
+          <div id="mcpJsonDisplay" class="mcp-json-display">
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "flag_key": "ai_routing_engine",
+    "status": "RUNNING",
+    "win_probability": 0.984,
+    "relative_uplift": 0.490,
+    "sample_ratio_mismatch_detected": false,
+    "recommendation": "Variant 'variant_speculative' has crossed 95% Bayesian significance with +49.0% uplift."
+  }
+}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- VIEW 5: TRACK 03 STUDIO (Self-Hosted Open-Source Flagsmith)        -->
+    <!-- ================================================================= -->
+    <section id="viewTrack03" class="app-view">
+      <div class="studio-hero">
+        <div class="studio-badge-row">
+          <span class="track-badge" style="background: rgba(245, 158, 11, 0.12); color: var(--color-amber); border-color: rgba(245, 158, 11, 0.4);">
+            TRACK 03 &bull; BUILD ON OPEN-SOURCE FLAGSMITH &bull; PS5 + GTA VI BUNDLE
+          </span>
+          <span class="track-badge">SELF-HOSTED DOCKER</span>
+        </div>
+        <h1 class="studio-headline">
+          Self-Hosted Enterprise <br/>
+          <span class="gradient-text">Flagsmith Infrastructure</span>
+        </h1>
+        <p class="studio-subtext">
+          1-command production-ready Docker Compose orchestration running Flagsmith v2.x, PostgreSQL 15,
+          and interactive 3D WebGL hardware-accelerated telemetry.
+        </p>
+      </div>
+
+      <!-- B11 Tagline Reveal Section for Track 03 -->
+      <section class="tagline-reveal-section">
+        <div class="tagline-pill-badge">
+          <span class="pulse-dot"></span> OPEN-SOURCE SOVEREIGNTY
+        </div>
+        <h2 class="tagline-reveal-text">
+          Zero cloud vendor lock-in with total data sovereignty. Deploy Flagsmith on your own infrastructure in under two minutes with automated database seeding.
+        </h2>
+        <div class="tagline-proof-row">
+          <div class="tagline-metric">
+            <span class="tagline-metric-val">1-Command</span>
+            <span class="tagline-metric-label">Docker Compose Launch</span>
+          </div>
+          <div class="tagline-divider"></div>
+          <div class="tagline-metric">
+            <span class="tagline-metric-val">PostgreSQL 15</span>
+            <span class="tagline-metric-label">Zero Cloud Dependency</span>
+          </div>
+          <div class="tagline-divider"></div>
+          <div class="tagline-metric">
+            <span class="tagline-metric-val">60 FPS</span>
+            <span class="tagline-metric-label">WebGL Mesh Acceleration</span>
+          </div>
+          <div class="tagline-divider"></div>
+          <div class="tagline-metric">
+            <span class="tagline-metric-val">100% Local</span>
+            <span class="tagline-metric-label">Full Schema Pre-Seeded</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Track 03 Rubric & Technical Scorecard Grid -->
+      <div class="rubric-grid">
+        <div class="rubric-card">
+          <div class="rubric-card-header">
+            <span data-icon="cpu" style="color: var(--color-cyan);"></span>
+            <span class="track-badge">30 PTS</span>
+          </div>
+          <h4>Single-Command Deployment</h4>
+          <p>Complete docker-compose.yml with automated database migrations, pre-configured Flagsmith core services, and pre-seeded multivariate experiments.</p>
+        </div>
+
+        <div class="rubric-card">
+          <div class="rubric-card-header">
+            <span data-icon="database" style="color: var(--color-emerald);"></span>
+            <span class="track-badge">25 PTS</span>
+          </div>
+          <h4>Pre-Seeded Organization</h4>
+          <p>Automated bootstrap script provisions organizations, project environments, and multivariate flags (ai_routing_engine) without manual UI clicking.</p>
+        </div>
+
+        <div class="rubric-card">
+          <div class="rubric-card-header">
+            <span data-icon="activity" style="color: var(--color-purple);"></span>
+            <span class="track-badge">25 PTS</span>
+          </div>
+          <h4>3D WebGL Kinetic Topology</h4>
+          <p>Three.js WebGL visualizer depicting real-time particle trajectories across feature flag variants with click-and-drag 3D orbit momentum.</p>
+        </div>
+
+        <div class="rubric-card">
+          <div class="rubric-card-header">
+            <span data-icon="sliders" style="color: var(--color-amber);"></span>
+            <span class="track-badge">20 PTS</span>
+          </div>
+          <h4>Dynamic Remote Sliders</h4>
+          <p>Real-time traffic allocation sliders update particle velocities and send mutation requests directly to the self-hosted Flagsmith API.</p>
+        </div>
+      </div>
+
+      <!-- Track 03 Interactive Self-Hosted Studio -->
+      <div class="dual-column-layout" style="margin-bottom: 28px;">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <span data-icon="terminal" style="color: var(--color-cyan);"></span>
+              <h2>1-Command Bootstrap Guide</h2>
+            </div>
+            <span class="track-badge">Local Reproduction</span>
+          </div>
+          <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 12px;">
+            Run this command in any terminal to launch Flagsmith, PostgreSQL, and OmniFlag Cockpit locally:
+          </p>
+          <div style="background: #050811; border: 1px solid var(--border-subtle); border-radius: var(--radius-inner-4); padding: 14px; font-family: var(--font-mono); font-size: 12px; color: var(--color-cyan); line-height: 1.8; overflow-x: auto; margin-bottom: 14px;">
+            <div># Clone repository & launch local Flagsmith stack</div>
+            <div style="color: var(--text-primary);">$ git clone https://github.com/sidharthunni/omniflag.git</div>
+            <div style="color: var(--text-primary);">$ cd omniflag && docker compose up -d</div>
+            <div style="color: var(--color-emerald);">[+] Running 3/3: flagsmith-db Started, flagsmith-engine Started, omniflag-cockpit Started</div>
+          </div>
+          <div style="font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">
+            Flagsmith Admin: http://localhost:8000 &bull; Default Org: "OmniFlag Core" &bull; Health: 200 OK
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <span data-icon="sliders" style="color: var(--color-purple);"></span>
+              <h2>Dynamic Traffic Split Sliders</h2>
+            </div>
+            <span class="track-badge">Remote Weight Control</span>
+          </div>
+          <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 16px;">
+            Adjust variant split weights in real time. The 3D WebGL mesh and Bayesian priors dynamically update their particle velocities and distributions.
+          </p>
+          <div style="display: flex; flex-direction: column; gap: 14px;">
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 12px; font-family: var(--font-mono); margin-bottom: 4px;">
+                <span>Control (Standard)</span>
+                <span id="sliderValCtrlT3">33.3%</span>
+              </div>
+              <input type="range" id="sliderCtrlT3" min="0" max="100" value="33" style="width: 100%; accent-color: #94A3B8;">
+            </div>
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 12px; font-family: var(--font-mono); margin-bottom: 4px;">
+                <span style="color: var(--color-emerald);">Variant Speculative (Winner)</span>
+                <span id="sliderValSpecT3" style="color: var(--color-emerald);">33.3%</span>
+              </div>
+              <input type="range" id="sliderSpecT3" min="0" max="100" value="33" style="width: 100%; accent-color: #10B981;">
+            </div>
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 12px; font-family: var(--font-mono); margin-bottom: 4px;">
+                <span style="color: var(--color-purple);">Variant Ensemble</span>
+                <span id="sliderValEnsT3" style="color: var(--color-purple);">33.4%</span>
+              </div>
+              <input type="range" id="sliderEnsT3" min="0" max="100" value="34" style="width: 100%; accent-color: #8B5CF6;">
+            </div>
+          </div>
+          <div style="margin-top: 18px;">
+            <button id="applyWeightsBtnT3" class="btn-secondary magnetic-btn" style="width: 100%; font-size: 12px;">
+              <span data-icon="refreshCw"></span> Sync Weights to Local Flagsmith API
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- VIEW 6: TRACK 04 STUDIO (Flagsmith Agent Skills)                   -->
+    <!-- ================================================================= -->
+    <section id="viewTrack04" class="app-view">
+      <div class="studio-hero">
+        <div class="studio-badge-row">
+          <span class="track-badge" style="background: rgba(139, 92, 246, 0.12); color: var(--color-purple); border-color: rgba(139, 92, 246, 0.4);">
+            TRACK 04 &bull; FLAGSMITH AGENT SKILLS &bull; $500 CASH + OFFICIAL PR
+          </span>
+          <span class="track-badge">SKILL.MD SPEC</span>
+        </div>
+        <h1 class="studio-headline">
+          Flagsmith Lifecycle Agent Skill & <br/>
+          <span class="gradient-text">AST Dead-Code Pruner</span>
+        </h1>
+        <p class="studio-subtext">
+          Standardized Agent Skill specification delivering a verified 90.6% token reduction and automated
+          Abstract Syntax Tree (AST) dead-code cleanup with GitHub PR staging.
+        </p>
+      </div>
+
+      <!-- B11 Tagline Reveal Section for Track 04 -->
+      <section class="tagline-reveal-section">
+        <div class="tagline-pill-badge">
+          <span class="pulse-dot"></span> TOKEN FRUGALITY BENCHMARK
+        </div>
+        <h2 class="tagline-reveal-text">
+          End feature toggle debt forever. The OmniFlag Agent Skill prunes dormant code paths and stages git pull requests while conserving ninety percent of agent context tokens.
+        </h2>
+        <div class="tagline-proof-row">
+          <div class="tagline-metric">
+            <span class="tagline-metric-val">90.6%</span>
+            <span class="tagline-metric-label">Token Debt Reduction</span>
+          </div>
+          <div class="tagline-divider"></div>
+          <div class="tagline-metric">
+            <span class="tagline-metric-val">34 Tokens</span>
+            <span class="tagline-metric-label">Filtered Step Cost</span>
+          </div>
+          <div class="tagline-divider"></div>
+          <div class="tagline-metric">
+            <span class="tagline-metric-val">AST-Safe</span>
+            <span class="tagline-metric-label">Syntax Tree Pruning</span>
+          </div>
+          <div class="tagline-divider"></div>
+          <div class="tagline-metric">
+            <span class="tagline-metric-val">1-Click</span>
+            <span class="tagline-metric-label">GitHub PR Staged</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Track 04 Rubric & Technical Scorecard Grid -->
+      <div class="rubric-grid">
+        <div class="rubric-card">
+          <div class="rubric-card-header">
+            <span data-icon="zap" style="color: var(--color-cyan);"></span>
+            <span class="track-badge">35 PTS</span>
+          </div>
+          <h4>Token-Frugal CLI Pipelines</h4>
+          <p>Pipes raw flagsmith --json through targeted jq projections, compressing 1,441-character outputs down to 137 characters for minimal LLM context consumption.</p>
+        </div>
+
+        <div class="rubric-card">
+          <div class="rubric-card-header">
+            <span data-icon="gitBranch" style="color: var(--color-emerald);"></span>
+            <span class="track-badge">25 PTS</span>
+          </div>
+          <h4>AST Dead-Code Elimination</h4>
+          <p>Parses abstract syntax trees to detect and safely delete retired if flagsmith.has_feature() blocks without introducing syntax errors or regression bugs.</p>
+        </div>
+
+        <div class="rubric-card">
+          <div class="rubric-card-header">
+            <span data-icon="fileText" style="color: var(--color-purple);"></span>
+            <span class="track-badge">20 PTS</span>
+          </div>
+          <h4>Standardized SKILL.md Spec</h4>
+          <p>Conforms strictly to the Antigravity/Anthropic Agent Skill standard with YAML frontmatter, execution workflows, and repeatable test benchmarks.</p>
+        </div>
+
+        <div class="rubric-card">
+          <div class="rubric-card-header">
+            <span data-icon="checkCircle" style="color: var(--color-amber);"></span>
+            <span class="track-badge">20 PTS</span>
+          </div>
+          <h4>Automated PR Staging</h4>
+          <p>Generates atomic Git branches, stages code diffs, and drafts formatted PR descriptions ready for human code review on GitHub.</p>
+        </div>
+      </div>
+
+      <!-- Track 04 Interactive Skill Studio -->
+      <div class="dual-column-layout" style="margin-bottom: 28px;">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <span data-icon="zap" style="color: var(--color-emerald);"></span>
+              <h2>Token Efficiency Benchmark</h2>
+            </div>
+            <span class="track-badge">Measured 90.6% Savings</span>
+          </div>
+          <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 12px;">
+            Comparing raw Flagsmith CLI response payload vs OmniFlag's streamlined projection:
+          </p>
+          <div class="token-benchmark-box">
+            <div class="token-metric-pill">
+              <span style="color: var(--color-ruby);">Raw Flagsmith CLI:</span>
+              <strong style="color: #FFFFFF;">1,441 chars (~360 tokens)</strong>
+            </div>
+            <div class="token-metric-pill">
+              <span style="color: var(--color-emerald);">OmniFlag Filtered:</span>
+              <strong style="color: var(--color-emerald);">137 chars (~34 tokens)</strong>
+            </div>
+          </div>
+          <div style="margin-top: 16px;">
+            <button id="runTokenBenchBtnT4" class="btn-primary magnetic-btn" style="width: 100%; font-size: 12px;">
+              <span data-icon="play"></span> Run Benchmark Script (skills/flagsmith-lifecycle)
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <span data-icon="gitBranch" style="color: var(--color-cyan);"></span>
+              <h2>AST Code Pruner & PR Stager</h2>
+            </div>
+            <span class="track-badge">Track 04 &bull; Debt Cleanup</span>
+          </div>
+          <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 12px;">
+            Side-by-side inspection of dead-code removal executed by the <code>flagsmith-lifecycle</code> Agent Skill:
+          </p>
+          <div class="diff-viewer" style="background: #050811; border: 1px solid var(--border-subtle); border-radius: var(--radius-inner-4); font-family: var(--font-mono); font-size: 11px; padding: 12px; line-height: 1.6; max-height: 160px; overflow-y: auto;">
+            <div style="color: var(--color-ruby);">- if flagsmith.has_feature("legacy_stripe_tokenization"):</div>
+            <div style="color: var(--color-ruby);">-     return legacy_token_process(payment_intent)</div>
+            <div style="color: var(--color-ruby);">- else:</div>
+            <div style="color: var(--color-emerald);">+ # Flag retired via Flagsmith Skill: Permanent default active</div>
+            <div style="color: var(--color-emerald);">+ return modern_vault_process(payment_intent)</div>
+          </div>
+          <div style="margin-top: 14px; display: flex; justify-content: space-between; align-items: center;">
+            <button id="createPrBtnT4" class="btn-primary magnetic-btn" style="font-size: 12px; padding: 10px 14px;">
+              <span data-icon="checkCircle"></span> Stage GitHub Cleanup PR #42
+            </button>
+            <span id="prStatusBadgeT4" style="font-size: 11px; font-family: var(--font-mono); color: var(--color-emerald);">PR #42 Ready to Merge</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Co-Founders & Open-Source Attribution Footer -->
     <footer class="cockpit-footer">
       <div>

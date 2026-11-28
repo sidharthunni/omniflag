@@ -1147,6 +1147,150 @@ body {
 }
 
 /* =========================================================================
+   DEDICATED TRACK STUDIOS (TRACKS 01-04)
+   ========================================================================= */
+.studio-hero {
+  text-align: center;
+  padding: 32px 16px 40px 16px;
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+.studio-badge-row {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.studio-headline {
+  font-size: clamp(28px, 4.5vw, 44px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: #FFFFFF;
+  margin-bottom: 16px;
+  text-wrap: balance;
+}
+
+.studio-subtext {
+  font-size: 15px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  max-width: 680px;
+  margin: 0 auto 28px auto;
+  text-wrap: pretty;
+  hyphens: none;
+}
+
+/* Judge Rubric / Specs Grid */
+.rubric-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 36px;
+}
+
+.rubric-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  box-shadow: var(--shadow-card);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.rubric-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.rubric-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.rubric-card h4 {
+  font-size: 13px;
+  font-weight: 600;
+  color: #FFFFFF;
+  margin-bottom: 6px;
+}
+
+.rubric-card p {
+  font-size: 11px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+/* MCP Explorer */
+.mcp-tool-selector {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.mcp-tool-btn {
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 8px 14px;
+  font-size: 12px;
+  font-family: var(--font-mono);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.mcp-tool-btn:hover {
+  color: var(--color-cyan);
+  border-color: var(--color-cyan);
+}
+
+.mcp-tool-btn.active {
+  background: rgba(6, 182, 212, 0.12);
+  color: var(--color-cyan);
+  border-color: var(--color-cyan);
+}
+
+.mcp-json-display {
+  background: #050811;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-inner-4);
+  padding: 16px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-primary);
+  line-height: 1.7;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+/* Token Frugality Comparison Box */
+.token-benchmark-box {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.token-metric-pill {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background: #050811;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-inner-4);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+/* =========================================================================
    RESPONSIVE DESIGN SYSTEM (Down to 390px Mobile Viewport)
    ========================================================================= */
 @media (max-width: 960px) {
@@ -1183,6 +1327,10 @@ body {
     gap: 16px;
   }
 
+  .rubric-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
   .three-canvas-container {
     height: 300px;
   }
@@ -1201,6 +1349,15 @@ body {
   .hero-headline {
     font-size: 28px;
     line-height: 1.15;
+  }
+
+  .studio-headline {
+    font-size: 24px;
+  }
+
+  .rubric-grid,
+  .token-benchmark-box {
+    grid-template-columns: 1fr;
   }
 
   .hero-subtext {

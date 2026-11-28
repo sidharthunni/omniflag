@@ -137,46 +137,102 @@ function updateChartsAndMetrics() {
   setText('ensUplift', `+${(ens.uplift * 100).toFixed(1)}%`);
   setText('ensImpressions', `${ens.impressions.toLocaleString()} reqs`);
 
-  // Render Posterior Density Curves
+  // Render Posterior Density Curves in both Cockpit and Track 01 Studio
   try {
     if (typeof BayesianChartRenderer !== 'undefined') {
       BayesianChartRenderer.renderPosteriorCurves(state.variants, 'posteriorChart');
+      BayesianChartRenderer.renderPosteriorCurves(state.variants, 'posteriorChartT1');
     }
   } catch (e) {
     console.error("Error rendering posterior curves:", e);
   }
 }
 
-function setupEventListeners() {
-  // Fire 5,000 Synthetic Users
-  const simBtn = document.getElementById('runSimBtn');
-  if (simBtn) {
-    simBtn.addEventListener('click', runSyntheticSimulation);
+// MCP Tool Definitions for Interactive Explorer
+const mcpToolDefinitions = {
+  flagsmith_get_experiment_status: {
+    jsonrpc: "2.0",
+    id: 1,
+    result: {
+      flag_key: "ai_routing_engine",
+      status: "RUNNING",
+      win_probability: 0.984,
+      relative_uplift: 0.490,
+      sample_ratio_mismatch_detected: false,
+      recommendation: "Variant 'variant_speculative' has crossed 95% Bayesian significance with +49.0% uplift."
+    }
+  },
+  flagsmith_list_flags: {
+    jsonrpc: "2.0",
+    id: 2,
+    result: {
+      environment: "production",
+      flags: [
+        { name: "ai_routing_engine", type: "MULTIVARIATE", enabled: true, arms: 3 },
+        { name: "legacy_stripe_tokenization", type: "BOOLEAN", enabled: true, is_stale: true },
+        { name: "canary_rag_indexer", type: "BOOLEAN", enabled: false, error_rate: 0.001 }
+      ]
+    }
+  },
+  flagsmith_explain_flag_for_identity: {
+    jsonrpc: "2.0",
+    id: 3,
+    result: {
+      flag_key: "ai_routing_engine",
+      identity: "user_enterprise_982",
+      traits: { plan: "enterprise", region: "us-east-1" },
+      assigned_variant: "variant_speculative",
+      reason: "Matched targeting segment 'Enterprise Leads' + Hash bucket 24% <= 33% split."
+    }
   }
+};
+
+function setupEventListeners() {
+  // Fire 5,000 Synthetic Users (Cockpit + Track 01)
+  const simBtn = document.getElementById('runSimBtn');
+  if (simBtn) simBtn.addEventListener('click', runSyntheticSimulation);
+  const simBtnT1 = document.getElementById('runSimBtnT1');
+  if (simBtnT1) simBtnT1.addEventListener('click', runSyntheticSimulation);
 
   // Inject Error Spike to trigger Emergency Sentry Circuit Breaker
   const injectErrBtn = document.getElementById('injectErrorBtn');
-  if (injectErrBtn) {
-    injectErrBtn.addEventListener('click', injectErrorAnomaly);
+  if (injectErrBtn) injectErrBtn.addEventListener('click', injectErrorAnomaly);
+  const injectErrBtnT2 = document.getElementById('injectErrorBtnT2');
+  if (injectErrBtnT2) injectErrBtnT2.addEventListener('click', injectErrorAnomaly);
+
+  // Inject SRM Skew (Track 01)
+  const injectSkewBtnT1 = document.getElementById('injectSkewBtnT1');
+  if (injectSkewBtnT1) {
+    injectSkewBtnT1.addEventListener('click', () => {
+      state.srmDetected = true;
+      state.variants.control_standard.impressions = 2400;
+      state.variants.variant_speculative.impressions = 1200;
+      state.variants.variant_ensemble.impressions = 1250;
+      updateChartsAndMetrics();
+      const statusEl = document.getElementById('srmStatusT1');
+      if (statusEl) {
+        statusEl.textContent = "ALARM: SKEW DETECTED (p < 0.001)";
+        statusEl.style.color = "var(--color-ruby)";
+      }
+      logTerminal("[SRM Alarm] Chi-Square test detected severe sample ratio mismatch (p < 0.001). Suspending promotion.", "danger");
+    });
   }
 
-  // Sentry Human Approval Button
+  // Sentry Human Approval Button (Cockpit + Track 02)
   const approveBtn = document.getElementById('approveProposalBtn');
-  if (approveBtn) {
-    approveBtn.addEventListener('click', executeHumanApproval);
-  }
+  if (approveBtn) approveBtn.addEventListener('click', executeHumanApproval);
+  const approveBtnT2 = document.getElementById('approveProposalBtnT2');
+  if (approveBtnT2) approveBtnT2.addEventListener('click', executeHumanApproval);
 
-  // Token Benchmark Run
+  // Token Benchmark Run (Cockpit + Track 04)
   const tokenBtn = document.getElementById('runTokenBenchBtn');
-  if (tokenBtn) {
-    tokenBtn.addEventListener('click', runTokenBenchmark);
-  }
+  if (tokenBtn) tokenBtn.addEventListener('click', runTokenBenchmark);
+  const tokenBtnT4 = document.getElementById('runTokenBenchBtnT4');
+  if (tokenBtnT4) tokenBtnT4.addEventListener('click', runTokenBenchmark);
 
   // AI Gateway Prompt Routing
   const sendPromptBtn = document.getElementById('sendPromptBtn');
-  if (sendPromptBtn) {
-    sendPromptBtn.addEventListener('click', evaluatePromptRouting);
-  }
+  if (sendPromptBtn) sendPromptBtn.addEventListener('click', evaluatePromptRouting);
 
   // Prompt Preset Buttons
   document.querySelectorAll('.preset-btn').forEach(btn => {
@@ -189,7 +245,7 @@ function setupEventListeners() {
     });
   });
 
-  // Dynamic Traffic Sliders
+  // Dynamic Traffic Sliders (Cockpit)
   const sliderCtrl = document.getElementById('sliderCtrl');
   const sliderSpec = document.getElementById('sliderSpec');
   const sliderEns = document.getElementById('sliderEns');
@@ -215,44 +271,85 @@ function setupEventListeners() {
     sliderEns.addEventListener('input', onSliderChange);
   }
 
+  // Dynamic Traffic Sliders (Track 03 Studio)
+  const sliderCtrlT3 = document.getElementById('sliderCtrlT3');
+  const sliderSpecT3 = document.getElementById('sliderSpecT3');
+  const sliderEnsT3 = document.getElementById('sliderEnsT3');
+
+  if (sliderCtrlT3 && sliderSpecT3 && sliderEnsT3) {
+    const onSliderT3Change = () => {
+      const c = parseInt(sliderCtrlT3.value);
+      const s = parseInt(sliderSpecT3.value);
+      const e = parseInt(sliderEnsT3.value);
+      const total = c + s + e || 1;
+
+      const cPct = ((c / total) * 100).toFixed(1);
+      const sPct = ((s / total) * 100).toFixed(1);
+      const ePct = ((e / total) * 100).toFixed(1);
+
+      setText('sliderValCtrlT3', `${cPct}%`);
+      setText('sliderValSpecT3', `${sPct}%`);
+      setText('sliderValEnsT3', `${ePct}%`);
+    };
+
+    sliderCtrlT3.addEventListener('input', onSliderT3Change);
+    sliderSpecT3.addEventListener('input', onSliderT3Change);
+    sliderEnsT3.addEventListener('input', onSliderT3Change);
+  }
+
   const applyWeightsBtn = document.getElementById('applyWeightsBtn');
-  if (applyWeightsBtn) {
-    applyWeightsBtn.addEventListener('click', syncTrafficWeights);
-  }
+  if (applyWeightsBtn) applyWeightsBtn.addEventListener('click', syncTrafficWeights);
+  const applyWeightsBtnT3 = document.getElementById('applyWeightsBtnT3');
+  if (applyWeightsBtnT3) applyWeightsBtnT3.addEventListener('click', syncTrafficWeights);
 
-  // GitHub PR Staging Simulation
+  // GitHub PR Staging Simulation (Cockpit + Track 04)
   const createPrBtn = document.getElementById('createPrBtn');
-  if (createPrBtn) {
-    createPrBtn.addEventListener('click', stageGitHubPR);
-  }
+  if (createPrBtn) createPrBtn.addEventListener('click', stageGitHubPR);
+  const createPrBtnT4 = document.getElementById('createPrBtnT4');
+  if (createPrBtnT4) createPrBtnT4.addEventListener('click', stageGitHubPR);
 
-  // Multi-View Navigation Switcher
-  const switchView = (targetView, targetSection = null) => {
+  // Interactive MCP Tool Selector (Track 02)
+  document.querySelectorAll('.mcp-tool-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      document.querySelectorAll('.mcp-tool-btn').forEach(b => b.classList.remove('active'));
+      const target = e.currentTarget;
+      target.classList.add('active');
+      const toolKey = target.getAttribute('data-mcp-tool');
+      const display = document.getElementById('mcpJsonDisplay');
+      if (display && mcpToolDefinitions[toolKey]) {
+        display.textContent = JSON.stringify(mcpToolDefinitions[toolKey], null, 2);
+      }
+      logTerminal(`[MCP Client] Executed JSON-RPC tool: ${toolKey}()`, "cmd");
+    });
+  });
+
+  // Multi-View Navigation Switcher (Overview, Cockpit, Track 01, Track 02, Track 03, Track 04)
+  const switchView = (targetView) => {
     document.querySelectorAll('.nav-tab').forEach(t => {
       t.classList.toggle('active', t.getAttribute('data-view') === targetView);
     });
 
-    const overviewEl = document.getElementById('viewOverview');
-    const cockpitEl = document.getElementById('viewCockpit');
+    document.querySelectorAll('.app-view').forEach(view => {
+      view.classList.remove('active');
+    });
 
-    if (targetView === 'overview') {
-      if (overviewEl) overviewEl.classList.add('active');
-      if (cockpitEl) cockpitEl.classList.remove('active');
+    const targetId = 'view' + targetView.charAt(0).toUpperCase() + targetView.slice(1);
+    const activeEl = document.getElementById(targetId);
+    if (activeEl) {
+      activeEl.classList.add('active');
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else {
-      if (overviewEl) overviewEl.classList.remove('active');
-      if (cockpitEl) cockpitEl.classList.add('active');
 
-      // Trigger Three.js resize so 3D canvas scales properly
-      if (state.visualizer) {
-        setTimeout(() => state.visualizer.onResize(), 100);
+      // Trigger tagline reveal animation on the newly active view
+      if (typeof OmniAnimations !== 'undefined' && OmniAnimations.triggerViewTaglines) {
+        OmniAnimations.triggerViewTaglines(activeEl);
       }
 
-      if (targetSection) {
-        const sec = document.getElementById(targetSection);
-        if (sec) {
-          setTimeout(() => sec.scrollIntoView({ behavior: 'smooth' }), 120);
-        }
+      // Re-render icons and charts if relevant
+      renderStaticIcons();
+      updateChartsAndMetrics();
+
+      if (targetView === 'cockpit' && state.visualizer) {
+        setTimeout(() => state.visualizer.onResize(), 100);
       }
     }
   };
@@ -260,11 +357,7 @@ function setupEventListeners() {
   document.querySelectorAll('.nav-tab').forEach(tab => {
     tab.addEventListener('click', () => {
       const view = tab.getAttribute('data-view');
-      if (view === 'track01') switchView('cockpit', 'track01Section');
-      else if (view === 'track02') switchView('cockpit', 'track02Section');
-      else if (view === 'track03') switchView('cockpit', 'track03Section');
-      else if (view === 'track04') switchView('cockpit', 'track04Section');
-      else switchView(view);
+      switchView(view);
     });
   });
 
@@ -275,14 +368,11 @@ function setupEventListeners() {
   const heroLaunch = document.getElementById('heroLaunchCockpitBtn');
   if (heroLaunch) heroLaunch.addEventListener('click', () => switchView('cockpit'));
 
-  // Stack Card Jumps
+  // Stack Card Jumps directly to Dedicated Track Studios
   document.querySelectorAll('.stack-card').forEach(card => {
     card.addEventListener('click', () => {
       const jump = card.getAttribute('data-jump');
-      if (jump === 'track01') switchView('cockpit', 'track01Section');
-      else if (jump === 'track02') switchView('cockpit', 'track02Section');
-      else if (jump === 'track03') switchView('cockpit', 'track03Section');
-      else if (jump === 'track04') switchView('cockpit', 'track04Section');
+      switchView(jump);
     });
   });
 }
