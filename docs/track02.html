@@ -114,6 +114,13 @@
             </div>
           </div>
 
+          <!-- Formal SLO Spec Bar -->
+          <div style="margin-top: 12px; padding: 8px 12px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: var(--radius-inner); font-family: var(--font-mono); font-size: 11px; color: var(--text-dark-muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+            <span><strong>SLO Threshold:</strong> &le; 2.00% Error Rate</span>
+            <span><strong>Reaction Window:</strong> &lt; 300 ms</span>
+            <span><strong>Gate Action:</strong> Rollback Proposal Quarantine</span>
+          </div>
+
           <div style="margin-top: 16px; display: flex; gap: 10px;">
             <button id="injectAnomalyBtn" class="btn-pill-secondary-dark" style="border-color: rgba(239, 68, 68, 0.5); color: #EF4444;">
               <span data-icon="alertTriangle"></span> Inject 8.5% Outage Anomaly
@@ -165,6 +172,16 @@
             <button class="btn-pill-secondary-dark mcp-btn" data-tool="flagsmith_list_flags" style="font-size: 11px; padding: 6px 14px;">flagsmith_list_flags</button>
             <button class="btn-pill-secondary-dark mcp-btn" data-tool="flagsmith_explain_flag_for_identity" style="font-size: 11px; padding: 6px 14px;">flagsmith_explain_flag_for_identity</button>
           </div>
+
+          <!-- Dynamic Identity Evaluator Row -->
+          <div id="mcpIdentityRow" style="display: none; align-items: center; gap: 10px; margin-bottom: 12px; background: rgba(255,255,255,0.04); padding: 8px 12px; border-radius: var(--radius-pill); border: 1px solid rgba(255,255,255,0.1);">
+            <span style="font-size: 11px; font-family: var(--font-mono); color: var(--text-dark-muted);">Target Identity:</span>
+            <input type="text" id="mcpIdentityInput" value="user_enterprise_982" style="flex: 1; background: #000000; border: 1px solid rgba(255,255,255,0.2); border-radius: 9999px; padding: 4px 12px; font-size: 11px; color: #FFFFFF; font-family: var(--font-mono);" />
+            <button id="mcpExecIdentityBtn" class="btn-pill-white" style="padding: 4px 12px; font-size: 11px;">
+              <span data-icon="play"></span> Evaluate
+            </button>
+          </div>
+
           <pre id="mcpJsonBox" style="background: #000000; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: var(--radius-inner); padding: 14px; font-family: var(--font-mono); font-size: 11px; color: #FFFFFF; line-height: 1.6; max-height: 200px; overflow-y: auto;">
 {
   "jsonrpc": "2.0",
@@ -179,6 +196,13 @@
   }
 }
           </pre>
+
+          <div style="margin-top: 12px; display: flex; justify-content: space-between; align-items: center; font-family: var(--font-mono); font-size: 11px; color: var(--text-dark-muted); background: rgba(255,255,255,0.03); padding: 8px 12px; border-radius: var(--radius-inner); border: 1px solid rgba(255,255,255,0.08);">
+            <span>CLI Stdio: <code>python3 agent/mcp_server.py --demo</code></span>
+            <span style="color: var(--accent-emerald);">JSON-RPC 2.0 &bull; Anthropic &amp; Cursor Compliant</span>
+          </div>
+        </div>
+      </div>
         </div>
       </div>
     </div>
@@ -486,17 +510,81 @@
         }
       };
 
+      var idRow = document.getElementById('mcpIdentityRow');
+      var idInput = document.getElementById('mcpIdentityInput');
+      var idBtn = document.getElementById('mcpExecIdentityBtn');
+      var box = document.getElementById('mcpJsonBox');
+
+      function flashBox() {
+        if (!box) return;
+        box.style.borderColor = '#10B981';
+        box.style.boxShadow = '0 0 20px rgba(16, 185, 129, 0.25)';
+        setTimeout(function() {
+          box.style.borderColor = 'rgba(255,255,255,0.1)';
+          box.style.boxShadow = 'none';
+        }, 600);
+      }
+
       document.querySelectorAll('.mcp-btn').forEach(function(btn) {
         btn.addEventListener('click', function(e) {
           document.querySelectorAll('.mcp-btn').forEach(function(b) { b.classList.remove('active'); });
           btn.classList.add('active');
           var tool = btn.getAttribute('data-tool');
-          var box = document.getElementById('mcpJsonBox');
+          
+          if (tool === 'flagsmith_explain_flag_for_identity') {
+            if (idRow) idRow.style.display = 'flex';
+          } else {
+            if (idRow) idRow.style.display = 'none';
+          }
+
           if (box && mcpDefs[tool]) {
             box.textContent = JSON.stringify(mcpDefs[tool], null, 2);
+            flashBox();
           }
         });
       });
+
+      function executeIdentityExplanation() {
+        var idVal = idInput ? idInput.value.trim() : 'user_enterprise_982';
+        if (!idVal) idVal = 'user_enterprise_982';
+
+        var isEnterprise = idVal.toLowerCase().indexOf('enterprise') !== -1 || idVal.toLowerCase().indexOf('corp') !== -1;
+        var bucket = Math.abs((idVal.split('').reduce(function(a,c){ return a + c.charCodeAt(0); }, 0) * 17) % 100);
+        
+        var assignedVariant = isEnterprise ? 'variant_speculative' : (bucket < 33 ? 'control_standard' : (bucket < 66 ? 'variant_speculative' : 'variant_ensemble'));
+        var reason = isEnterprise 
+          ? "Matched Segment 'Enterprise Scale Tier' & Hash bucket " + bucket + "% evaluated to speculative priority."
+          : "Deterministic identity hash bucket " + bucket + "% routed to variant " + assignedVariant + " under 33/33/34 split.";
+
+        mcpDefs.flagsmith_explain_flag_for_identity = {
+          jsonrpc: "2.0",
+          id: Math.floor(Math.random() * 900) + 100,
+          result: {
+            flag_key: "ai_routing_engine",
+            identity: idVal,
+            assigned_variant: assignedVariant,
+            hash_bucket: bucket,
+            traits_evaluated: {
+              environment: "production",
+              tier: isEnterprise ? "enterprise" : "developer",
+              latency_profile: "edge_accelerated"
+            },
+            explanation: reason
+          }
+        };
+
+        if (box) {
+          box.textContent = JSON.stringify(mcpDefs.flagsmith_explain_flag_for_identity, null, 2);
+          flashBox();
+        }
+      }
+
+      if (idBtn) idBtn.addEventListener('click', executeIdentityExplanation);
+      if (idInput) {
+        idInput.addEventListener('keydown', function(e) {
+          if (e.key === 'Enter') executeIdentityExplanation();
+        });
+      }
     });
   </script>
 </body>
