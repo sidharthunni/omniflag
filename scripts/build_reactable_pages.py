@@ -210,96 +210,131 @@ index_content = """<!DOCTYPE html>
     </div>
   </section>
 
-  <!-- HACKATHON TRACK STUDIOS (Pitch Black • Screenshots 10 & 11) -->
+  <!-- HACKATHON TRACK STUDIOS (Pitch Black • Screenshot 3 Model) -->
   <section id="tracksSection" class="section-dark">
     <div class="editorial-container">
-      <div class="category-label-dark">HACKATHON TRACK SUITE</div>
-      <h2 style="font-size: clamp(28px, 4vw, 44px); margin-bottom: 40px; color: #FFFFFF;">
-        Architected for all 4 Toggle Wars Tracks
-      </h2>
+      <div class="swasthya-header-row">
+        <div>
+          <span class="swasthya-row-tag">HACKATHON TRACK SUITE</span>
+          <h2 class="swasthya-section-title">
+            Architected for all 4 Toggle Wars Tracks
+          </h2>
+        </div>
+        <p class="swasthya-section-desc">
+          Designed specifically for the Flagsmith Hackathon on WeMakeDevs. Four specialized production engines delivering multivariate Bayesian inference, real-time autonomous sentinels, self-hosted Docker infrastructure, and token-frugal Agent Skills.
+        </p>
+      </div>
 
-      <div class="tracks-editorial-list">
+      <div class="swasthya-rows-list">
         <!-- Track 01 -->
-        <a href="track01.html" class="track-row-item">
-          <div class="track-row-left">
-            <span class="track-num-tag">01</span>
-            <div>
-              <h3>Track 01 &bull; Test Something Real</h3>
-              <p>Multivariate Bayesian A/B prompt routing with Beta conjugate posteriors and 5,000 synthetic persona journeys.</p>
-            </div>
+        <a href="track01.html" class="swasthya-row">
+          <div>
+            <span class="swasthya-row-tag">TRACK 01</span>
+            <div class="swasthya-row-heading">Test Something Real</div>
           </div>
-          <div class="track-row-right">
-            <span class="prize-pill">$2,000 Cash Prize</span>
-            <span class="track-arrow-pill">&rarr;</span>
+          <div class="swasthya-col-desc">
+            Multivariate Bayesian A/B prompt routing with Beta conjugate posteriors, 98.4% Monte Carlo win probability, and 5,000 synthetic persona journeys.
+          </div>
+          <div class="swasthya-col-graphic">
+            <span class="prize-pill-clean">$2,000 Cash</span>
+            <div class="swasthya-audio-wave">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <span class="swasthya-arrow">&rarr;</span>
           </div>
         </a>
 
         <!-- Track 02 -->
-        <a href="track02.html" class="track-row-item">
-          <div class="track-row-left">
-            <span class="track-num-tag">02</span>
-            <div>
-              <h3>Track 02 &bull; AI Agents and Feature Flags</h3>
-              <p>Autonomous Sentry release sentinel, Human-in-the-Loop proposal authorization, and JSON-RPC 2.0 MCP tools.</p>
-            </div>
+        <a href="track02.html" class="swasthya-row">
+          <div>
+            <span class="swasthya-row-tag">TRACK 02</span>
+            <div class="swasthya-row-heading">AI Agents and Feature Flags</div>
           </div>
-          <div class="track-row-right">
-            <span class="prize-pill">$1,000 Cash Prize</span>
-            <span class="track-arrow-pill">&rarr;</span>
+          <div class="swasthya-col-desc">
+            Autonomous Sentry release sentinel, Human-in-the-Loop proposal authorization, and standardized JSON-RPC 2.0 MCP tools.
+          </div>
+          <div class="swasthya-col-graphic">
+            <span class="prize-pill-clean">$1,000 Cash</span>
+            <div class="swasthya-reticle-icon"></div>
+            <span class="swasthya-arrow">&rarr;</span>
           </div>
         </a>
 
         <!-- Track 03 -->
-        <a href="track03.html" class="track-row-item">
-          <div class="track-row-left">
-            <span class="track-num-tag">03</span>
-            <div>
-              <h3>Track 03 &bull; Build on Open-Source Flagsmith</h3>
-              <p>1-command Docker Compose stack booting Flagsmith v2.x Core, PostgreSQL, and pre-seeded multivariate states.</p>
-            </div>
+        <a href="track03.html" class="swasthya-row">
+          <div>
+            <span class="swasthya-row-tag">TRACK 03</span>
+            <div class="swasthya-row-heading">Build on Open-Source Flagsmith</div>
           </div>
-          <div class="track-row-right">
-            <span class="prize-pill">PS5 + GTA VI</span>
-            <span class="track-arrow-pill">&rarr;</span>
+          <div class="swasthya-col-desc">
+            1-command Docker Compose stack booting Flagsmith v2.x Core, PostgreSQL, and pre-seeded multivariate states.
+          </div>
+          <div class="swasthya-col-graphic">
+            <span class="prize-pill-clean">PS5 + GTA VI</span>
+            <div class="swasthya-lines-icon">
+              <span></span><span></span><span></span>
+            </div>
+            <span class="swasthya-arrow">&rarr;</span>
           </div>
         </a>
 
         <!-- Track 04 -->
-        <a href="track04.html" class="track-row-item">
-          <div class="track-row-left">
-            <span class="track-num-tag">04</span>
-            <div>
-              <h3>Track 04 &bull; Flagsmith Agent Skills</h3>
-              <p>Standardized SKILL.md specification delivering verified 90.6% token reduction and automated AST PR staging.</p>
-            </div>
+        <a href="track04.html" class="swasthya-row">
+          <div>
+            <span class="swasthya-row-tag">TRACK 04</span>
+            <div class="swasthya-row-heading">Flagsmith Agent Skills</div>
           </div>
-          <div class="track-row-right">
-            <span class="prize-pill">$500 Cash + Official PR</span>
-            <span class="track-arrow-pill">&rarr;</span>
+          <div class="swasthya-col-desc">
+            Standardized SKILL.md specification delivering verified 90.6% token reduction and automated AST PR staging.
+          </div>
+          <div class="swasthya-col-graphic">
+            <span class="prize-pill-clean">$500 Cash + PR</span>
+            <div class="swasthya-code-icon">&gt;_</div>
+            <span class="swasthya-arrow">&rarr;</span>
           </div>
         </a>
       </div>
     </div>
   </section>
 
-  <!-- DEPLOYMENT IMPACT STATS (Pure Alabaster White • Screenshot 11) -->
-  <section class="section-light">
+  <!-- DEPLOYMENT IMPACT MODEL (Pure Alabaster White • Screenshot 4 Model) -->
+  <section class="swasthya-impact-section">
     <div class="editorial-container">
-      <div class="stats-editorial-grid">
-        <div class="stat-editorial-card">
-          <div class="stat-huge-number">98.4%</div>
-          <div class="stat-huge-label">Monte Carlo Win Probability</div>
-          <p class="stat-huge-desc">Variant Speculative crosses 95% Bayesian significance barrier over 1,600+ evaluated sessions.</p>
+      <div class="swasthya-impact-grid">
+        <!-- Left Column -->
+        <div>
+          <span class="swasthya-model-tag">DEPLOYMENT & IMPACT MODEL</span>
+          <h2 class="swasthya-model-title">
+            Shared telemetry. Full mathematical certainty.
+          </h2>
+          <p class="swasthya-model-desc">
+            OmniFlag eliminates blind releases and redundant LLM evaluation compute across high-velocity engineering clusters. The autonomous architecture prevents manual triage while keeping every variant within strict SLO bounds.
+          </p>
+
+          <div class="swasthya-slider-block">
+            <div class="swasthya-slider-header">
+              <span class="swasthya-slider-label">Evaluated requests per day</span>
+              <span class="swasthya-slider-val" id="sliderValueDisplay">50,000</span>
+            </div>
+            <input type="range" id="calcReqSlider" min="5000" max="500000" step="5000" value="50000" class="swasthya-slider">
+            <span class="swasthya-slider-hint">Move slider to simulate token savings and latency impact in real time.</span>
+          </div>
         </div>
-        <div class="stat-editorial-card">
-          <div class="stat-huge-number">&lt; 300ms</div>
-          <div class="stat-huge-label">SLO Circuit Breaker</div>
-          <p class="stat-huge-desc">Autonomous Sentry detects canary anomaly breaches and freezes releases before user impact.</p>
-        </div>
-        <div class="stat-editorial-card">
-          <div class="stat-huge-number">-90.6%</div>
-          <div class="stat-huge-label">Token Consumption Savings</div>
-          <p class="stat-huge-desc">Streamlined jq-filtered CLI projection reduces agent context overhead from 1,441 chars down to 137 chars.</p>
+
+        <!-- Right Column -->
+        <div class="swasthya-stats-stack">
+          <div class="swasthya-stat-box">
+            <div class="swasthya-huge-num" id="statTokensSaved">4.53 M</div>
+            <div class="swasthya-stat-label">Tokens Saved per Day against raw JSON schemas</div>
+          </div>
+          <div class="swasthya-stat-box">
+            <div class="swasthya-huge-num">98.4%</div>
+            <div class="swasthya-stat-label">Monte Carlo Win Probability (Variant Speculative exceeds 95% barrier)</div>
+          </div>
+          <div class="swasthya-stat-box">
+            <div class="swasthya-huge-num">&lt; 300ms</div>
+            <div class="swasthya-stat-label">Autonomous SLO Circuit Breaker reaction time</div>
+          </div>
         </div>
       </div>
     </div>
@@ -343,6 +378,21 @@ index_content = """<!DOCTYPE html>
       if (pulseBtn) {
         pulseBtn.addEventListener('click', function() {
           if (window.heroGateway) window.heroGateway.pulseTraffic();
+        });
+      }
+      var slider = document.getElementById('calcReqSlider');
+      var valDisplay = document.getElementById('sliderValueDisplay');
+      var tokenStat = document.getElementById('statTokensSaved');
+      if (slider && valDisplay && tokenStat) {
+        slider.addEventListener('input', function() {
+          var val = parseInt(this.value, 10);
+          valDisplay.textContent = Number(val).toLocaleString();
+          var saved = Math.round(val * 0.906 * 100);
+          if (saved >= 1000000) {
+            tokenStat.textContent = (saved / 1000000).toFixed(2) + ' M';
+          } else {
+            tokenStat.textContent = Math.round(saved / 1000) + ' K';
+          }
         });
       }
     });
