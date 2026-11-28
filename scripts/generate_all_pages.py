@@ -2,35 +2,42 @@ import os
 
 def get_nav(active_page):
     links = [
-        ('index.html', 'overview', 'Overview'),
-        ('track01.html', 'track01', 'Track 01 • Bayesian'),
-        ('track02.html', 'track02', 'Track 02 • Sentry MCP'),
-        ('track03.html', 'track03', 'Track 03 • Self-Hosted'),
-        ('track04.html', 'track04', 'Track 04 • Agent Skill'),
-        ('cockpit.html', 'cockpit', 'Live Cockpit')
+        ('index.html', 'overview', 'Overview', 'server'),
+        ('cockpit.html', 'cockpit', 'Live Cockpit', 'activity'),
+        ('track01.html', 'track01', 'Track 01', 'barChart'),
+        ('track02.html', 'track02', 'Track 02', 'shieldCheck'),
+        ('track03.html', 'track03', 'Track 03', 'cpu'),
+        ('track04.html', 'track04', 'Track 04', 'terminal'),
     ]
-    links_html = ''.join([
-        f'<li class="nav-link-item"><a href="{href}" class="{"active" if code == active_page else ""}">{label}</a></li>'
-        for href, code, label in links
+    tabs_html = '\n'.join([
+        f'        <a href="{href}" class="nav-tab{" active" if code == active_page else ""}">'
+        f'<span data-icon="{icon}"></span> {label}</a>'
+        for href, code, label, icon in links
     ])
     return f'''
-  <div class="nav-wrapper">
-    <header class="editorial-nav">
-      <a href="index.html" class="nav-brand">
-        <div class="nav-brand-badge" data-icon="activity"></div>
-        <span class="nav-brand-name">OmniFlag</span>
-      </a>
-      <nav>
-        <ul class="nav-links">
-          {links_html}
-        </ul>
-      </nav>
-      <div class="nav-actions">
-        <a href="https://github.com/sidharthunni/omniflag" target="_blank" rel="noopener noreferrer" class="btn-pill-secondary-light">
-          <span data-icon="code"></span> GitHub ↗
+  <div class="top-nav-wrapper">
+    <header class="top-nav">
+      <div class="brand-section">
+        <a href="index.html" class="brand-link" style="display: flex; align-items: center; gap: 14px; text-decoration: none;">
+          <div class="brand-logo-badge" data-icon="activity"></div>
+          <div class="brand-text">
+            <h1>OmniFlag</h1>
+            <span>Flagsmith Autonomous Reliability Suite</span>
+          </div>
         </a>
-        <a href="cockpit.html" class="btn-pill-primary">
-          <span data-icon="play"></span> Cockpit
+      </div>
+
+      <!-- Multi-View Navigation Tabs -->
+      <nav class="nav-view-switcher">
+{tabs_html}
+      </nav>
+
+      <div class="nav-status-cluster">
+        <a href="https://github.com/sidharthunni/omniflag" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="padding: 7px 14px; font-size: 12px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; border-radius: 9999px;">
+          <span data-icon="code"></span> GitHub
+        </a>
+        <a href="cockpit.html" class="btn-primary magnetic-btn" style="padding: 8px 16px; font-size: 12px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; border-radius: 9999px;">
+          <span data-icon="play"></span> Launch Cockpit
         </a>
       </div>
     </header>

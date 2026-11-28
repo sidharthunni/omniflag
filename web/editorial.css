@@ -97,121 +97,216 @@ p, span, li {
   hyphens: none;
 }
 
-/* Floating Navigation Bar */
-.nav-wrapper {
-  position: fixed;
-  top: 16px;
+/* =========================================================================
+   TOP NAVIGATION BAR (OmniFlag High-Tech Cyber-Glass Navigation)
+   ========================================================================= */
+.top-nav-wrapper {
+  position: sticky;
+  top: 14px;
   left: 0;
   right: 0;
   z-index: 1000;
-  display: flex;
-  justify-content: center;
-  padding: 0 16px;
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 20px 16px 20px;
   pointer-events: none;
 }
 
-.editorial-nav {
+.top-nav {
   pointer-events: auto;
   display: flex;
-  align-items: center;
   justify-content: space-between;
-  width: 100%;
-  max-width: 1180px;
-  background: rgba(255, 255, 255, 0.94);
+  align-items: center;
+  padding: 12px 22px;
+  background: rgba(14, 20, 34, 0.90);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  border-radius: var(--radius-pill);
-  padding: 8px 14px 8px 18px;
-  box-shadow: 0 12px 36px -4px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.05);
-  transition: all var(--duration-base) var(--ease-editorial);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  box-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.05);
+  transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.nav-brand {
+.brand-section {
+  display: flex;
+  align-items: center;
+}
+
+.brand-link {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-decoration: none;
+}
+
+.brand-logo-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(16, 185, 129, 0.1));
+  border: 1px solid #06B6D4;
+  border-radius: 10px;
+  color: #06B6D4;
+  box-shadow: 0 0 16px -2px rgba(6, 182, 212, 0.3);
+  flex-shrink: 0;
+}
+
+.brand-logo-badge svg,
+.brand-logo-badge .lucide-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.brand-text h1 {
+  font-family: var(--font-display, 'Plus Jakarta Sans', sans-serif);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #FFFFFF;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.brand-text span {
+  font-family: var(--font-mono, 'Geist Mono', monospace);
+  font-size: 10px;
+  color: #94A3B8;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  display: block;
+}
+
+.nav-view-switcher {
+  display: flex;
+  align-items: center;
+  background: #151D30;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 9999px;
+  padding: 4px;
+  gap: 4px;
+}
+
+.nav-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  border-radius: 9999px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #94A3B8;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  outline: none;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.nav-tab:hover {
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.nav-tab.active {
+  background: #0E1422;
+  color: #FFFFFF;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(6, 182, 212, 0.35);
+  font-weight: 600;
+}
+
+.nav-tab .lucide-icon,
+.nav-tab svg {
+  width: 14px;
+  height: 14px;
+  color: inherit;
+}
+
+.nav-status-cluster {
   display: flex;
   align-items: center;
   gap: 10px;
-  text-decoration: none;
-  color: var(--text-light-primary);
 }
 
-.nav-brand-badge {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-pill);
-  background: #000000;
-  color: #FFFFFF;
-}
-
-.nav-brand-name {
-  font-family: var(--font-display);
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: #000000;
-}
-
-.nav-links {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  list-style: none;
-}
-
-.nav-link-item a {
-  display: inline-flex;
-  align-items: center;
-  padding: 7px 14px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-light-secondary);
-  text-decoration: none;
-  border-radius: var(--radius-pill);
-  transition: all 0.2s var(--ease-editorial);
-}
-
-.nav-link-item a:hover {
-  color: #000000;
-  background: rgba(0, 0, 0, 0.05);
-}
-
-.nav-link-item a.active {
-  color: #000000;
-  background: rgba(0, 0, 0, 0.08);
-  font-weight: 600;
-}
-
-.nav-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-/* Pill Buttons */
-.btn-pill-primary {
+.btn-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: #000000;
+  background: linear-gradient(180deg, #06B6D4 0%, #0891B2 100%);
   color: #FFFFFF;
-  border: 1px solid #000000;
-  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 9999px;
   padding: 8px 18px;
   font-size: 13px;
   font-weight: 600;
-  text-decoration: none;
   cursor: pointer;
-  transition: all 0.2s var(--ease-editorial);
+  box-shadow: 0 2px 12px rgba(6, 182, 212, 0.35);
+  transition: transform 0.15s ease, filter 0.15s ease;
+  text-decoration: none;
 }
 
-.btn-pill-primary:hover {
-  background: #27272A;
-  color: #FFFFFF;
+.btn-primary:hover {
+  filter: brightness(1.1);
   transform: translateY(-1px);
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #151D30;
+  color: #F8FAFC;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 9999px;
+  padding: 8px 16px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+
+.btn-secondary:hover {
+  background: #1E293B;
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #FFFFFF;
+}
+
+.lucide-icon {
+  width: 16px;
+  height: 16px;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+@media (max-width: 960px) {
+  .top-nav {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 12px 14px;
+  }
+  
+  .nav-view-switcher {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    width: 100%;
+    scrollbar-width: none;
+  }
+  .nav-view-switcher::-webkit-scrollbar {
+    display: none;
+  }
+  
+  .nav-status-cluster {
+    justify-content: flex-end;
+  }
 }
 
 .btn-pill-white {

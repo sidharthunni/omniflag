@@ -12,23 +12,34 @@
 </head>
 <body>
   
-  <div class="nav-wrapper">
-    <header class="editorial-nav">
-      <a href="index.html" class="nav-brand">
-        <div class="nav-brand-badge" data-icon="activity"></div>
-        <span class="nav-brand-name">OmniFlag</span>
-      </a>
-      <nav>
-        <ul class="nav-links">
-          <li class="nav-link-item"><a href="index.html" class="active">Overview</a></li><li class="nav-link-item"><a href="track01.html" class="">Track 01 • Bayesian</a></li><li class="nav-link-item"><a href="track02.html" class="">Track 02 • Sentry MCP</a></li><li class="nav-link-item"><a href="track03.html" class="">Track 03 • Self-Hosted</a></li><li class="nav-link-item"><a href="track04.html" class="">Track 04 • Agent Skill</a></li><li class="nav-link-item"><a href="cockpit.html" class="">Live Cockpit</a></li>
-        </ul>
-      </nav>
-      <div class="nav-actions">
-        <a href="https://github.com/sidharthunni/omniflag" target="_blank" rel="noopener noreferrer" class="btn-pill-secondary-light">
-          <span data-icon="code"></span> GitHub ↗
+  <div class="top-nav-wrapper">
+    <header class="top-nav">
+      <div class="brand-section">
+        <a href="index.html" class="brand-link" style="display: flex; align-items: center; gap: 14px; text-decoration: none;">
+          <div class="brand-logo-badge" data-icon="activity"></div>
+          <div class="brand-text">
+            <h1>OmniFlag</h1>
+            <span>Flagsmith Autonomous Reliability Suite</span>
+          </div>
         </a>
-        <a href="cockpit.html" class="btn-pill-primary">
-          <span data-icon="play"></span> Cockpit
+      </div>
+
+      <!-- Multi-View Navigation Tabs -->
+      <nav class="nav-view-switcher">
+        <a href="index.html" class="nav-tab active"><span data-icon="server"></span> Overview</a>
+        <a href="cockpit.html" class="nav-tab"><span data-icon="activity"></span> Live Cockpit</a>
+        <a href="track01.html" class="nav-tab"><span data-icon="barChart"></span> Track 01</a>
+        <a href="track02.html" class="nav-tab"><span data-icon="shieldCheck"></span> Track 02</a>
+        <a href="track03.html" class="nav-tab"><span data-icon="cpu"></span> Track 03</a>
+        <a href="track04.html" class="nav-tab"><span data-icon="terminal"></span> Track 04</a>
+      </nav>
+
+      <div class="nav-status-cluster">
+        <a href="https://github.com/sidharthunni/omniflag" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="padding: 7px 14px; font-size: 12px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; border-radius: 9999px;">
+          <span data-icon="code"></span> GitHub
+        </a>
+        <a href="cockpit.html" class="btn-primary magnetic-btn" style="padding: 8px 16px; font-size: 12px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; border-radius: 9999px;">
+          <span data-icon="play"></span> Launch Cockpit
         </a>
       </div>
     </header>
