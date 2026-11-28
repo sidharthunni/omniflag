@@ -1176,8 +1176,9 @@ p, span, li {
 }
 
 /* =========================================================================
-   MAXIMIZED FULLSCREEN IMMERSIVE MODE
+   MAXIMIZED FULLSCREEN IMMERSIVE MODE (Persistent Across Page Navigations)
    ========================================================================= */
+html.is-maximized body,
 body.is-maximized,
 :fullscreen body,
 :-webkit-full-screen body {
@@ -1185,6 +1186,7 @@ body.is-maximized,
   min-height: 100vh;
 }
 
+html.is-maximized .editorial-container,
 body.is-maximized .editorial-container,
 :fullscreen .editorial-container,
 :-webkit-full-screen .editorial-container {
@@ -1192,24 +1194,28 @@ body.is-maximized .editorial-container,
   transition: max-width 0.3s ease;
 }
 
+html.is-maximized .top-nav-wrapper,
 body.is-maximized .top-nav-wrapper,
 :fullscreen .top-nav-wrapper,
 :-webkit-full-screen .top-nav-wrapper {
   max-width: min(94vw, 1680px) !important;
 }
 
+html.is-maximized .device-model-card,
 body.is-maximized .device-model-card,
 :fullscreen .device-model-card,
 :-webkit-full-screen .device-model-card {
   max-width: 100% !important;
 }
 
+html.is-maximized .device-canvas-box,
 body.is-maximized .device-canvas-box,
 :fullscreen .device-canvas-box,
 :-webkit-full-screen .device-canvas-box {
   height: 420px !important;
 }
 
+html.is-maximized .motion-3d-box,
 body.is-maximized .motion-3d-box,
 :fullscreen .motion-3d-box,
 :-webkit-full-screen .motion-3d-box {

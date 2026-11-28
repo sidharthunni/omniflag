@@ -12,6 +12,14 @@
 </head>
 <body>
   
+  <script>
+    (function() {
+      if (localStorage.getItem('omniflag_maximized') === 'true') {
+        document.documentElement.classList.add('is-maximized');
+        if (document.body) document.body.classList.add('is-maximized');
+      }
+    })();
+  </script>
   <div class="top-nav-wrapper">
     <header class="top-nav">
       <div class="brand-section">
@@ -224,88 +232,82 @@
 
   <script>
     (function() {
-      // Fullscreen / Maximize Controller
+      // Fullscreen / Maximize Controller (Persistent Across Page Navigations)
       var maxBtn = document.getElementById('toggleMaximizeBtn');
       var maxIcon = document.getElementById('maxIconSlot');
       var maxText = document.getElementById('maxTextSlot');
 
-      function updateBtnState(isMax) {
+      function updateBtnUI(isMax) {
         if (!maxIcon || !maxText) return;
         if (isMax) {
           if (typeof getIcon === 'function') maxIcon.innerHTML = getIcon('minimize');
           maxText.textContent = 'Restore';
-          document.body.classList.add('is-maximized');
         } else {
           if (typeof getIcon === 'function') maxIcon.innerHTML = getIcon('maximize');
           maxText.textContent = 'Maximize';
-          document.body.classList.remove('is-maximized');
         }
+      }
+
+      function setMaximized(enable) {
+        if (enable) {
+          localStorage.setItem('omniflag_maximized', 'true');
+          document.documentElement.classList.add('is-maximized');
+          document.body.classList.add('is-maximized');
+          updateBtnUI(true);
+        } else {
+          localStorage.setItem('omniflag_maximized', 'false');
+          document.documentElement.classList.remove('is-maximized');
+          document.body.classList.remove('is-maximized');
+          updateBtnUI(false);
+          if (document.fullscreenElement || document.webkitFullscreenElement) {
+            try {
+              if (document.exitFullscreen) document.exitFullscreen().catch(function(){});
+              else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+            } catch(e){}
+          }
+        }
+        setTimeout(function() {
+          window.dispatchEvent(new Event('resize'));
+        }, 50);
+      }
+
+      // Initialize state on page load from localStorage
+      var isInitiallyMax = localStorage.getItem('omniflag_maximized') === 'true';
+      if (isInitiallyMax) {
+        document.documentElement.classList.add('is-maximized');
+        document.body.classList.add('is-maximized');
+        updateBtnUI(true);
+      } else {
+        updateBtnUI(false);
       }
 
       if (maxBtn) {
         maxBtn.addEventListener('click', function(e) {
           e.preventDefault();
-          var isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
-          if (!isFs && !document.body.classList.contains('is-maximized')) {
+          var current = document.body.classList.contains('is-maximized');
+          if (!current) {
+            setMaximized(true);
             var docEl = document.documentElement;
             if (docEl.requestFullscreen) {
-              docEl.requestFullscreen().catch(function() {
-                document.body.classList.add('is-maximized');
-                updateBtnState(true);
-              });
+              docEl.requestFullscreen().catch(function(){});
             } else if (docEl.webkitRequestFullscreen) {
               docEl.webkitRequestFullscreen();
-            } else {
-              document.body.classList.add('is-maximized');
-              updateBtnState(true);
             }
           } else {
-            if (document.fullscreenElement || document.webkitFullscreenElement) {
-              if (document.exitFullscreen) document.exitFullscreen().catch(function(){});
-              else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-            }
-            document.body.classList.remove('is-maximized');
-            updateBtnState(false);
+            setMaximized(false);
           }
         });
       }
-
-      function handleFsChange() {
-        var isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
-        updateBtnState(isFs);
-        window.dispatchEvent(new Event('resize'));
-      }
-
-      document.addEventListener('fullscreenchange', handleFsChange);
-      document.addEventListener('webkitfullscreenchange', handleFsChange);
-
-      // CRITICAL REQUIREMENT: Navigation to next or previous page must NEVER remain maximized
-      document.querySelectorAll('a').forEach(function(anchor) {
-        anchor.addEventListener('click', function() {
-          if (document.fullscreenElement || document.webkitFullscreenElement) {
-            try {
-              if (document.exitFullscreen) document.exitFullscreen().catch(function(){});
-              else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-            } catch (err) {}
-          }
-          document.body.classList.remove('is-maximized');
-        });
-      });
 
       window.addEventListener('pageshow', function() {
-        // Reset when user navigates back or forward
-        document.body.classList.remove('is-maximized');
-        updateBtnState(false);
-      });
-
-      window.addEventListener('pagehide', function() {
-        if (document.fullscreenElement || document.webkitFullscreenElement) {
-          try {
-            if (document.exitFullscreen) document.exitFullscreen().catch(function(){});
-            else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-          } catch(err){}
+        if (localStorage.getItem('omniflag_maximized') === 'true') {
+          document.documentElement.classList.add('is-maximized');
+          document.body.classList.add('is-maximized');
+          updateBtnUI(true);
+        } else {
+          updateBtnUI(false);
         }
-        document.body.classList.remove('is-maximized');
+        window.dispatchEvent(new Event('resize'));
       });
     })();
   </script>
