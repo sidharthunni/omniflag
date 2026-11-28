@@ -35,6 +35,10 @@
       </nav>
 
       <div class="nav-status-cluster">
+        <button id="toggleMaximizeBtn" class="btn-secondary" title="Toggle Fullscreen Maximize" style="padding: 7px 12px; font-size: 12px; border-radius: 9999px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+          <span id="maxIconSlot" data-icon="maximize"></span>
+          <span id="maxTextSlot">Maximize</span>
+        </button>
         <a href="https://github.com/sidharthunni/omniflag" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="padding: 7px 14px; font-size: 12px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; border-radius: 9999px;">
           <span data-icon="code"></span> GitHub
         </a>
@@ -168,6 +172,94 @@
       </div>
     </div>
   </footer>
+
+  <script>
+    (function() {
+      // Fullscreen / Maximize Controller
+      var maxBtn = document.getElementById('toggleMaximizeBtn');
+      var maxIcon = document.getElementById('maxIconSlot');
+      var maxText = document.getElementById('maxTextSlot');
+
+      function updateBtnState(isMax) {
+        if (!maxIcon || !maxText) return;
+        if (isMax) {
+          if (typeof getIcon === 'function') maxIcon.innerHTML = getIcon('minimize');
+          maxText.textContent = 'Restore';
+          document.body.classList.add('is-maximized');
+        } else {
+          if (typeof getIcon === 'function') maxIcon.innerHTML = getIcon('maximize');
+          maxText.textContent = 'Maximize';
+          document.body.classList.remove('is-maximized');
+        }
+      }
+
+      if (maxBtn) {
+        maxBtn.addEventListener('click', function(e) {
+          e.preventDefault();
+          var isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+          if (!isFs && !document.body.classList.contains('is-maximized')) {
+            var docEl = document.documentElement;
+            if (docEl.requestFullscreen) {
+              docEl.requestFullscreen().catch(function() {
+                document.body.classList.add('is-maximized');
+                updateBtnState(true);
+              });
+            } else if (docEl.webkitRequestFullscreen) {
+              docEl.webkitRequestFullscreen();
+            } else {
+              document.body.classList.add('is-maximized');
+              updateBtnState(true);
+            }
+          } else {
+            if (document.fullscreenElement || document.webkitFullscreenElement) {
+              if (document.exitFullscreen) document.exitFullscreen().catch(function(){});
+              else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+            }
+            document.body.classList.remove('is-maximized');
+            updateBtnState(false);
+          }
+        });
+      }
+
+      function handleFsChange() {
+        var isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+        updateBtnState(isFs);
+        window.dispatchEvent(new Event('resize'));
+      }
+
+      document.addEventListener('fullscreenchange', handleFsChange);
+      document.addEventListener('webkitfullscreenchange', handleFsChange);
+
+      // CRITICAL REQUIREMENT: Navigation to next or previous page must NEVER remain maximized
+      document.querySelectorAll('a').forEach(function(anchor) {
+        anchor.addEventListener('click', function() {
+          if (document.fullscreenElement || document.webkitFullscreenElement) {
+            try {
+              if (document.exitFullscreen) document.exitFullscreen().catch(function(){});
+              else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+            } catch (err) {}
+          }
+          document.body.classList.remove('is-maximized');
+        });
+      });
+
+      window.addEventListener('pageshow', function() {
+        // Reset when user navigates back or forward
+        document.body.classList.remove('is-maximized');
+        updateBtnState(false);
+      });
+
+      window.addEventListener('pagehide', function() {
+        if (document.fullscreenElement || document.webkitFullscreenElement) {
+          try {
+            if (document.exitFullscreen) document.exitFullscreen().catch(function(){});
+            else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+          } catch(err){}
+        }
+        document.body.classList.remove('is-maximized');
+      });
+    })();
+  </script>
 
 
   <script src="icons.js"></script>

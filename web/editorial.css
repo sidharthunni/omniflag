@@ -1174,3 +1174,45 @@ p, span, li {
     gap: 16px;
   }
 }
+
+/* =========================================================================
+   MAXIMIZED FULLSCREEN IMMERSIVE MODE
+   ========================================================================= */
+body.is-maximized,
+:fullscreen body,
+:-webkit-full-screen body {
+  width: 100vw;
+  min-height: 100vh;
+}
+
+body.is-maximized .editorial-container,
+:fullscreen .editorial-container,
+:-webkit-full-screen .editorial-container {
+  max-width: min(94vw, 1680px) !important;
+  transition: max-width 0.3s ease;
+}
+
+body.is-maximized .top-nav-wrapper,
+:fullscreen .top-nav-wrapper,
+:-webkit-full-screen .top-nav-wrapper {
+  max-width: min(94vw, 1680px) !important;
+}
+
+body.is-maximized .device-model-card,
+:fullscreen .device-model-card,
+:-webkit-full-screen .device-model-card {
+  max-width: 100% !important;
+}
+
+body.is-maximized .device-canvas-box,
+:fullscreen .device-canvas-box,
+:-webkit-full-screen .device-canvas-box {
+  height: 420px !important;
+}
+
+body.is-maximized .motion-3d-box,
+:fullscreen .motion-3d-box,
+:-webkit-full-screen .motion-3d-box {
+  height: 460px !important;
+}
+
