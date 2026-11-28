@@ -93,32 +93,62 @@
           </div>
         </div>
 
-        <!-- Continuous Real-Time Telemetry Oscilloscope Graph -->
+        <!-- Continuous Real-Time Telemetry Oscilloscope & Latency Distribution Spectrum -->
         <div class="studio-card-dark">
           <div class="studio-card-header">
-            <h3>Continuous Live SLO Telemetry Stream</h3>
+            <h3>Continuous Live SLO Telemetry Suite</h3>
             <span class="btn-pill-primary" style="background: rgba(239, 68, 68, 0.15); color: #EF4444; border-color: rgba(239, 68, 68, 0.4); padding: 4px 12px; font-size: 11px;">
               SLO Boundary: 2.0%
             </span>
           </div>
           <p style="font-size: 13px; color: var(--text-dark-secondary); margin-bottom: 14px;">
-            Real-time streaming 60fps oscilloscope canvas. Observes live canary error rates against the critical 2.0% SLO threshold.
+            Dual streaming 60fps motion canvas suite: <strong>Live Error Rate Oscilloscope</strong> and <strong>Parametric Latency Gaussian Distribution</strong> with real-time anomaly morphing.
           </p>
           
-          <div class="lively-chart-box" style="position: relative; background: #000000; padding: 12px; border-radius: 8px;">
-            <canvas id="liveTelemetryCanvas" width="560" height="170" style="width: 100%; height: 170px; display: block;"></canvas>
-            <div style="display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 11px; color: var(--text-dark-muted); border-top: 1px solid rgba(255,255,255,0.08); padding-top: 8px; margin-top: 6px;">
-              <span>T-60s</span>
-              <span>T-30s</span>
+          <!-- Graph 1: Oscilloscope -->
+          <div class="lively-chart-box" style="position: relative; background: #000000; padding: 12px; border-radius: 8px; margin-bottom: 14px; min-height: 160px;">
+            <div style="display: flex; justify-content: space-between; font-size: 11px; font-family: var(--font-mono); color: var(--text-dark-muted); margin-bottom: 6px;">
+              <span>CANARY ERROR RATE TIME-SERIES</span>
               <span id="telemetryCurrentStatus" style="color: var(--accent-emerald); font-weight: 600;">CURRENT: 0.12% (HEALTHY)</span>
             </div>
+            <canvas id="liveTelemetryCanvas" width="560" height="110" style="width: 100%; height: 110px; display: block;"></canvas>
+            <div style="display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 10px; color: var(--text-dark-muted); border-top: 1px solid rgba(255,255,255,0.08); padding-top: 6px; margin-top: 4px;">
+              <span>T-60s</span>
+              <span>T-30s</span>
+              <span>T-0s (NOW)</span>
+            </div>
+          </div>
+
+          <!-- Graph 2: Motion Latency Gaussian Distribution Spectrum -->
+          <div class="lively-chart-box" style="position: relative; background: #000000; padding: 12px; border-radius: 8px; min-height: 160px;">
+            <div style="display: flex; justify-content: space-between; font-size: 11px; font-family: var(--font-mono); color: var(--text-dark-muted); margin-bottom: 6px;">
+              <span>PARAMETRIC LATENCY FREQUENCY DENSITY f(&ell;)</span>
+              <span id="latencyStatsTag" style="color: var(--accent-emerald); font-weight: 600;">P50: 62ms &bull; P90: 84ms &bull; P99: 112ms</span>
+            </div>
+            <canvas id="latencyDistCanvas" width="560" height="110" style="width: 100%; height: 110px; display: block;"></canvas>
+            <div style="display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 10px; color: var(--text-dark-muted); border-top: 1px solid rgba(255,255,255,0.08); padding-top: 6px; margin-top: 4px;">
+              <span>0 ms</span>
+              <span>100 ms</span>
+              <span style="color: #EF4444;">200 ms (SLO)</span>
+              <span>300 ms</span>
+              <span>400 ms</span>
+            </div>
+          </div>
+
+          <!-- Dynamic Traffic Load Range Slider -->
+          <div style="margin-top: 14px; background: rgba(0,0,0,0.4); padding: 10px 14px; border-radius: var(--radius-inner); border: 1px solid rgba(255,255,255,0.08);">
+            <div style="display: flex; justify-content: space-between; font-size: 11px; font-family: var(--font-mono); color: var(--text-dark-muted); margin-bottom: 4px;">
+              <span>Simulated Ingress Load</span>
+              <span id="sentryLoadVal" style="color: #FFFFFF;">2,500 req/s</span>
+            </div>
+            <input type="range" id="sentryLoadSlider" min="500" max="10000" step="500" value="2500" style="width: 100%; accent-color: #10B981;">
           </div>
 
           <!-- Formal SLO Spec Bar -->
           <div style="margin-top: 12px; padding: 8px 12px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: var(--radius-inner); font-family: var(--font-mono); font-size: 11px; color: var(--text-dark-muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
             <span><strong>SLO Threshold:</strong> &le; 2.00% Error Rate</span>
             <span><strong>Reaction Window:</strong> &lt; 300 ms</span>
-            <span><strong>Gate Action:</strong> Rollback Proposal Quarantine</span>
+            <span><strong>Kernel:</strong> Gaussian Kernel f(&ell;) = (1/&sigma;&radic;(2&pi;)) e^(-&frac12;((&ell;-&mu;)/&sigma;)&sup2;)</span>
           </div>
 
           <div style="margin-top: 16px; display: flex; gap: 10px;">
@@ -350,7 +380,7 @@
         window.sentry3D = new SentryShield3D('sentry3DBox');
       }
 
-      // Continuous 60fps Oscilloscope Canvas
+      // Graph 1: Continuous 60fps Oscilloscope Canvas
       var cvs = document.getElementById('liveTelemetryCanvas');
       var ctx = cvs ? cvs.getContext('2d') : null;
       var points = [];
@@ -372,15 +402,15 @@
         // Grid Lines
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
         ctx.lineWidth = 1;
-        for (var gy = 30; gy < h; gy += 40) {
+        for (var gy = 20; gy < h; gy += 30) {
           ctx.beginPath();
           ctx.moveTo(0, gy);
           ctx.lineTo(w, gy);
           ctx.stroke();
         }
 
-        // SLO Dotted Boundary (2.0% error rate corresponds to y = 50)
-        var sloY = 55;
+        // SLO Dotted Boundary (2.0% error rate)
+        var sloY = 38;
         ctx.strokeStyle = '#EF4444';
         ctx.lineWidth = 1.5;
         ctx.setLineDash([4, 4]);
@@ -398,8 +428,7 @@
         ctx.beginPath();
         var stepX = w / (maxPoints - 1);
         for (var j = 0; j < points.length; j++) {
-          // Map error rate 0% - 10% to h-20 - 20
-          var y = (h - 20) - (points[j] / 10.0) * (h - 40);
+          var y = (h - 15) - (points[j] / 10.0) * (h - 30);
           if (j === 0) ctx.moveTo(0, y);
           else ctx.lineTo(j * stepX, y);
         }
@@ -408,7 +437,6 @@
         ctx.lineWidth = 2.5;
         ctx.stroke();
 
-        // Area under curve
         ctx.lineTo(w, h);
         ctx.lineTo(0, h);
         ctx.closePath();
@@ -441,6 +469,113 @@
         }
       }, 80);
 
+      // Graph 2: Motion Latency Gaussian Distribution Spectrum Canvas (60fps)
+      var latCvs = document.getElementById('latencyDistCanvas');
+      var latCtx = latCvs ? latCvs.getContext('2d') : null;
+      var latTime = 0;
+      var currentMorph = 0.0;
+      var targetMorph = 0.0;
+      var currentLoad = 2500;
+
+      var loadSlider = document.getElementById('sentryLoadSlider');
+      var loadVal = document.getElementById('sentryLoadVal');
+      if (loadSlider) {
+        loadSlider.addEventListener('input', function() {
+          currentLoad = parseInt(loadSlider.value);
+          if (loadVal) loadVal.textContent = currentLoad.toLocaleString() + ' req/s';
+        });
+      }
+
+      function drawLatencySpectrum() {
+        if (!latCtx || !latCvs) return;
+        var w = latCvs.width;
+        var h = latCvs.height;
+        latCtx.clearRect(0, 0, w, h);
+
+        currentMorph += (targetMorph - currentMorph) * 0.08;
+
+        // Grid lines
+        latCtx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+        latCtx.lineWidth = 1;
+        for (var x = 50; x < w; x += 70) {
+          latCtx.beginPath();
+          latCtx.moveTo(x, 0);
+          latCtx.lineTo(x, h);
+          latCtx.stroke();
+        }
+
+        // 200ms SLO vertical dashed line
+        var sloX = (200 / 400) * w;
+        latCtx.strokeStyle = 'rgba(239, 68, 68, 0.6)';
+        latCtx.lineWidth = 1.5;
+        latCtx.setLineDash([4, 4]);
+        latCtx.beginPath();
+        latCtx.moveTo(sloX, 0);
+        latCtx.lineTo(sloX, h);
+        latCtx.stroke();
+        latCtx.setLineDash([]);
+
+        var loadFactor = (currentLoad / 10000) * 16;
+        var muH = 60 + loadFactor;
+        var sigH = 12 + (currentLoad / 10000) * 3;
+
+        var muA1 = 75 + loadFactor;
+        var sigA1 = 18;
+        var muA2 = 285;
+        var sigA2 = 42;
+
+        latTime += 0.03;
+        var shimmer = Math.sin(latTime * 3) * 0.03;
+
+        latCtx.beginPath();
+        var step = 3;
+        for (var px = 0; px <= w; px += step) {
+          var ms = (px / w) * 400;
+          var dH = (1 / (sigH * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * Math.pow((ms - muH) / sigH, 2));
+          var dA = 0.3 * (1 / (sigA1 * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * Math.pow((ms - muA1) / sigA1, 2)) +
+                   0.7 * (1 / (sigA2 * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * Math.pow((ms - muA2) / sigA2, 2));
+
+          var d = (1 - currentMorph) * dH + currentMorph * dA;
+          var py = (h - 15) - (d * 2200) * (1 + shimmer);
+          if (py > h - 15) py = h - 15;
+          if (px === 0) latCtx.moveTo(px, py);
+          else latCtx.lineTo(px, py);
+        }
+
+        var rCol = Math.round(16 + (239 - 16) * currentMorph);
+        var gCol = Math.round(185 + (68 - 185) * currentMorph);
+        var bCol = Math.round(129 + (68 - 129) * currentMorph);
+
+        latCtx.strokeStyle = 'rgb(' + rCol + ',' + gCol + ',' + bCol + ')';
+        latCtx.lineWidth = 2.5;
+        latCtx.stroke();
+
+        latCtx.lineTo(w, h - 15);
+        latCtx.lineTo(0, h - 15);
+        latCtx.closePath();
+        latCtx.fillStyle = 'rgba(' + rCol + ',' + gCol + ',' + bCol + ',' + (0.12 + currentMorph * 0.08) + ')';
+        latCtx.fill();
+
+        // Dynamic Percentile Markers
+        var p50 = Math.round((1 - currentMorph) * muH + currentMorph * 185);
+        var p90 = Math.round((1 - currentMorph) * (muH + 1.28 * sigH) + currentMorph * 310);
+        var p99 = Math.round((1 - currentMorph) * (muH + 2.33 * sigH) + currentMorph * 385);
+
+        var statEl = document.getElementById('latencyStatsTag');
+        if (statEl) {
+          if (currentMorph > 0.5) {
+            statEl.textContent = 'P50: ' + p50 + 'ms • P90: ' + p90 + 'ms • P99: ' + p99 + 'ms (SLO BREACH)';
+            statEl.style.color = '#EF4444';
+          } else {
+            statEl.textContent = 'P50: ' + p50 + 'ms • P90: ' + p90 + 'ms • P99: ' + p99 + 'ms (HEALTHY)';
+            statEl.style.color = 'var(--accent-emerald)';
+          }
+        }
+
+        requestAnimationFrame(drawLatencySpectrum);
+      }
+      requestAnimationFrame(drawLatencySpectrum);
+
       // Anomaly Injection
       var anomalyBtn = document.getElementById('injectAnomalyBtn');
       var pBox = document.getElementById('proposalBox');
@@ -452,6 +587,7 @@
       if (anomalyBtn) {
         anomalyBtn.addEventListener('click', function() {
           isAlertMode = true;
+          targetMorph = 1.0;
           if (window.sentry3D) window.sentry3D.setAlarmState(true);
 
           if (pBox) pBox.style.borderColor = '#EF4444';
@@ -473,6 +609,7 @@
       if (authBtn) {
         authBtn.addEventListener('click', function() {
           isAlertMode = false;
+          targetMorph = 0.0;
           if (window.sentry3D) window.sentry3D.setAlarmState(false);
 
           if (pBox) pBox.style.borderColor = 'rgba(16, 185, 129, 0.4)';
