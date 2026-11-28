@@ -98,7 +98,12 @@
             </div>
             <span class="device-title">3D Feature Gateway Model</span>
           </div>
-          <span class="device-hint">Drag to rotate</span>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <button id="pulseGatewayBtn" class="btn-pill-primary" style="padding: 4px 12px; font-size: 11px; background: rgba(6, 182, 212, 0.2); border-color: rgba(6, 182, 212, 0.5); color: #06B6D4;">
+              <span data-icon="zap"></span> Pulse Traffic Stream
+            </button>
+            <span class="device-hint">Drag to rotate in 3D</span>
+          </div>
         </div>
         <div id="heroGatewayCanvas" class="device-canvas-box"></div>
       </div>
@@ -141,129 +146,119 @@
     </div>
   </section>
 
-  <!-- HOW IT WORKS: 4 TRACKS SHOWCASE (Pitch Black • Screenshot 10) -->
+  <!-- HACKATHON TRACK STUDIOS (Pitch Black • Screenshots 10 & 11) -->
   <section id="tracksSection" class="section-dark">
     <div class="editorial-container">
-      <div class="category-label-dark">ENGINEERING PILLARS</div>
-      <h2 style="font-size: clamp(32px, 4.5vw, 52px); font-weight: 800; color: #FFFFFF; margin-bottom: 12px;">
-        Built to conquer every track of Toggle Wars.
+      <div class="category-label-dark">HACKATHON TRACK SUITE</div>
+      <h2 style="font-size: clamp(28px, 4vw, 44px); margin-bottom: 40px; color: #FFFFFF;">
+        Architected for all 4 Toggle Wars Tracks
       </h2>
-      <p style="color: var(--text-dark-secondary); font-size: 16px; max-width: 600px;">
-        Four dedicated specialized studios designed to satisfy every dimension of the Flagsmith hackathon scorecard.
-      </p>
 
-      <div class="tracks-list">
+      <div class="tracks-editorial-list">
         <!-- Track 01 -->
-        <a href="track01.html" class="track-row-card">
-          <div class="track-col-tag">
-            <span class="tag-track">TRACK 01 &bull; $2,000</span>
-            <span class="tag-prize">Test Something Real</span>
+        <a href="track01.html" class="track-row-item">
+          <div class="track-row-left">
+            <span class="track-num-tag">01</span>
+            <div>
+              <h3>Track 01 &bull; Test Something Real</h3>
+              <p>Multivariate Bayesian A/B prompt routing with Beta conjugate posteriors and 5,000 synthetic persona journeys.</p>
+            </div>
           </div>
-          <div class="track-col-main">
-            <h3>Multivariate Bayesian Experimentation Engine</h3>
-            <p>Conjugate Beta-Binomial probability density curves, Monte Carlo win probability (98.4%), and a 5,000-user synthetic persona generator.</p>
-          </div>
-          <div class="track-col-action">
-            <span class="btn-pill-secondary-dark" style="padding: 8px 18px; font-size: 12px;">Open Studio &rarr;</span>
+          <div class="track-row-right">
+            <span class="prize-pill">$2,000 Cash Prize</span>
+            <span class="track-arrow-pill">&rarr;</span>
           </div>
         </a>
 
         <!-- Track 02 -->
-        <a href="track02.html" class="track-row-card">
-          <div class="track-col-tag">
-            <span class="tag-track">TRACK 02 &bull; $1,000</span>
-            <span class="tag-prize">AI Agents &amp; Flags</span>
+        <a href="track02.html" class="track-row-item">
+          <div class="track-row-left">
+            <span class="track-num-tag">02</span>
+            <div>
+              <h3>Track 02 &bull; AI Agents and Feature Flags</h3>
+              <p>Autonomous Sentry release sentinel, Human-in-the-Loop proposal authorization, and JSON-RPC 2.0 MCP tools.</p>
+            </div>
           </div>
-          <div class="track-col-main">
-            <h3>Autonomous Sentry &amp; Model Context Protocol (MCP)</h3>
-            <p>Sub-300ms SLO breach circuit breaker, Human-in-the-Loop operator approval gate, and live JSON-RPC 2.0 tool execution.</p>
-          </div>
-          <div class="track-col-action">
-            <span class="btn-pill-secondary-dark" style="padding: 8px 18px; font-size: 12px;">Open Studio &rarr;</span>
+          <div class="track-row-right">
+            <span class="prize-pill">$1,000 Cash Prize</span>
+            <span class="track-arrow-pill">&rarr;</span>
           </div>
         </a>
 
         <!-- Track 03 -->
-        <a href="track03.html" class="track-row-card">
-          <div class="track-col-tag">
-            <span class="tag-track">TRACK 03 &bull; PS5 BUNDLE</span>
-            <span class="tag-prize">Open-Source Flagsmith</span>
+        <a href="track03.html" class="track-row-item">
+          <div class="track-row-left">
+            <span class="track-num-tag">03</span>
+            <div>
+              <h3>Track 03 &bull; Build on Open-Source Flagsmith</h3>
+              <p>1-command Docker Compose stack booting Flagsmith v2.x Core, PostgreSQL, and pre-seeded multivariate states.</p>
+            </div>
           </div>
-          <div class="track-col-main">
-            <h3>Self-Hosted Flagsmith Infrastructure Stack</h3>
-            <p>1-command production-ready Docker Compose orchestration running Flagsmith v2.x, PostgreSQL 15, and interactive 3D WebGL mesh.</p>
-          </div>
-          <div class="track-col-action">
-            <span class="btn-pill-secondary-dark" style="padding: 8px 18px; font-size: 12px;">Open Studio &rarr;</span>
+          <div class="track-row-right">
+            <span class="prize-pill">PS5 + GTA VI</span>
+            <span class="track-arrow-pill">&rarr;</span>
           </div>
         </a>
 
         <!-- Track 04 -->
-        <a href="track04.html" class="track-row-card">
-          <div class="track-col-tag">
-            <span class="tag-track">TRACK 04 &bull; $500</span>
-            <span class="tag-prize">Agent Skills Spec</span>
+        <a href="track04.html" class="track-row-item">
+          <div class="track-row-left">
+            <span class="track-num-tag">04</span>
+            <div>
+              <h3>Track 04 &bull; Flagsmith Agent Skills</h3>
+              <p>Standardized SKILL.md specification delivering verified 90.6% token reduction and automated AST PR staging.</p>
+            </div>
           </div>
-          <div class="track-col-main">
-            <h3>Flagsmith Lifecycle Skill &amp; AST Code Pruner</h3>
-            <p>Token-frugal CLI pipelines reducing LLM context by 90.6%, combined with automated AST dead-code elimination and GitHub PR staging.</p>
-          </div>
-          <div class="track-col-action">
-            <span class="btn-pill-secondary-dark" style="padding: 8px 18px; font-size: 12px;">Open Studio &rarr;</span>
+          <div class="track-row-right">
+            <span class="prize-pill">$500 Cash + Official PR</span>
+            <span class="track-arrow-pill">&rarr;</span>
           </div>
         </a>
       </div>
     </div>
   </section>
 
-  <!-- DEPLOYMENT MODEL SECTION (Pure Alabaster White • Screenshot 11) -->
+  <!-- DEPLOYMENT IMPACT STATS (Pure Alabaster White • Screenshot 11) -->
   <section class="section-light">
     <div class="editorial-container">
-      <div class="deployment-grid">
-        <div>
-          <div class="category-label-light">DEPLOYMENT MODEL</div>
-          <h2 style="font-size: clamp(32px, 4.5vw, 50px); font-weight: 800; color: #000000; line-height: 1.1; margin-bottom: 20px;">
-            Self-hosted sovereignty. Full coverage.
-          </h2>
-          <p style="color: var(--text-light-secondary); font-size: 15px; line-height: 1.7; margin-bottom: 28px;">
-            Zero vendor lock-in. OmniFlag deploys on your private cloud or on-premise hardware with automated database migration and pre-seeded multivariate experiments.
-          </p>
-          <div style="font-family: var(--font-mono); font-size: 13px; color: #000000; background: var(--bg-light-surface); padding: 16px 20px; border-radius: var(--radius-inner); border: 1px solid var(--border-light-subtle);">
-            $ git clone https://github.com/sidharthunni/omniflag &amp;&amp; cd omniflag &amp;&amp; docker compose up -d
-          </div>
+      <div class="stats-editorial-grid">
+        <div class="stat-editorial-card">
+          <div class="stat-huge-number">98.4%</div>
+          <div class="stat-huge-label">Monte Carlo Win Probability</div>
+          <p class="stat-huge-desc">Variant Speculative crosses 95% Bayesian significance barrier over 1,600+ evaluated sessions.</p>
         </div>
-
-        <div class="deployment-stat-cluster">
-          <div class="stat-giant">
-            <span class="stat-giant-num">98.4%</span>
-            <span class="stat-giant-caption">Bayesian posterior win probability over control baseline</span>
-          </div>
-          <div class="stat-giant">
-            <span class="stat-giant-num">&lt; 300ms</span>
-            <span class="stat-giant-caption">Autonomous canary rollback circuit-breaker response</span>
-          </div>
-          <div class="stat-giant">
-            <span class="stat-giant-num">-90.6%</span>
-            <span class="stat-giant-caption">Token overhead reduction during automated flag retirement</span>
-          </div>
+        <div class="stat-editorial-card">
+          <div class="stat-huge-number">&lt; 300ms</div>
+          <div class="stat-huge-label">SLO Circuit Breaker</div>
+          <p class="stat-huge-desc">Autonomous Sentry detects canary anomaly breaches and freezes releases before user impact.</p>
+        </div>
+        <div class="stat-editorial-card">
+          <div class="stat-huge-number">-90.6%</div>
+          <div class="stat-huge-label">Token Consumption Savings</div>
+          <p class="stat-huge-desc">Streamlined jq-filtered CLI projection reduces agent context overhead from 1,441 chars down to 137 chars.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- READY FOR THE FIELD / FINAL CTA (Pitch Black • Screenshot 12) -->
-  <section class="section-dark cta-editorial-section">
+  <!-- CALL TO ACTION (Pitch Black • Screenshot 12) -->
+  <section class="section-dark" style="text-align: center; padding: 100px 24px;">
     <div class="editorial-container-narrow">
-      <div class="category-label-dark">READY FOR PRODUCTION</div>
-      <h2 class="cta-editorial-title">
-        Serious experimentation, quiet by design.
+      <h2 style="font-size: clamp(32px, 5vw, 54px); color: #FFFFFF; margin-bottom: 20px;">
+        Zero blind deployments.<br/>
+        Zero unpruned feature flags.
       </h2>
-      <p class="cta-editorial-sub">
-        Deploy OmniFlag alongside Flagsmith and bring autonomous mathematical precision to your engineering deployments.
+      <p style="font-size: 16px; color: var(--text-dark-secondary); margin-bottom: 36px;">
+        Experience the autonomous experimentation and reliability command deck.
       </p>
-      <a href="cockpit.html" class="btn-pill-white">
-        <span data-icon="play"></span> Launch Telemetry Cockpit
-      </a>
+      <div style="display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;">
+        <a href="cockpit.html" class="btn-pill-white">
+          <span data-icon="play"></span> Launch Telemetry Cockpit
+        </a>
+        <a href="https://github.com/sidharthunni/omniflag" target="_blank" rel="noopener noreferrer" class="btn-pill-secondary-dark">
+          <span data-icon="code"></span> View Source on GitHub
+        </a>
+      </div>
     </div>
   </section>
 
@@ -323,7 +318,13 @@
         if (typeof getIcon === 'function') el.innerHTML = getIcon(icon);
       });
       if (typeof HeroGateway3D !== 'undefined') {
-        new HeroGateway3D('heroGatewayCanvas');
+        window.heroGateway = new HeroGateway3D('heroGatewayCanvas');
+      }
+      var pulseBtn = document.getElementById('pulseGatewayBtn');
+      if (pulseBtn) {
+        pulseBtn.addEventListener('click', function() {
+          if (window.heroGateway) window.heroGateway.pulseTraffic();
+        });
       }
     });
   </script>

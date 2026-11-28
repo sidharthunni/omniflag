@@ -1,168 +1,92 @@
 /**
  * OmniFlag 3D Telemetry Canvas Suite (Three.js WebGL)
- * Modular kinetic 3D visualizers for all dedicated track pages:
- * 1. TelemetryVisualizer (Cockpit full-suite mesh)
- * 2. HeroGateway3D (Executive device model box on index.html)
- * 3. BayesianManifold3D (Track 01 dynamic parametric probability surface)
- * 4. SentryShield3D (Track 02 sentinel shield with incident shockwaves)
- * 5. NetworkTopology3D (Track 03 self-hosted particle traffic cluster)
- * 6. AstTree3D (Track 04 AST syntax branch pruning tree)
+ * Modular, mathematically sound, kinetic 3D visualizers:
+ * 1. attachDragOrbit (Smooth physics-damped orbit & touch inertia)
+ * 2. HeroGateway3D (Executive device model with multi-arm orbits & particle stream)
+ * 3. BayesianManifold3D (Track 01 dynamic parametric joint Beta probability surface)
+ * 4. SentryShield3D (Track 02 sentinel shield with incident shockwaves & gyroscopes)
+ * 5. NetworkTopology3D (Track 03 self-hosted cluster with active spline traffic packets)
+ * 6. AstTree3D (Track 04 AST syntax branch pruning tree with collapse physics)
+ * 7. TelemetryVisualizer (Cockpit full-suite mesh)
  */
 
-// Helper to attach drag-orbit to any container
 function attachDragOrbit(container, targetGroup, callback) {
+  if (!container || !targetGroup) return;
   let isDragging = false;
   let prevX = 0;
   let prevY = 0;
+  let vx = 0;
+  let vy = 0;
 
-  container.addEventListener('mousedown', (e) => {
+  function onDown(x, y) {
     isDragging = true;
-    prevX = e.clientX;
-    prevY = e.clientY;
-  });
+    prevX = x;
+    prevY = y;
+    vx = 0;
+    vy = 0;
+  }
 
-  window.addEventListener('mouseup', () => { isDragging = false; });
-
-  window.addEventListener('mousemove', (e) => {
-    if (!isDragging || !targetGroup) return;
-    const deltaX = e.clientX - prevX;
-    const deltaY = e.clientY - prevY;
-    targetGroup.rotation.y += deltaX * 0.008;
-    targetGroup.rotation.x += deltaY * 0.008;
-    prevX = e.clientX;
-    prevY = e.clientY;
+  function onMove(x, y) {
+    if (!isDragging) return;
+    const dx = x - prevX;
+    const dy = y - prevY;
+    vx = dx * 0.008;
+    vy = dy * 0.008;
+    targetGroup.rotation.y += vx;
+    targetGroup.rotation.x += vy;
+    prevX = x;
+    prevY = y;
     if (callback) callback();
-  });
+  }
+
+  function onUp() {
+    isDragging = false;
+  }
+
+  container.addEventListener('mousedown', (e) => onDown(e.clientX, e.clientY));
+  window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+  window.addEventListener('mouseup', onUp);
+
+  container.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 1) onDown(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+  window.addEventListener('touchmove', (e) => {
+    if (e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+  window.addEventListener('touchend', onUp);
+
+  // Inertia damping loop
+  function applyInertia() {
+    if (!isDragging && (Math.abs(vx) > 0.0001 || Math.abs(vy) > 0.0001)) {
+      targetGroup.rotation.y += vx;
+      targetGroup.rotation.x += vy;
+      vx *= 0.92;
+      vy *= 0.92;
+    }
+    requestAnimationFrame(applyInertia);
+  }
+  applyInertia();
 }
 
 /**
- * 1. TelemetryVisualizer: Unified Cockpit Mesh
- */
-class TelemetryVisualizer {
-  constructor(containerId) {
-    this.container = document.getElementById(containerId);
-    if (!this.container || typeof THREE === 'undefined') return;
-
-    this.scene = null;
-    this.camera = null;
-    this.renderer = null;
-    this.meshGroup = null;
-    this.particles = null;
-    this.isEmergencyMode = false;
-
-    this.init();
-  }
-
-  init() {
-    const width = this.container.clientWidth || 600;
-    const height = this.container.clientHeight || 340;
-
-    this.scene = new THREE.Scene();
-    this.camera = new THREE.PerspectiveCamera(50, width / height, 0.1, 1000);
-    this.camera.position.z = 24;
-
-    this.renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-    this.renderer.setSize(width, height);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    this.container.appendChild(this.renderer.domElement);
-
-    this.meshGroup = new THREE.Group();
-    this.scene.add(this.meshGroup);
-
-    // Central Wireframe Sphere
-    const sphereGeo = new THREE.IcosahedronGeometry(6.5, 2);
-    const sphereMat = new THREE.MeshBasicMaterial({
-      color: 0xffffff,
-      wireframe: true,
-      transparent: true,
-      opacity: 0.2
-    });
-    this.coreMesh = new THREE.Mesh(sphereGeo, sphereMat);
-    this.meshGroup.add(this.coreMesh);
-
-    // Inner Core Sphere
-    const innerGeo = new THREE.SphereGeometry(3.5, 16, 16);
-    const innerMat = new THREE.MeshBasicMaterial({
-      color: 0x10b981,
-      wireframe: true,
-      transparent: true,
-      opacity: 0.35
-    });
-    this.innerMesh = new THREE.Mesh(innerGeo, innerMat);
-    this.meshGroup.add(this.innerMesh);
-
-    // Particle Swarm
-    const partCount = 180;
-    const partGeo = new THREE.BufferGeometry();
-    const positions = new Float32Array(partCount * 3);
-    for (let i = 0; i < partCount * 3; i += 3) {
-      const r = 8 + Math.random() * 5;
-      const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos(2 * Math.random() - 1);
-      positions[i] = r * Math.sin(phi) * Math.cos(theta);
-      positions[i + 1] = r * Math.sin(phi) * Math.sin(theta);
-      positions[i + 2] = r * Math.cos(phi);
-    }
-    partGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    const partMat = new THREE.PointsMaterial({
-      color: 0xffffff,
-      size: 0.35,
-      transparent: true,
-      opacity: 0.7
-    });
-    this.particles = new THREE.Points(partGeo, partMat);
-    this.meshGroup.add(this.particles);
-
-    attachDragOrbit(this.container, this.meshGroup);
-    window.addEventListener('resize', () => this.onResize());
-    this.animate();
-  }
-
-  setEmergencyMode(isEmergency) {
-    this.isEmergencyMode = isEmergency;
-    if (this.innerMesh) {
-      this.innerMesh.material.color.setHex(isEmergency ? 0xef4444 : 0x10b981);
-    }
-  }
-
-  onResize() {
-    if (!this.container || !this.renderer || !this.camera) return;
-    const w = this.container.clientWidth;
-    const h = this.container.clientHeight;
-    this.camera.aspect = w / h;
-    this.camera.updateProjectionMatrix();
-    this.renderer.setSize(w, h);
-  }
-
-  animate() {
-    requestAnimationFrame(() => this.animate());
-    if (this.meshGroup) {
-      this.meshGroup.rotation.y += this.isEmergencyMode ? 0.025 : 0.003;
-      this.meshGroup.rotation.x += 0.001;
-    }
-    if (this.renderer && this.scene && this.camera) {
-      this.renderer.render(this.scene, this.camera);
-    }
-  }
-}
-
-/**
- * 2. HeroGateway3D: Interactive Device Box on Landing Page
+ * 2. HeroGateway3D: Executive Device Model on Landing Page
  */
 class HeroGateway3D {
   constructor(containerId) {
     this.container = document.getElementById(containerId);
     if (!this.container || typeof THREE === 'undefined') return;
+    this.speedMultiplier = 1.0;
     this.init();
   }
 
   init() {
     const width = this.container.clientWidth || 700;
-    const height = this.container.clientHeight || 280;
+    const height = this.container.clientHeight || 300;
 
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
-    this.camera.position.z = 20;
+    this.camera.position.set(0, 4, 24);
+    this.camera.lookAt(0, 0, 0);
 
     this.renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
     this.renderer.setSize(width, height);
@@ -172,24 +96,234 @@ class HeroGateway3D {
     this.group = new THREE.Group();
     this.scene.add(this.group);
 
-    // Sleek Monochromatic Torus Knot / Gateway Ring
-    const torusGeo = new THREE.TorusKnotGeometry(4.8, 1.2, 100, 16);
-    const torusMat = new THREE.MeshBasicMaterial({
-      color: 0xffffff,
+    // Inner Glowing Core (Flagsmith Evaluation Core)
+    const coreGeo = new THREE.IcosahedronGeometry(3.2, 1);
+    this.coreMat = new THREE.MeshBasicMaterial({
+      color: 0x06B6D4,
       wireframe: true,
       transparent: true,
-      opacity: 0.35
+      opacity: 0.75
     });
-    this.torus = new THREE.Mesh(torusGeo, torusMat);
-    this.group.add(this.torus);
+    this.core = new THREE.Mesh(coreGeo, this.coreMat);
+    this.group.add(this.core);
 
-    // Surrounding Satellite Rings
-    const ringGeo = new THREE.RingGeometry(7.2, 7.3, 48);
-    const ringMat = new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.15 });
-    const ring = new THREE.Mesh(ringGeo, ringMat);
-    this.group.add(ring);
+    const solidCoreGeo = new THREE.SphereGeometry(1.6, 16, 16);
+    this.solidCoreMat = new THREE.MeshBasicMaterial({
+      color: 0x10B981,
+      transparent: true,
+      opacity: 0.6
+    });
+    this.solidCore = new THREE.Mesh(solidCoreGeo, this.solidCoreMat);
+    this.group.add(this.solidCore);
+
+    // 3 Concentric Multivariate Orbital Rings
+    // Ring 1: Control (Silver/Slate)
+    const r1Geo = new THREE.TorusGeometry(6.5, 0.08, 16, 80);
+    const r1Mat = new THREE.MeshBasicMaterial({ color: 0x94A3B8, transparent: true, opacity: 0.35 });
+    this.ring1 = new THREE.Mesh(r1Geo, r1Mat);
+    this.ring1.rotation.x = Math.PI / 3;
+    this.group.add(this.ring1);
+
+    // Ring 2: Speculative Winner (Emerald)
+    const r2Geo = new THREE.TorusGeometry(8.5, 0.12, 16, 90);
+    const r2Mat = new THREE.MeshBasicMaterial({ color: 0x10B981, transparent: true, opacity: 0.65 });
+    this.ring2 = new THREE.Mesh(r2Geo, r2Mat);
+    this.ring2.rotation.y = Math.PI / 4;
+    this.ring2.rotation.x = -Math.PI / 6;
+    this.group.add(this.ring2);
+
+    // Ring 3: Ensemble (Purple)
+    const r3Geo = new THREE.TorusGeometry(10.5, 0.08, 16, 100);
+    const r3Mat = new THREE.MeshBasicMaterial({ color: 0x8B5CF6, transparent: true, opacity: 0.4 });
+    this.ring3 = new THREE.Mesh(r3Geo, r3Mat);
+    this.ring3.rotation.z = Math.PI / 2.5;
+    this.group.add(this.ring3);
+
+    // Active Orbiting Particle Constellation (Traffic Packets)
+    const particleCount = 80;
+    const particleGeo = new THREE.BufferGeometry();
+    const positions = new Float32Array(particleCount * 3);
+    const colors = new Float32Array(particleCount * 3);
+
+    this.particleAngles = [];
+    this.particleRadii = [];
+    this.particleSpeeds = [];
+    this.particleRingIndices = [];
+
+    const cSlate = new THREE.Color(0x94A3B8);
+    const cEmerald = new THREE.Color(0x10B981);
+    const cPurple = new THREE.Color(0x8B5CF6);
+
+    for (let i = 0; i < particleCount; i++) {
+      const ringIdx = i % 3;
+      const radius = ringIdx === 0 ? 6.5 : (ringIdx === 1 ? 8.5 : 10.5);
+      const angle = (i / particleCount) * Math.PI * 2 + Math.random() * 0.2;
+      const speed = (0.012 + Math.random() * 0.008) * (ringIdx === 1 ? 1.4 : 1.0);
+
+      this.particleAngles.push(angle);
+      this.particleRadii.push(radius);
+      this.particleSpeeds.push(speed);
+      this.particleRingIndices.push(ringIdx);
+
+      const col = ringIdx === 1 ? cEmerald : (ringIdx === 2 ? cPurple : cSlate);
+      colors[i * 3] = col.r;
+      colors[i * 3 + 1] = col.g;
+      colors[i * 3 + 2] = col.b;
+    }
+
+    particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    particleGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+    const particleMat = new THREE.PointsMaterial({
+      size: 0.4,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.85
+    });
+    this.particleSystem = new THREE.Points(particleGeo, particleMat);
+    this.group.add(this.particleSystem);
 
     attachDragOrbit(this.container, this.group);
+
+    // Mouse tilt interaction
+    this.container.addEventListener('mousemove', (e) => {
+      const rect = this.container.getBoundingClientRect();
+      const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      const ny = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
+      this.group.rotation.x = ny * 0.25;
+      this.group.rotation.y = nx * 0.35;
+    });
+
+    window.addEventListener('resize', () => {
+      if (!this.container || !this.renderer || !this.camera) return;
+      const w = this.container.clientWidth;
+      const h = this.container.clientHeight;
+      this.camera.aspect = w / h;
+      this.camera.updateProjectionMatrix();
+      this.renderer.setSize(w, h);
+    });
+
+    let time = 0;
+    const animate = () => {
+      requestAnimationFrame(animate);
+      time += 0.02 * this.speedMultiplier;
+
+      // Pulse core breathing
+      const pulse = 1 + 0.08 * Math.sin(time * 2.5);
+      this.core.scale.set(pulse, pulse, pulse);
+      this.core.rotation.y += 0.008 * this.speedMultiplier;
+      this.core.rotation.z += 0.004 * this.speedMultiplier;
+
+      this.ring1.rotation.z += 0.004 * this.speedMultiplier;
+      this.ring2.rotation.z += 0.007 * this.speedMultiplier;
+      this.ring3.rotation.z += 0.003 * this.speedMultiplier;
+
+      // Update orbital particles
+      const posAttr = this.particleSystem.geometry.attributes.position;
+      for (let i = 0; i < particleCount; i++) {
+        this.particleAngles[i] += this.particleSpeeds[i] * this.speedMultiplier;
+        const ang = this.particleAngles[i];
+        const rad = this.particleRadii[i];
+        const rIdx = this.particleRingIndices[i];
+
+        let px = Math.cos(ang) * rad;
+        let py = Math.sin(ang) * rad;
+        let pz = Math.sin(ang * 2) * 1.2;
+
+        if (rIdx === 0) {
+          // Tilt ring 1
+          const y2 = py * Math.cos(Math.PI / 3) - pz * Math.sin(Math.PI / 3);
+          const z2 = py * Math.sin(Math.PI / 3) + pz * Math.cos(Math.PI / 3);
+          py = y2; pz = z2;
+        } else if (rIdx === 1) {
+          // Tilt ring 2
+          const x2 = px * Math.cos(Math.PI / 4) + pz * Math.sin(Math.PI / 4);
+          const z2 = -px * Math.sin(Math.PI / 4) + pz * Math.cos(Math.PI / 4);
+          px = x2; pz = z2;
+        }
+
+        posAttr.setXYZ(i, px, py, pz);
+      }
+      posAttr.needsUpdate = true;
+
+      this.renderer.render(this.scene, this.camera);
+    };
+    animate();
+  }
+
+  pulseTraffic() {
+    this.speedMultiplier = 3.2;
+    this.coreMat.color.setHex(0x10B981);
+    setTimeout(() => {
+      let step = () => {
+        if (this.speedMultiplier > 1.05) {
+          this.speedMultiplier *= 0.94;
+          requestAnimationFrame(step);
+        } else {
+          this.speedMultiplier = 1.0;
+          this.coreMat.color.setHex(0x06B6D4);
+        }
+      };
+      step();
+    }, 1200);
+  }
+}
+
+/**
+ * 3. BayesianManifold3D: Track 01 Dynamic Parametric Probability Surface
+ */
+class BayesianManifold3D {
+  constructor(containerId) {
+    this.container = document.getElementById(containerId);
+    if (!this.container || typeof THREE === 'undefined') return;
+    this.alpha0 = 80;
+    this.beta0 = 920;
+    this.alpha1 = 120;
+    this.beta1 = 880;
+    this.isSkewed = false;
+    this.init();
+  }
+
+  init() {
+    const width = this.container.clientWidth || 500;
+    const height = this.container.clientHeight || 300;
+
+    this.scene = new THREE.Scene();
+    this.camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+    this.camera.position.set(0, 16, 24);
+    this.camera.lookAt(0, 0, 0);
+
+    this.renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    this.renderer.setSize(width, height);
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.container.appendChild(this.renderer.domElement);
+
+    this.group = new THREE.Group();
+    this.scene.add(this.group);
+
+    // Parametric Joint Beta Distribution Surface
+    const size = 18;
+    const segments = 40;
+    this.planeGeo = new THREE.PlaneGeometry(size, size, segments, segments);
+    this.planeMat = new THREE.MeshBasicMaterial({
+      color: 0x10B981,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.55
+    });
+    this.surface = new THREE.Mesh(this.planeGeo, this.planeMat);
+    this.surface.rotation.x = -Math.PI / 2.3;
+    this.group.add(this.surface);
+
+    // Posterior Mode Marker (Sphere)
+    const markerGeo = new THREE.SphereGeometry(0.5, 16, 16);
+    this.markerMat = new THREE.MeshBasicMaterial({ color: 0xFFFFFF });
+    this.peakMarker = new THREE.Mesh(markerGeo, this.markerMat);
+    this.surface.add(this.peakMarker);
+
+    this.recalculateSurface();
+    attachDragOrbit(this.container, this.group);
+
     window.addEventListener('resize', () => {
       if (!this.container || !this.renderer || !this.camera) return;
       const w = this.container.clientWidth;
@@ -201,95 +335,68 @@ class HeroGateway3D {
 
     const animate = () => {
       requestAnimationFrame(animate);
-      this.group.rotation.y += 0.005;
-      this.group.rotation.x += 0.002;
-      this.renderer.render(this.scene, this.camera);
-    };
-    animate();
-  }
-}
-
-/**
- * 3. BayesianManifold3D: Track 01 Probability Surface
- */
-class BayesianManifold3D {
-  constructor(containerId) {
-    this.container = document.getElementById(containerId);
-    if (!this.container || typeof THREE === 'undefined') return;
-    this.init();
-  }
-
-  init() {
-    const width = this.container.clientWidth || 500;
-    const height = this.container.clientHeight || 300;
-
-    this.scene = new THREE.Scene();
-    this.camera = new THREE.PerspectiveCamera(50, width / height, 0.1, 1000);
-    this.camera.position.set(0, 12, 22);
-    this.camera.lookAt(0, 0, 0);
-
-    this.renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-    this.renderer.setSize(width, height);
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    this.container.appendChild(this.renderer.domElement);
-
-    this.group = new THREE.Group();
-    this.scene.add(this.group);
-
-    // Parametric Gaussian/Beta Surface Wireframe
-    const planeGeo = new THREE.PlaneGeometry(16, 16, 32, 32);
-    const pos = planeGeo.attributes.position;
-    for (let i = 0; i < pos.count; i++) {
-      const x = pos.getX(i);
-      const y = pos.getY(i);
-      const dist = Math.sqrt(x * x + y * y);
-      const z = Math.exp(-dist * 0.18) * 5.5 * Math.cos(dist * 0.4);
-      pos.setZ(i, z);
-    }
-    planeGeo.computeVertexNormals();
-
-    const planeMat = new THREE.MeshBasicMaterial({
-      color: 0x10b981,
-      wireframe: true,
-      transparent: true,
-      opacity: 0.45
-    });
-    this.surface = new THREE.Mesh(planeGeo, planeMat);
-    this.surface.rotation.x = -Math.PI / 2.5;
-    this.group.add(this.surface);
-
-    attachDragOrbit(this.container, this.group);
-
-    const animate = () => {
-      requestAnimationFrame(animate);
-      this.group.rotation.y += 0.004;
+      this.group.rotation.y += 0.003;
       this.renderer.render(this.scene, this.camera);
     };
     animate();
   }
 
-  modulatePeak(factor) {
+  recalculateSurface() {
     if (!this.surface) return;
     const pos = this.surface.geometry.attributes.position;
+    const modeX = (this.alpha1 - 1) / (this.alpha1 + this.beta1 - 2); // Speculative peak
+    const modeY = (this.alpha0 - 1) / (this.alpha0 + this.beta0 - 2); // Control peak
+
+    // Map mode (0.05 - 0.16) into mesh space (-9 to +9)
+    const centerNormX = ((modeX - 0.05) / 0.11) * 14 - 7;
+    const centerNormY = ((modeY - 0.05) / 0.11) * 14 - 7;
+
+    let maxZ = 0;
     for (let i = 0; i < pos.count; i++) {
-      const x = pos.getX(i);
-      const y = pos.getY(i);
-      const dist = Math.sqrt(x * x + y * y);
-      const z = Math.exp(-dist * 0.18) * (5.5 * factor) * Math.cos(dist * 0.4);
+      const px = pos.getX(i);
+      const py = pos.getY(i);
+      const dx = px - centerNormX;
+      const dy = py - centerNormY;
+      const distSq = dx * dx + dy * dy;
+      const heightScale = this.isSkewed ? 3.5 : 7.2;
+      const z = Math.exp(-distSq * 0.14) * heightScale;
+      if (z > maxZ) maxZ = z;
       pos.setZ(i, z);
     }
     pos.needsUpdate = true;
+    this.surface.geometry.computeVertexNormals();
+
+    if (this.peakMarker) {
+      this.peakMarker.position.set(centerNormX, centerNormY, maxZ + 0.3);
+    }
+  }
+
+  updateParameters(alpha0, beta0, alpha1, beta1, isSkewed = false) {
+    this.alpha0 = alpha0;
+    this.beta0 = beta0;
+    this.alpha1 = alpha1;
+    this.beta1 = beta1;
+    this.isSkewed = isSkewed;
+    this.planeMat.color.setHex(isSkewed ? 0xEF4444 : 0x10B981);
+    this.recalculateSurface();
+  }
+
+  modulatePeak(factor) {
+    this.isSkewed = factor > 1.2;
+    this.planeMat.color.setHex(this.isSkewed ? 0xEF4444 : 0x10B981);
+    this.recalculateSurface();
   }
 }
 
 /**
- * 4. SentryShield3D: Track 02 Sentinel Shield with Shockwaves
+ * 4. SentryShield3D: Track 02 Sentinel Shield with Gyroscopic Shockwaves
  */
 class SentryShield3D {
   constructor(containerId) {
     this.container = document.getElementById(containerId);
     if (!this.container || typeof THREE === 'undefined') return;
     this.isAlert = false;
+    this.shockwaves = [];
     this.init();
   }
 
@@ -299,7 +406,7 @@ class SentryShield3D {
 
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
-    this.camera.position.z = 22;
+    this.camera.position.z = 24;
 
     this.renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
     this.renderer.setSize(width, height);
@@ -309,36 +416,94 @@ class SentryShield3D {
     this.group = new THREE.Group();
     this.scene.add(this.group);
 
-    // Sentinel Shield Polyhedron
-    const shieldGeo = new THREE.DodecahedronGeometry(5.5, 1);
+    // Central Crystalline Sensor Core
+    const coreGeo = new THREE.OctahedronGeometry(3.6, 0);
+    this.coreMat = new THREE.MeshBasicMaterial({ color: 0x10B981, wireframe: true });
+    this.core = new THREE.Mesh(coreGeo, this.coreMat);
+    this.group.add(this.core);
+
+    // Outer Geodesic Shield
+    const shieldGeo = new THREE.DodecahedronGeometry(5.8, 1);
     this.shieldMat = new THREE.MeshBasicMaterial({
-      color: 0x10b981,
+      color: 0x10B981,
       wireframe: true,
       transparent: true,
-      opacity: 0.5
+      opacity: 0.45
     });
     this.shield = new THREE.Mesh(shieldGeo, this.shieldMat);
     this.group.add(this.shield);
 
-    // Floating Sentinel Ring
-    const ringGeo = new THREE.TorusGeometry(8.5, 0.15, 16, 64);
-    this.ringMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.3 });
-    this.ring = new THREE.Mesh(ringGeo, this.ringMat);
-    this.group.add(this.ring);
+    // Concentric Gyroscope Rings
+    const r1Geo = new THREE.TorusGeometry(8.2, 0.12, 16, 64);
+    this.r1Mat = new THREE.MeshBasicMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.3 });
+    this.r1 = new THREE.Mesh(r1Geo, this.r1Mat);
+    this.group.add(this.r1);
+
+    const r2Geo = new THREE.TorusGeometry(9.6, 0.1, 16, 64);
+    this.r2Mat = new THREE.MeshBasicMaterial({ color: 0x06B6D4, transparent: true, opacity: 0.35 });
+    this.r2 = new THREE.Mesh(r2Geo, this.r2Mat);
+    this.r2.rotation.x = Math.PI / 3;
+    this.group.add(this.r2);
+
+    // Dynamic Shockwave Rings
+    for (let s = 0; s < 3; s++) {
+      const swGeo = new THREE.RingGeometry(6.0, 6.2, 48);
+      const swMat = new THREE.MeshBasicMaterial({
+        color: 0xEF4444,
+        transparent: true,
+        opacity: 0,
+        side: THREE.DoubleSide
+      });
+      const sw = new THREE.Mesh(swGeo, swMat);
+      sw.visible = false;
+      this.group.add(sw);
+      this.shockwaves.push({ mesh: sw, scale: 1.0, opacity: 0 });
+    }
 
     attachDragOrbit(this.container, this.group);
 
+    window.addEventListener('resize', () => {
+      if (!this.container || !this.renderer || !this.camera) return;
+      const w = this.container.clientWidth;
+      const h = this.container.clientHeight;
+      this.camera.aspect = w / h;
+      this.camera.updateProjectionMatrix();
+      this.renderer.setSize(w, h);
+    });
+
+    let time = 0;
     const animate = () => {
       requestAnimationFrame(animate);
-      const speed = this.isAlert ? 0.03 : 0.005;
-      this.group.rotation.y += speed;
-      this.group.rotation.x += speed * 0.5;
+      time += 0.015;
+      const speed = this.isAlert ? 0.035 : 0.006;
+
+      this.core.rotation.y += speed * 1.5;
+      this.core.rotation.x += speed;
+      this.shield.rotation.y -= speed * 0.8;
+      this.r1.rotation.x += speed * 1.2;
+      this.r2.rotation.y += speed;
+
       if (this.isAlert) {
-        const scale = 1 + Math.sin(Date.now() * 0.01) * 0.12;
-        this.shield.scale.set(scale, scale, scale);
+        const pulse = 1 + Math.sin(time * 12) * 0.15;
+        this.core.scale.set(pulse, pulse, pulse);
+
+        // Animate expanding shockwave rings
+        this.shockwaves.forEach((sw, idx) => {
+          sw.mesh.visible = true;
+          sw.scale += 0.03;
+          sw.mesh.scale.set(sw.scale, sw.scale, sw.scale);
+          sw.mesh.material.opacity = Math.max(0, 0.8 - (sw.scale - 1) * 0.5);
+          if (sw.scale > 2.6) {
+            sw.scale = 1.0;
+          }
+        });
       } else {
-        this.shield.scale.set(1, 1, 1);
+        this.core.scale.set(1, 1, 1);
+        this.shockwaves.forEach((sw) => {
+          sw.mesh.visible = false;
+        });
       }
+
       this.renderer.render(this.scene, this.camera);
     };
     animate();
@@ -346,15 +511,16 @@ class SentryShield3D {
 
   setAlarmState(alarm) {
     this.isAlert = alarm;
-    if (this.shieldMat && this.ringMat) {
-      this.shieldMat.color.setHex(alarm ? 0xef4444 : 0x10b981);
-      this.ringMat.color.setHex(alarm ? 0xef4444 : 0xffffff);
-    }
+    const col = alarm ? 0xEF4444 : 0x10B981;
+    this.coreMat.color.setHex(col);
+    this.shieldMat.color.setHex(col);
+    this.r1Mat.color.setHex(alarm ? 0xEF4444 : 0xFFFFFF);
+    this.r2Mat.color.setHex(alarm ? 0xEF4444 : 0x06B6D4);
   }
 }
 
 /**
- * 5. NetworkTopology3D: Track 03 Flagsmith Cluster Mesh
+ * 5. NetworkTopology3D: Track 03 Self-Hosted Flagsmith Cluster
  */
 class NetworkTopology3D {
   constructor(containerId) {
@@ -369,7 +535,7 @@ class NetworkTopology3D {
 
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(50, width / height, 0.1, 1000);
-    this.camera.position.z = 24;
+    this.camera.position.set(0, 0, 24);
 
     this.renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
     this.renderer.setSize(width, height);
@@ -379,55 +545,103 @@ class NetworkTopology3D {
     this.group = new THREE.Group();
     this.scene.add(this.group);
 
-    // Central Flagsmith Node
-    const coreGeo = new THREE.OctahedronGeometry(4, 0);
-    const coreMat = new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.6 });
-    const core = new THREE.Mesh(coreGeo, coreMat);
-    this.group.add(core);
+    // Central Flagsmith API Engine Node
+    const coreGeo = new THREE.OctahedronGeometry(3.6, 0);
+    this.coreMat = new THREE.MeshBasicMaterial({ color: 0xFFFFFF, wireframe: true });
+    this.core = new THREE.Mesh(coreGeo, this.coreMat);
+    this.group.add(this.core);
 
-    // 3 Multivariate Branch Nodes (Control, Speculative, Ensemble)
-    const angles = [0, (2 * Math.PI) / 3, (4 * Math.PI) / 3];
-    this.nodes = [];
-    angles.forEach((angle, i) => {
-      const nodeGeo = new THREE.IcosahedronGeometry(2, 0);
-      const color = i === 1 ? 0x10b981 : (i === 2 ? 0x8b5cf6 : 0x71717a);
-      const nodeMat = new THREE.MeshBasicMaterial({ color: color, wireframe: true });
+    // 3 Variant Arm Nodes
+    const armColors = [0x94A3B8, 0x10B981, 0x8B5CF6];
+    this.armNodes = [];
+    this.dataPackets = [];
+
+    const angles = [Math.PI / 2, (7 * Math.PI) / 6, (11 * Math.PI) / 6];
+    const radius = 9.5;
+
+    angles.forEach((ang, idx) => {
+      const nodeGeo = new THREE.IcosahedronGeometry(2.0, 0);
+      const nodeMat = new THREE.MeshBasicMaterial({ color: armColors[idx], wireframe: true });
       const node = new THREE.Mesh(nodeGeo, nodeMat);
-      node.position.x = Math.cos(angle) * 9;
-      node.position.y = Math.sin(angle) * 9;
+      node.position.set(Math.cos(ang) * radius, Math.sin(ang) * radius, 0);
       this.group.add(node);
-      this.nodes.push(node);
+      this.armNodes.push(node);
 
-      // Connecting Line to Core
+      // Connecting Spline Edge
       const lineGeo = new THREE.BufferGeometry().setFromPoints([
         new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(node.position.x * 0.5, node.position.y * 0.5, 2.0),
         new THREE.Vector3(node.position.x, node.position.y, 0)
       ]);
-      const lineMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.2 });
+      const lineMat = new THREE.LineBasicMaterial({ color: armColors[idx], transparent: true, opacity: 0.35 });
       const line = new THREE.Line(lineGeo, lineMat);
       this.group.add(line);
+
+      // Traveling Data Packets along each edge
+      for (let p = 0; p < 4; p++) {
+        const pGeo = new THREE.SphereGeometry(0.35, 8, 8);
+        const pMat = new THREE.MeshBasicMaterial({ color: armColors[idx] });
+        const packet = new THREE.Mesh(pGeo, pMat);
+        this.group.add(packet);
+        this.dataPackets.push({
+          mesh: packet,
+          targetNode: node,
+          progress: (p / 4),
+          speed: 0.012 + (idx === 1 ? 0.008 : 0)
+        });
+      }
     });
 
     attachDragOrbit(this.container, this.group);
 
+    window.addEventListener('resize', () => {
+      if (!this.container || !this.renderer || !this.camera) return;
+      const w = this.container.clientWidth;
+      const h = this.container.clientHeight;
+      this.camera.aspect = w / h;
+      this.camera.updateProjectionMatrix();
+      this.renderer.setSize(w, h);
+    });
+
     const animate = () => {
       requestAnimationFrame(animate);
-      this.group.rotation.z += 0.003;
-      this.group.rotation.y += 0.002;
+      this.group.rotation.z += 0.002;
+      this.core.rotation.y += 0.008;
+
+      // Animate flowing data packets
+      this.dataPackets.forEach((pkt) => {
+        pkt.progress += pkt.speed;
+        if (pkt.progress > 1) pkt.progress = 0;
+        const tx = pkt.targetNode.position.x;
+        const ty = pkt.targetNode.position.y;
+        pkt.mesh.position.set(
+          tx * pkt.progress,
+          ty * pkt.progress,
+          Math.sin(pkt.progress * Math.PI) * 2.0
+        );
+      });
+
       this.renderer.render(this.scene, this.camera);
     };
     animate();
   }
+
+  updateTrafficSplit(ctrl, spec, ens) {
+    if (this.armNodes.length < 3) return;
+    this.armNodes[0].scale.setScalar(0.8 + (ctrl / 100) * 1.5);
+    this.armNodes[1].scale.setScalar(0.8 + (spec / 100) * 1.5);
+    this.armNodes[2].scale.setScalar(0.8 + (ens / 100) * 1.5);
+  }
 }
 
 /**
- * 6. AstTree3D: Track 04 Syntax Tree Pruner Mesh
+ * 6. AstTree3D: Track 04 Syntax Tree Pruner with Detach Collapse
  */
 class AstTree3D {
   constructor(containerId) {
     this.container = document.getElementById(containerId);
     if (!this.container || typeof THREE === 'undefined') return;
-    this.staleBranch = null;
+    this.isPruned = false;
     this.init();
   }
 
@@ -437,7 +651,7 @@ class AstTree3D {
 
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(50, width / height, 0.1, 1000);
-    this.camera.position.z = 20;
+    this.camera.position.set(0, 2, 22);
 
     this.renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
     this.renderer.setSize(width, height);
@@ -447,38 +661,54 @@ class AstTree3D {
     this.group = new THREE.Group();
     this.scene.add(this.group);
 
-    // Root AST Node
-    const rootGeo = new THREE.BoxGeometry(3, 1.2, 1.2);
-    const rootMat = new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true });
-    const root = new THREE.Mesh(rootGeo, rootMat);
-    root.position.y = 6;
-    this.group.add(root);
+    // Root AST Node: FunctionDef
+    const rootGeo = new THREE.BoxGeometry(3.6, 1.4, 1.4);
+    const rootMat = new THREE.MeshBasicMaterial({ color: 0xFFFFFF, wireframe: true });
+    this.root = new THREE.Mesh(rootGeo, rootMat);
+    this.root.position.set(0, 6.5, 0);
+    this.group.add(this.root);
 
-    // Active Branch
-    const activeGeo = new THREE.BoxGeometry(2.5, 1, 1);
-    const activeMat = new THREE.MeshBasicMaterial({ color: 0x10b981, wireframe: true });
-    const activeNode = new THREE.Mesh(activeGeo, activeMat);
-    activeNode.position.set(-5, 0, 0);
-    this.group.add(activeNode);
+    // Active Code Branch (Emerald)
+    const activeGeo = new THREE.BoxGeometry(3.2, 1.2, 1.2);
+    const activeMat = new THREE.MeshBasicMaterial({ color: 0x10B981, wireframe: true });
+    this.activeBranch = new THREE.Mesh(activeGeo, activeMat);
+    this.activeBranch.position.set(-6, 0, 0);
+    this.group.add(this.activeBranch);
 
-    // Stale Flag Branch (To be pruned)
-    const staleGeo = new THREE.BoxGeometry(2.5, 1, 1);
-    this.staleMat = new THREE.MeshBasicMaterial({ color: 0xef4444, wireframe: true });
+    // Stale Dormant Branch (Crimson/Amber)
+    const staleGeo = new THREE.BoxGeometry(3.2, 1.2, 1.2);
+    this.staleMat = new THREE.MeshBasicMaterial({ color: 0xEF4444, wireframe: true });
     this.staleBranch = new THREE.Mesh(staleGeo, this.staleMat);
-    this.staleBranch.position.set(5, 0, 0);
+    this.staleBranch.position.set(6, 0, 0);
     this.group.add(this.staleBranch);
 
-    // Connecting Branches
-    const lineGeo = new THREE.BufferGeometry().setFromPoints([
-      new THREE.Vector3(-5, 0, 0),
-      new THREE.Vector3(0, 6, 0),
-      new THREE.Vector3(5, 0, 0)
+    // Connecting Branch Lines
+    const leftLineGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(0, 6.5, 0),
+      new THREE.Vector3(-6, 0, 0)
     ]);
-    const lineMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.25 });
-    const line = new THREE.Line(lineGeo, lineMat);
-    this.group.add(line);
+    const leftLineMat = new THREE.LineBasicMaterial({ color: 0x10B981, transparent: true, opacity: 0.5 });
+    this.leftLine = new THREE.Line(leftLineGeo, leftLineMat);
+    this.group.add(this.leftLine);
+
+    const rightLineGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(0, 6.5, 0),
+      new THREE.Vector3(6, 0, 0)
+    ]);
+    this.rightLineMat = new THREE.LineBasicMaterial({ color: 0xEF4444, transparent: true, opacity: 0.5 });
+    this.rightLine = new THREE.Line(rightLineGeo, this.rightLineMat);
+    this.group.add(this.rightLine);
 
     attachDragOrbit(this.container, this.group);
+
+    window.addEventListener('resize', () => {
+      if (!this.container || !this.renderer || !this.camera) return;
+      const w = this.container.clientWidth;
+      const h = this.container.clientHeight;
+      this.camera.aspect = w / h;
+      this.camera.updateProjectionMatrix();
+      this.renderer.setSize(w, h);
+    });
 
     const animate = () => {
       requestAnimationFrame(animate);
@@ -488,18 +718,112 @@ class AstTree3D {
     animate();
   }
 
-  pruneStaleBranch() {
-    if (!this.staleBranch) return;
-    let scale = 1;
-    const shrink = () => {
-      scale -= 0.05;
-      if (scale <= 0) {
-        this.staleBranch.visible = false;
+  pruneStaleBranch(onComplete) {
+    if (this.isPruned) return;
+    this.isPruned = true;
+
+    // Animate stale branch fracture, collapse downward and dissolve
+    let vy = 0.05;
+    let opacity = 1.0;
+    const collapse = () => {
+      vy += 0.04;
+      this.staleBranch.position.y -= vy;
+      this.staleBranch.position.x += 0.1;
+      this.staleBranch.rotation.z += 0.08;
+      opacity -= 0.035;
+      this.staleMat.opacity = Math.max(0, opacity);
+      this.rightLineMat.opacity = Math.max(0, opacity);
+
+      // Re-center active branch smoothly
+      this.activeBranch.position.x += (0 - this.activeBranch.position.x) * 0.06;
+      this.leftLine.geometry.setFromPoints([
+        new THREE.Vector3(0, 6.5, 0),
+        new THREE.Vector3(this.activeBranch.position.x, 0, 0)
+      ]);
+
+      if (opacity > 0) {
+        requestAnimationFrame(collapse);
       } else {
-        this.staleBranch.scale.set(scale, scale, scale);
-        requestAnimationFrame(shrink);
+        this.staleBranch.visible = false;
+        this.rightLine.visible = false;
+        if (onComplete) onComplete();
       }
     };
-    shrink();
+    collapse();
+  }
+}
+
+/**
+ * 7. TelemetryVisualizer: Cockpit Full Suite Mesh
+ */
+class TelemetryVisualizer {
+  constructor(containerId) {
+    this.container = document.getElementById(containerId);
+    if (!this.container || typeof THREE === 'undefined') return;
+    this.isEmergencyMode = false;
+    this.init();
+  }
+
+  init() {
+    const width = this.container.clientWidth || 600;
+    const height = this.container.clientHeight || 340;
+
+    this.scene = new THREE.Scene();
+    this.camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+    this.camera.position.z = 24;
+
+    this.renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    this.renderer.setSize(width, height);
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.container.appendChild(this.renderer.domElement);
+
+    this.meshGroup = new THREE.Group();
+    this.scene.add(this.meshGroup);
+
+    const outerGeo = new THREE.IcosahedronGeometry(7, 1);
+    this.outerMat = new THREE.MeshBasicMaterial({
+      color: 0x06B6D4,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.35
+    });
+    this.outerMesh = new THREE.Mesh(outerGeo, this.outerMat);
+    this.meshGroup.add(this.outerMesh);
+
+    const innerGeo = new THREE.OctahedronGeometry(3.8, 0);
+    this.innerMat = new THREE.MeshBasicMaterial({
+      color: 0x10B981,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.8
+    });
+    this.innerMesh = new THREE.Mesh(innerGeo, this.innerMat);
+    this.meshGroup.add(this.innerMesh);
+
+    attachDragOrbit(this.container, this.meshGroup);
+
+    window.addEventListener('resize', () => {
+      if (!this.container || !this.renderer || !this.camera) return;
+      const w = this.container.clientWidth;
+      const h = this.container.clientHeight;
+      this.camera.aspect = w / h;
+      this.camera.updateProjectionMatrix();
+      this.renderer.setSize(w, h);
+    });
+
+    const animate = () => {
+      requestAnimationFrame(animate);
+      this.meshGroup.rotation.y += this.isEmergencyMode ? 0.025 : 0.004;
+      this.meshGroup.rotation.x += 0.002;
+      this.renderer.render(this.scene, this.camera);
+    };
+    animate();
+  }
+
+  setEmergencyMode(isEmergency) {
+    this.isEmergencyMode = isEmergency;
+    if (this.innerMesh) {
+      this.innerMesh.material.color.setHex(isEmergency ? 0xEF4444 : 0x10B981);
+    }
   }
 }

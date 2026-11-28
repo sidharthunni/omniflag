@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>OmniFlag | Live Operations Cockpit</title>
+  <title>OmniFlag | Live Telemetry Cockpit & Operations Deck</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -50,103 +50,74 @@
     <div class="editorial-container">
       <div class="hero-editorial-badge">
         <span class="pulse-dot-white"></span>
-        UNIFIED LIVE OPERATIONS COCKPIT
+        OMNIFLAG MISSION CONTROL &bull; LIVE TELEMETRY OPERATIONS
       </div>
       <h1 class="studio-page-title">
-        Telemetry Mission Control
+        Enterprise Telemetry Cockpit
       </h1>
       <p class="studio-page-sub">
-        Real-time telemetry, 3D WebGL experimentation mesh, conjugate Beta curves, Sentry incident triggers, and streaming terminal.
+        Unified live operations command deck. Oversee Bayesian convergence, Sentry sentinel status,
+        traffic splits, and AST flag hygiene in a single responsive pane.
       </p>
     </div>
   </section>
 
   <section class="section-dark" style="padding-top: 0;">
     <div class="editorial-container">
-      <!-- Top Grid: 3D Canvas & Simulation Controls -->
       <div class="studio-content-grid">
         <div class="studio-card-dark">
           <div class="studio-card-header">
-            <h3>3D Telemetry Mesh</h3>
-            <span class="category-label-dark" style="margin: 0;">Drag to Orbit</span>
+            <h3>Unified 3D Telemetry Canvas</h3>
+            <span class="category-label-dark" style="margin: 0;">Cluster Status</span>
           </div>
-          <div class="motion-3d-box" id="cockpit3DBox" style="height: 340px;">
-            <div class="motion-hud">FLAG: ai_routing_engine &bull; 3-WAY MULTIVARIATE</div>
+          <div class="motion-3d-box" id="cockpit3DBox">
+            <div class="motion-hud">GLOBAL TELEMETRY MESH &bull; DRAG TO ORBIT</div>
           </div>
         </div>
 
         <div class="studio-card-dark">
           <div class="studio-card-header">
-            <h3>Experiment Controller</h3>
-            <span class="category-label-dark" style="margin: 0;">Track 01 &bull; Bayesian</span>
+            <h3>Bayesian Conversion Curves</h3>
+            <span class="category-label-dark" style="margin: 0;">Closed-Form Posteriors</span>
           </div>
-          <p style="font-size: 13px; color: var(--text-dark-secondary); margin-bottom: 20px;">
-            Simulate 5,000 synthetic persona journeys or test the automated Sentry circuit breaker:
-          </p>
-          <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px;">
-            <button id="runSimBtn" class="btn-pill-white">
-              <span data-icon="play"></span> Run 5,000 Synthetic Users
-            </button>
-            <button id="injectErrorBtn" class="btn-pill-secondary-dark" style="color: #EF4444; border-color: rgba(239, 68, 68, 0.5);">
-              <span data-icon="alertTriangle"></span> Inject 8.5% Outage Anomaly
-            </button>
-            <button id="runTokenBenchBtn" class="btn-pill-secondary-dark">
-              <span data-icon="terminal"></span> Run Token Debt Scan (Track 04)
-            </button>
-          </div>
-          <div style="background: #000000; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: var(--radius-inner); padding: 14px; font-family: var(--font-mono); font-size: 12px;">
-            <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
-              <span style="color: var(--text-dark-muted);">Sampling:</span>
-              <span style="color: #FFFFFF;">Deterministic Hash Bucketing</span>
+          <div class="lively-chart-box" id="posteriorChartCockpit"></div>
+          <div style="display: flex; gap: 16px; margin-top: 14px; font-size: 12px; color: var(--text-dark-secondary);">
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <span style="width: 10px; height: 10px; background: #94A3B8; border-radius: 2px;"></span> Control (8.2%)
             </div>
-            <div style="display: flex; justify-content: space-between;">
-              <span style="color: var(--text-dark-muted);">SRM Test:</span>
-              <span style="color: var(--accent-emerald);">PASSED (p > 0.05)</span>
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <span style="width: 10px; height: 10px; background: #10B981; border-radius: 2px;"></span> Speculative (12.3%)
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <span style="width: 10px; height: 10px; background: #8B5CF6; border-radius: 2px;"></span> Ensemble (9.4%)
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Bayesian Curves & Sentry Incident Deck -->
-      <div class="studio-content-grid">
-        <div class="studio-card-dark">
-          <div class="studio-card-header">
-            <h3>Bayesian Posterior Probability Curves</h3>
-            <span class="btn-pill-primary" style="background: rgba(16, 185, 129, 0.2); color: #10B981; border-color: rgba(16, 185, 129, 0.4); padding: 4px 12px; font-size: 11px;">
-              Winner: 98.4%
-            </span>
-          </div>
-          <div class="lively-chart-box" id="posteriorChart" style="height: 240px;"></div>
-        </div>
-
-        <div class="studio-card-dark">
-          <div class="studio-card-header">
-            <h3>Autonomous Sentry Incident Console</h3>
-            <span class="category-label-dark" style="margin: 0;">Track 02 &bull; Human-in-the-Loop</span>
-          </div>
-          <div id="proposalContainer" style="background: #000000; border: 1px solid rgba(16, 185, 129, 0.4); border-radius: var(--radius-inner); padding: 18px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-              <span style="font-family: var(--font-mono); font-size: 11px; color: var(--accent-emerald); font-weight: 600;">[PROPOSAL] PROMOTE_WINNER</span>
-              <span style="font-family: var(--font-mono); font-size: 10px; color: var(--text-dark-muted);">prop_win_984</span>
-            </div>
-            <h4 style="font-size: 14px; color: #FFFFFF; margin-bottom: 6px;">Promote Variant Speculative</h4>
-            <p style="font-size: 12px; color: var(--text-dark-secondary); margin-bottom: 14px;">98.4% Win Chance with +49.0% uplift over 1,600+ requests.</p>
-            <button id="approveProposalBtn" class="btn-pill-white" style="width: 100%;">
-              <span data-icon="check"></span> Approve &amp; Apply via Flagsmith API / MCP
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Live Terminal -->
-      <div class="studio-card-dark" style="margin-bottom: 64px;">
+      <!-- Quick Operations Deck -->
+      <div class="studio-card-dark" style="margin-bottom: 56px;">
         <div class="studio-card-header">
-          <h3>Flagsmith CLI &amp; MCP Live Stream</h3>
-          <span style="font-family: var(--font-mono); font-size: 11px; color: var(--text-dark-muted);">STDOUT / JSON-RPC</span>
+          <h3>Quick Incident Actions &amp; Synthetic Traffic</h3>
+          <span class="category-label-dark" style="margin: 0;">Operator Terminal</span>
         </div>
-        <div id="terminalBody" style="background: #000000; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: var(--radius-inner); padding: 16px; font-family: var(--font-mono); font-size: 12px; line-height: 1.8; color: var(--text-dark-secondary); max-height: 220px; overflow-y: auto;">
-          <div style="color: #FFFFFF;">$ flagsmith features get ai_routing_engine --environment production --json | jq</div>
-          <div style="color: var(--accent-emerald);">{"name": "ai_routing_engine", "type": "MULTIVARIATE", "state": "HEALTHY", "arms": 3}</div>
+        <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px;">
+          <a href="track01.html" class="btn-pill-white">
+            <span data-icon="barChart"></span> Track 01 Studio
+          </a>
+          <a href="track02.html" class="btn-pill-white">
+            <span data-icon="shieldCheck"></span> Track 02 Studio
+          </a>
+          <a href="track03.html" class="btn-pill-white">
+            <span data-icon="cpu"></span> Track 03 Studio
+          </a>
+          <a href="track04.html" class="btn-pill-white">
+            <span data-icon="terminal"></span> Track 04 Studio
+          </a>
+        </div>
+        <div style="background: #000000; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: var(--radius-inner); padding: 16px; font-family: var(--font-mono); font-size: 12px; color: #FFFFFF; line-height: 1.8;">
+          <div style="color: var(--text-dark-muted);">[SYSTEM] Connected to Flagsmith Engine v2.x via Model Context Protocol.</div>
+          <div style="color: var(--accent-emerald);">[STATUS] All 4 tracks healthy • P99 latency: 64ms • Zero unapproved mutations.</div>
         </div>
       </div>
     </div>
@@ -202,7 +173,6 @@
   <script src="icons.js"></script>
   <script src="three_mesh.js"></script>
   <script src="bayesian_charts.js"></script>
-  <script src="app.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', function() {
       document.querySelectorAll('[data-icon]').forEach(function(el) {
@@ -210,12 +180,16 @@
         if (typeof getIcon === 'function') el.innerHTML = getIcon(icon);
       });
       if (typeof TelemetryVisualizer !== 'undefined') {
-        state.visualizer = new TelemetryVisualizer('cockpit3DBox');
+        new TelemetryVisualizer('cockpit3DBox');
       }
-      if (typeof BayesianChartRenderer !== 'undefined' && typeof state !== 'undefined') {
-        BayesianChartRenderer.renderPosteriorCurves(state.variants, 'posteriorChart');
+      var variants = {
+        control_standard: { alpha: 82, beta: 918 },
+        variant_speculative: { alpha: 123, beta: 877 },
+        variant_ensemble: { alpha: 94, beta: 906 }
+      };
+      if (typeof BayesianChartRenderer !== 'undefined') {
+        BayesianChartRenderer.renderPosteriorCurves(variants, 'posteriorChartCockpit');
       }
-      setupEventListeners();
     });
   </script>
 </body>

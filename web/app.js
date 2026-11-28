@@ -407,7 +407,8 @@ function runSyntheticSimulation() {
     state.variants.variant_ensemble.cvr = state.variants.variant_ensemble.conversions / state.variants.variant_ensemble.impressions;
 
     state.totalImpressions += 500;
-    document.getElementById('hudTotalEvents').textContent = state.totalImpressions.toLocaleString();
+    const hudEl = document.getElementById('hudTotalEvents');
+    if (hudEl) hudEl.textContent = state.totalImpressions.toLocaleString();
 
     updateChartsAndMetrics();
 

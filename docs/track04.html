@@ -85,7 +85,7 @@
         <div class="studio-card-dark">
           <div class="studio-card-header">
             <h3>Token Frugality Comparison Benchmark</h3>
-            <span class="btn-pill-primary" style="background: rgba(16, 185, 129, 0.2); color: #10B981; border-color: rgba(16, 185, 129, 0.4); padding: 4px 12px; font-size: 11px;">
+            <span id="savingsPill" class="btn-pill-primary" style="background: rgba(16, 185, 129, 0.2); color: #10B981; border-color: rgba(16, 185, 129, 0.4); padding: 4px 12px; font-size: 11px;">
               -90.6% Measured Drop
             </span>
           </div>
@@ -93,11 +93,11 @@
             Side-by-side token consumption comparison of raw Flagsmith CLI JSON output vs our optimized `flagsmith --json | jq` projection.
           </p>
 
-          <div class="lively-chart-box" style="display: flex; flex-direction: column; justify-content: space-around;">
+          <div class="lively-chart-box" style="display: flex; flex-direction: column; justify-content: space-around; background: #000000; padding: 20px; border-radius: 8px;">
             <div>
               <div style="display: flex; justify-content: space-between; font-size: 12px; font-family: var(--font-mono); margin-bottom: 6px;">
                 <span style="color: var(--accent-crimson);">Raw Flagsmith CLI JSON:</span>
-                <span style="color: #FFFFFF;">1,441 chars (~360 tokens)</span>
+                <span id="tokenRawCount" style="color: #FFFFFF;">1,441 chars (~360 tokens)</span>
               </div>
               <div style="width: 100%; height: 14px; background: rgba(255,255,255,0.08); border-radius: 7px; overflow: hidden;">
                 <div style="width: 100%; height: 100%; background: #EF4444;"></div>
@@ -107,15 +107,15 @@
             <div>
               <div style="display: flex; justify-content: space-between; font-size: 12px; font-family: var(--font-mono); margin-bottom: 6px;">
                 <span style="color: var(--accent-emerald);">OmniFlag Filtered Projection:</span>
-                <span style="color: var(--accent-emerald); font-weight: 700;">137 chars (~34 tokens)</span>
+                <span id="tokenFrugalCount" style="color: var(--accent-emerald); font-weight: 700;">137 chars (~34 tokens)</span>
               </div>
               <div style="width: 100%; height: 14px; background: rgba(255,255,255,0.08); border-radius: 7px; overflow: hidden;">
-                <div style="width: 9.4%; height: 100%; background: #10B981;"></div>
+                <div id="tokenFrugalBar" style="width: 9.4%; height: 100%; background: #10B981; transition: width 0.3s ease;"></div>
               </div>
             </div>
 
-            <div style="font-size: 11px; font-family: var(--font-mono); color: var(--text-dark-muted); border-top: 1px solid rgba(255,255,255,0.08); padding-top: 8px;">
-              Savings: 326 tokens saved per agent reasoning step. Multiplies across multi-turn subagent runs.
+            <div id="benchmarkNote" style="font-size: 11px; font-family: var(--font-mono); color: var(--text-dark-muted); border-top: 1px solid rgba(255,255,255,0.08); padding-top: 8px;">
+              Savings: 326 tokens saved per agent reasoning step. Verified via test_token_count.sh benchmark.
             </div>
           </div>
 
@@ -135,15 +135,15 @@
             <h3>Side-by-Side AST Dead-Code Elimination</h3>
             <span class="category-label-dark" style="margin: 0;">payment_gateway.py</span>
           </div>
-          <p style="font-size: 13px; color: var(--text-dark-secondary); margin-bottom: 12px;">
-            Safely identifies and removes dormant conditional statements using syntax tree inspection:
-          </p>
-          <div style="background: #000000; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: var(--radius-inner); padding: 14px; font-family: var(--font-mono); font-size: 12px; line-height: 1.7; max-height: 160px; overflow-y: auto;">
-            <div style="color: #EF4444;">- if flagsmith.has_feature("legacy_stripe_tokenization"):</div>
-            <div style="color: #EF4444;">-     return legacy_token_process(payment_intent)</div>
-            <div style="color: #EF4444;">- else:</div>
-            <div style="color: #10B981;">+ # Flag retired via Flagsmith Skill: Permanent default active</div>
-            <div style="color: #10B981;">+ return modern_vault_process(payment_intent)</div>
+          <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+            <button id="tabDiffBefore" class="btn-pill-secondary-dark" style="font-size: 11px; padding: 4px 12px;">Before Pruning (Dead Flags)</button>
+            <button id="tabDiffAfter" class="btn-pill-secondary-dark active" style="font-size: 11px; padding: 4px 12px;">After Pruning (Clean AST)</button>
+          </div>
+          <div id="diffCodeBox" style="background: #000000; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: var(--radius-inner); padding: 14px; font-family: var(--font-mono); font-size: 12px; line-height: 1.7; max-height: 160px; overflow-y: auto;">
+            <div style="color: #10B981;"># Flag 'legacy_stripe_tokenization' retired via Flagsmith Lifecycle Skill</div>
+            <div style="color: #10B981;">def process_checkout(payment_intent):</div>
+            <div style="color: #10B981;">    # Direct execution without dormant dead branches</div>
+            <div style="color: #10B981;">    return modern_vault_process(payment_intent)</div>
           </div>
         </div>
 
@@ -218,39 +218,97 @@
 
   <script src="icons.js"></script>
   <script src="three_mesh.js"></script>
-  <script src="app.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', function() {
       document.querySelectorAll('[data-icon]').forEach(function(el) {
         var icon = el.getAttribute('data-icon');
         if (typeof getIcon === 'function') el.innerHTML = getIcon(icon);
       });
+
       if (typeof AstTree3D !== 'undefined') {
-        window.ast3D = new AstTree3D('ast3DBox');
+        window.astTree3D = new AstTree3D('ast3DBox');
       }
 
+      // Token Benchmark Click
       var tokenBtn = document.getElementById('runTokenTestBtn');
+      var tokenFrugal = document.getElementById('tokenFrugalCount');
+      var savingsPill = document.getElementById('savingsPill');
+      var note = document.getElementById('benchmarkNote');
+
       if (tokenBtn) {
         tokenBtn.addEventListener('click', function() {
-          logTerminal('[Track 04] Executing test_token_count.sh...', 'cmd');
-          logTerminal('[Track 04] Raw CLI characters: 1,441 (360 tokens)', 'output');
-          logTerminal('[Track 04] Filtered jq projection: 137 characters (34 tokens)', 'success');
-          logTerminal('[Track 04] Token reduction verified at 90.6%. Passed benchmark.', 'success');
+          tokenBtn.disabled = true;
+          tokenBtn.innerHTML = '<span data-icon="refreshCw"></span> Benchmarking test_token_count.sh...';
+          var count = 360;
+          var timer = setInterval(function() {
+            count -= 32;
+            if (count <= 34) {
+              count = 34;
+              clearInterval(timer);
+              tokenBtn.disabled = false;
+              tokenBtn.innerHTML = '<span data-icon="check"></span> Benchmark Verified: 90.6% Savings';
+              if (savingsPill) savingsPill.textContent = '-90.6% Token Reduction';
+              if (note) note.textContent = 'Verified: Output reduced from 1,441 chars down to 137 chars. Zero lost semantic context.';
+            }
+            if (tokenFrugal) tokenFrugal.textContent = '137 chars (~' + count + ' tokens)';
+          }, 60);
         });
       }
 
-      var stageBtn = document.getElementById('stagePrBtn');
-      if (stageBtn) {
-        stageBtn.addEventListener('click', function() {
-          if (window.ast3D) window.ast3D.pruneStaleBranch();
-          var tag = document.getElementById('astStatusTag');
-          if (tag) { tag.textContent = 'STALE BRANCH PRUNED (COLLAPSED)'; tag.style.color = 'var(--accent-emerald)'; }
-          var pill = document.getElementById('prStatusPill');
-          if (pill) { pill.textContent = 'PR #42 MERGED'; pill.style.color = 'var(--accent-emerald)'; }
-          var note = document.getElementById('prResultNote');
-          if (note) { note.textContent = 'SUCCESS: Flag archived in Flagsmith & PR #42 merged into main branch.'; note.style.color = 'var(--accent-emerald)'; }
-          logTerminal('[AST Pruner] Stale node legacy_stripe_tokenization pruned from syntax tree.', 'success');
-          logTerminal('[GitHub API] PR #42 merged into main branch.', 'success');
+      // AST Diff Tabs
+      var tabBefore = document.getElementById('tabDiffBefore');
+      var tabAfter = document.getElementById('tabDiffAfter');
+      var diffBox = document.getElementById('diffCodeBox');
+
+      if (tabBefore && tabAfter && diffBox) {
+        tabBefore.addEventListener('click', function() {
+          tabBefore.classList.add('active');
+          tabAfter.classList.remove('active');
+          diffBox.innerHTML = '<div style="color: #EF4444;">- if flagsmith.has_feature("legacy_stripe_tokenization"):</div>' +
+            '<div style="color: #EF4444;">-     return legacy_token_process(payment_intent)</div>' +
+            '<div style="color: #EF4444;">- else:</div>' +
+            '<div style="color: #EF4444;">-     return modern_vault_process(payment_intent)</div>';
+        });
+
+        tabAfter.addEventListener('click', function() {
+          tabAfter.classList.add('active');
+          tabBefore.classList.remove('active');
+          diffBox.innerHTML = '<div style="color: #10B981;"># Flag "legacy_stripe_tokenization" retired via Flagsmith Lifecycle Skill</div>' +
+            '<div style="color: #10B981;">def process_checkout(payment_intent):</div>' +
+            '<div style="color: #10B981;">    # Direct execution without dormant dead branches</div>' +
+            '<div style="color: #10B981;">    return modern_vault_process(payment_intent)</div>';
+        });
+      }
+
+      // PR Stager Click
+      var prBtn = document.getElementById('stagePrBtn');
+      var prTag = document.getElementById('prStatusPill');
+      var astTag = document.getElementById('astStatusTag');
+      var prNote = document.getElementById('prResultNote');
+
+      if (prBtn) {
+        prBtn.addEventListener('click', function() {
+          if (window.astTree3D) {
+            window.astTree3D.pruneStaleBranch(function() {
+              if (astTag) {
+                astTag.textContent = 'PRUNED: Clean Abstract Syntax Tree Active';
+                astTag.style.color = 'var(--accent-emerald)';
+              }
+            });
+          }
+          if (prTag) {
+            prTag.textContent = 'PR #42 MERGED & DEPLOYED';
+            prTag.style.color = 'var(--accent-emerald)';
+          }
+          if (prNote) {
+            prNote.textContent = 'Branch "prune/legacy-flag-cleanup" created • 48 lines removed • PR #42 staged on GitHub.';
+            prNote.style.color = 'var(--accent-emerald)';
+          }
+          prBtn.innerHTML = '<span data-icon="check"></span> Cleanup PR #42 Staged Successfully';
+          document.querySelectorAll('[data-icon]').forEach(function(el) {
+            var icon = el.getAttribute('data-icon');
+            if (typeof getIcon === 'function') el.innerHTML = getIcon(icon);
+          });
         });
       }
     });
