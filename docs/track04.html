@@ -361,6 +361,20 @@ $ bash skills/flagsmith-lifecycle/scripts/test_token_count.sh
         window.astTree3D = new AstTree3D('ast3DBox');
       }
 
+      var hudEl = document.querySelector('#ast3DBox .motion-hud');
+      function updateHudText(text, color) {
+        if (hudEl) {
+          hudEl.textContent = text;
+          if (color) hudEl.style.color = color;
+          setTimeout(function() {
+            if (hudEl) {
+              hudEl.textContent = 'AST SYNTAX TREE • DRAG TO ORBIT';
+              hudEl.style.color = 'var(--text-dark-muted)';
+            }
+          }, 2200);
+        }
+      }
+
       // Continuous 60fps Token Dynamics Motion Canvas
       var tokCvs = document.getElementById('tokenDynamicsCanvas');
       var tokCtx = tokCvs ? tokCvs.getContext('2d') : null;
@@ -389,7 +403,35 @@ $ bash skills/flagsmith-lifecycle/scripts/test_token_count.sh
         if (savedTokensEl) savedTokensEl.textContent = 'Saved: ' + savT.toLocaleString() + ' tokens (-90.6%)';
       }
 
-      if (stepsSlider) stepsSlider.addEventListener('input', updateStepMetrics);
+      function smoothlyTransitionSteps(targetSteps, onComplete) {
+        if (!stepsSlider) return;
+        var startSteps = parseInt(stepsSlider.value) || 10;
+        var diff = targetSteps - startSteps;
+        if (diff === 0) {
+          if (onComplete) onComplete();
+          return;
+        }
+        var steps = 10;
+        var step = 0;
+        var anim = setInterval(function() {
+          step++;
+          var cur = Math.round(startSteps + diff * (step / steps));
+          stepsSlider.value = cur;
+          updateStepMetrics();
+          if (step >= steps) {
+            clearInterval(anim);
+            if (onComplete) onComplete();
+          }
+        }, 28);
+      }
+
+      if (stepsSlider) {
+        stepsSlider.addEventListener('input', function() {
+          updateStepMetrics();
+          if (window.astTree3D) window.astTree3D.pulseProbe(0x10B981);
+          updateHudText('AST SYNTAX TREE • ' + currentSteps + ' REASONING STEPS', '#10B981');
+        });
+      }
 
       function drawTokenDynamics() {
         if (!tokCtx || !tokCvs) return;
@@ -400,7 +442,7 @@ $ bash skills/flagsmith-lifecycle/scripts/test_token_count.sh
         tokTime += 0.03;
 
         // Grid lines
-        tokCtx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+        tokCtx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
         tokCtx.lineWidth = 1;
         for (var x = 40; x < w; x += 60) {
           tokCtx.beginPath();
@@ -417,13 +459,19 @@ $ bash skills/flagsmith-lifecycle/scripts/test_token_count.sh
 
         var maxTokens = 7200; // 20 steps * 360
 
-        // Curve 1: Raw Unoptimized CLI JSON (Red, steep slope)
         // If pruned, red curve animates down into the green curve
         if (isPruned && pruneAnimation < 1.0) {
           pruneAnimation += 0.04;
+        } else if (!isPruned && pruneAnimation > 0.0) {
+          pruneAnimation -= 0.04;
         }
 
+        // Curve 1: Raw Unoptimized CLI JSON (Red, steep slope)
+        tokCtx.save();
         tokCtx.beginPath();
+        var rawMarkerY = h - 15;
+        var markerX = (currentSteps / 20) * w;
+
         for (var px = 0; px <= w; px += 4) {
           var stepFrac = px / w;
           var stepN = stepFrac * 20;
@@ -431,13 +479,17 @@ $ bash skills/flagsmith-lifecycle/scripts/test_token_count.sh
           var fruTok = stepN * 34;
           var blendedTok = (1 - pruneAnimation) * rawTok + pruneAnimation * fruTok;
 
-          var py = (h - 15) - (blendedTok / maxTokens) * (h - 30) + Math.sin(px * 0.03 + tokTime * 2) * 1.5;
-          if (py < 10) py = 10;
+          var py = (h - 18) - (blendedTok / maxTokens) * (h - 36) + Math.sin(px * 0.03 + tokTime * 2) * 1.5;
+          if (py < 12) py = 12;
           if (px === 0) tokCtx.moveTo(px, py);
           else tokCtx.lineTo(px, py);
+
+          if (Math.abs(px - markerX) < 4) {
+            rawMarkerY = py;
+          }
         }
         tokCtx.strokeStyle = isPruned ? 'rgba(239, 68, 68, ' + (1 - pruneAnimation) + ')' : '#EF4444';
-        tokCtx.lineWidth = 2.2;
+        tokCtx.lineWidth = 2.6;
         tokCtx.stroke();
 
         tokCtx.lineTo(w, h - 15);
@@ -445,48 +497,119 @@ $ bash skills/flagsmith-lifecycle/scripts/test_token_count.sh
         tokCtx.closePath();
         tokCtx.fillStyle = isPruned ? 'rgba(239, 68, 68, ' + (0.15 * (1 - pruneAnimation)) + ')' : 'rgba(239, 68, 68, 0.15)';
         tokCtx.fill();
+        tokCtx.restore();
 
         // Curve 2: OmniFlag Frugal Projection (Emerald, flat lean curve)
+        tokCtx.save();
+        tokCtx.shadowColor = '#10B981';
+        tokCtx.shadowBlur = 12;
         tokCtx.beginPath();
+        var fruMarkerY = h - 15;
+
         for (var px2 = 0; px2 <= w; px2 += 4) {
           var stepFrac2 = px2 / w;
           var stepN2 = stepFrac2 * 20;
           var fruTok2 = stepN2 * 34;
-          var py2 = (h - 15) - (fruTok2 / maxTokens) * (h - 30) + Math.sin(px2 * 0.04 - tokTime * 2.5) * 1.2;
+          var py2 = (h - 18) - (fruTok2 / maxTokens) * (h - 36) + Math.sin(px2 * 0.04 - tokTime * 2.5) * 1.2;
           if (px2 === 0) tokCtx.moveTo(px2, py2);
           else tokCtx.lineTo(px2, py2);
+
+          if (Math.abs(px2 - markerX) < 4) {
+            fruMarkerY = py2;
+          }
         }
         tokCtx.strokeStyle = '#10B981';
-        tokCtx.lineWidth = 2.5;
+        tokCtx.lineWidth = 3.2;
         tokCtx.stroke();
+        tokCtx.restore();
 
+        // Gradient under-fill for Frugal curve
+        var grad = tokCtx.createLinearGradient(0, 0, 0, h);
+        grad.addColorStop(0, 'rgba(16, 185, 129, 0.25)');
+        grad.addColorStop(1, 'rgba(16, 185, 129, 0.02)');
         tokCtx.lineTo(w, h - 15);
         tokCtx.lineTo(0, h - 15);
         tokCtx.closePath();
-        tokCtx.fillStyle = 'rgba(16, 185, 129, 0.20)';
+        tokCtx.fillStyle = grad;
         tokCtx.fill();
 
-        // Current Step Vertical Marker Line
-        var markerX = (currentSteps / 20) * w;
-        tokCtx.strokeStyle = '#FFFFFF';
+        // Current Step Vertical Scanline Marker
+        tokCtx.save();
+        tokCtx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
         tokCtx.lineWidth = 1.5;
-        tokCtx.setLineDash([3, 3]);
+        tokCtx.setLineDash([4, 4]);
         tokCtx.beginPath();
-        tokCtx.moveTo(markerX, 0);
+        tokCtx.moveTo(markerX, 4);
         tokCtx.lineTo(markerX, h - 15);
         tokCtx.stroke();
         tokCtx.setLineDash([]);
+        tokCtx.restore();
 
-        // Flowing Data Packets at 60fps
-        for (var p = 0; p < 3; p++) {
-          var pProg = ((tokTime * 0.35 + p * 0.33) % 1.0);
+        // Marker Point 1: Raw CLI Dot & Label
+        if (!isPruned || pruneAnimation < 0.9) {
+          tokCtx.save();
+          tokCtx.beginPath();
+          tokCtx.arc(markerX, rawMarkerY, 4.5, 0, Math.PI * 2);
+          tokCtx.fillStyle = '#EF4444';
+          tokCtx.fill();
+          tokCtx.strokeStyle = '#FFFFFF';
+          tokCtx.lineWidth = 1.5;
+          tokCtx.stroke();
+
+          // Pill tag
+          var rawLabel = 'Raw: ' + (currentSteps * 360).toLocaleString() + ' tok';
+          tokCtx.font = '600 9px monospace';
+          var rlw = tokCtx.measureText(rawLabel).width + 8;
+          var rbx = Math.min(w - rlw - 6, Math.max(6, markerX - rlw / 2));
+          var rby = Math.max(6, rawMarkerY - 18);
+          tokCtx.fillStyle = 'rgba(20, 10, 10, 0.85)';
+          tokCtx.strokeStyle = '#EF4444';
+          tokCtx.lineWidth = 1;
+          tokCtx.fillRect(rbx, rby, rlw, 14);
+          tokCtx.strokeRect(rbx, rby, rlw, 14);
+          tokCtx.fillStyle = '#FCA5A5';
+          tokCtx.fillText(rawLabel, rbx + 4, rby + 10);
+          tokCtx.restore();
+        }
+
+        // Marker Point 2: Frugal Dot & Label
+        tokCtx.save();
+        tokCtx.beginPath();
+        tokCtx.arc(markerX, fruMarkerY, 5.5, 0, Math.PI * 2);
+        tokCtx.fillStyle = '#10B981';
+        tokCtx.shadowColor = '#10B981';
+        tokCtx.shadowBlur = 10;
+        tokCtx.fill();
+        tokCtx.strokeStyle = '#FFFFFF';
+        tokCtx.lineWidth = 1.5;
+        tokCtx.stroke();
+
+        var fruLabel = 'OmniFlag: ' + (currentSteps * 34).toLocaleString() + ' tok (-90.6%)';
+        tokCtx.font = '600 9px monospace';
+        var flw = tokCtx.measureText(fruLabel).width + 8;
+        var fbx = Math.min(w - flw - 6, Math.max(6, markerX - flw / 2));
+        var fby = Math.min(h - 22, fruMarkerY + 8);
+        tokCtx.fillStyle = 'rgba(5, 25, 15, 0.88)';
+        tokCtx.strokeStyle = '#10B981';
+        tokCtx.lineWidth = 1;
+        tokCtx.fillRect(fbx, fby, flw, 14);
+        tokCtx.strokeRect(fbx, fby, flw, 14);
+        tokCtx.fillStyle = '#6EE7B7';
+        tokCtx.fillText(fruLabel, fbx + 4, fby + 10);
+        tokCtx.restore();
+
+        // Flowing Data Packets along frugal trajectory at 60fps
+        for (var p = 0; p < 4; p++) {
+          var pProg = ((tokTime * 0.35 + p * 0.25) % 1.0);
           var pPx = pProg * w;
           var pStepN = pProg * 20;
-          var pFruY = (h - 15) - ((pStepN * 34) / maxTokens) * (h - 30);
+          var pFruY = (h - 18) - ((pStepN * 34) / maxTokens) * (h - 36);
 
           tokCtx.beginPath();
           tokCtx.arc(pPx, pFruY, 3, 0, Math.PI * 2);
           tokCtx.fillStyle = '#FFFFFF';
+          tokCtx.shadowColor = '#10B981';
+          tokCtx.shadowBlur = 6;
           tokCtx.fill();
         }
 
@@ -512,12 +635,12 @@ $ bash skills/flagsmith-lifecycle/scripts/test_token_count.sh
                 '<div style="color: #10B981;">    return modern_vault_process(payment_intent)</div>',
         ast:    '<div style="color: #94A3B8;">Module(body=[</div>' +
                 '<div style="color: #94A3B8;">  FunctionDef(name="process_checkout",</div>' +
-                '<div style="color: #10B981;">    # NodeTransformer: ast.If unwrapped & replaced by direct Return</div>' +
+                '<div style="color: #10B981;">    # NodeTransformer: ast.If unwrapped &amp; replaced by direct Return</div>' +
                 '<div style="color: #10B981;">    body=[Return(value=Call(func=Name(id="modern_vault_process")))])</div>' +
                 '<div style="color: #94A3B8;">])</div>',
         skill:  '<div style="color: #94A3B8;">---</div>' +
                 '<div style="color: #FFFFFF;">name: flagsmith-lifecycle</div>' +
-                '<div style="color: #FFFFFF;">description: Autonomous feature flag lifecycle & AST dead-code cleanup</div>' +
+                '<div style="color: #FFFFFF;">description: Autonomous feature flag lifecycle &amp; AST dead-code cleanup</div>' +
                 '<div style="color: #94A3B8;">---</div>' +
                 '<div style="color: var(--accent-emerald);"># Token Frugality Invariant:</div>' +
                 '<div style="color: #FFFFFF;">flagsmith features list --json | jq &apos;[.[] | {name: .name, enabled: .enabled}]&apos;</div>'
@@ -527,6 +650,33 @@ $ bash skills/flagsmith-lifecycle/scripts/test_token_count.sh
         [tabBefore, tabAfter, tabAst, tabSkill].forEach(function(t) { if (t) t.classList.remove('active'); });
         if (activeTab) activeTab.classList.add('active');
         if (diffBox && tabContents[key]) diffBox.innerHTML = tabContents[key];
+
+        if (key === 'before') {
+          updateHudText('AST SYNTAX TREE • LEGACY STRIPE BRANCH ACTIVE', '#EF4444');
+          if (window.astTree3D) {
+            window.astTree3D.reset();
+            window.astTree3D.pulseProbe(0xEF4444);
+          }
+          isPruned = false;
+          pruneAnimation = 0.0;
+          smoothlyTransitionSteps(6);
+        } else if (key === 'after') {
+          updateHudText('AST SYNTAX TREE • CLEAN PRUNED AST ACTIVE', 'var(--accent-emerald)');
+          if (window.astTree3D) {
+            window.astTree3D.pruneStaleBranch();
+            window.astTree3D.pulseProbe(0x10B981);
+          }
+          isPruned = true;
+          smoothlyTransitionSteps(10);
+        } else if (key === 'ast') {
+          updateHudText('AST SYNTAX TREE • PYTHON AST NODE STRUCTURE', '#06B6D4');
+          if (window.astTree3D) window.astTree3D.pulseProbe(0x06B6D4);
+          smoothlyTransitionSteps(14);
+        } else if (key === 'skill') {
+          updateHudText('AST SYNTAX TREE • STANDARDIZED AGENT SKILL', '#8B5CF6');
+          if (window.astTree3D) window.astTree3D.pulseProbe(0x8B5CF6);
+          smoothlyTransitionSteps(18);
+        }
       }
 
       if (tabBefore) tabBefore.addEventListener('click', function() { setTab(tabBefore, 'before'); });
@@ -540,6 +690,34 @@ $ bash skills/flagsmith-lifecycle/scripts/test_token_count.sh
       var astTag = document.getElementById('astStatusTag');
       var prNote = document.getElementById('prResultNote');
 
+      // Typewriter streaming for Interactive Terminal Box
+      var skillBox = document.getElementById('skillTerminalBox');
+      var isSkillStreaming = false;
+
+      function streamSkillOutput(text, onComplete) {
+        if (!skillBox) return;
+        if (isSkillStreaming) return;
+        isSkillStreaming = true;
+
+        skillBox.style.borderColor = '#06B6D4';
+        skillBox.style.boxShadow = '0 0 20px rgba(6, 182, 212, 0.25)';
+
+        skillBox.textContent = "";
+        var charIdx = 0;
+        var timer = setInterval(function() {
+          charIdx += 10;
+          skillBox.textContent = text.substring(0, charIdx) + "_";
+          if (charIdx >= text.length) {
+            clearInterval(timer);
+            skillBox.textContent = text;
+            skillBox.style.borderColor = '#10B981';
+            skillBox.style.boxShadow = 'none';
+            isSkillStreaming = false;
+            if (onComplete) onComplete();
+          }
+        }, 12);
+      }
+
       if (prBtn) {
         prBtn.addEventListener('click', function() {
           isPruned = true;
@@ -550,6 +728,7 @@ $ bash skills/flagsmith-lifecycle/scripts/test_token_count.sh
                 astTag.style.color = 'var(--accent-emerald)';
               }
             });
+            window.astTree3D.pulseProbe(0x10B981);
           }
           if (prTag) {
             prTag.textContent = 'PR #42 MERGED & STAGED';
@@ -560,6 +739,20 @@ $ bash skills/flagsmith-lifecycle/scripts/test_token_count.sh
             prNote.style.color = 'var(--accent-emerald)';
           }
           prBtn.innerHTML = '<span data-icon="check"></span> Cleanup PR #42 Staged Successfully';
+
+          setTab(tabAfter, 'after');
+          smoothlyTransitionSteps(10);
+          updateHudText('AST SYNTAX TREE • PR #42 STAGED & MERGED', 'var(--accent-emerald)');
+
+          streamSkillOutput(
+            "$ gh pr create --title 'chore(flags): retire stale flag legacy_stripe_tokenization' --head prune/retire-legacy-stripe-tokenization\n" +
+            "https://github.com/sidharthunni/omniflag/pull/42\n" +
+            "[+] Automated branch isolation complete\n" +
+            "[+] 48 dead lines removed from payment_gateway.py\n" +
+            "[+] Flagsmith API flag marked ARCHIVED\n" +
+            "[PASS] All 5 unit tests passing. PR #42 ready for merge."
+          );
+
           document.querySelectorAll('[data-icon]').forEach(function(el) {
             var icon = el.getAttribute('data-icon');
             if (typeof getIcon === 'function') el.innerHTML = getIcon(icon);
@@ -575,20 +768,57 @@ $ bash skills/flagsmith-lifecycle/scripts/test_token_count.sh
         pr_diff: "$ gh pr view 42 --repo sidharthunni/omniflag\nTitle: chore(flags): retire stale flag legacy_stripe_tokenization and prune dead code\nBranch: prune/retire-legacy-stripe-tokenization -> main\nStatus: OPEN (All 5 unit tests passing)\nFiles changed: payment_gateway.py (-48 lines, +4 lines)\nReviewers: Flagsmith Core Maintainers"
       };
 
-      var skillBox = document.getElementById('skillTerminalBox');
       document.querySelectorAll('.skill-probe-btn').forEach(function(btn) {
         btn.addEventListener('click', function() {
           document.querySelectorAll('.skill-probe-btn').forEach(function(b) { b.classList.remove('active'); });
           btn.classList.add('active');
           var p = btn.getAttribute('data-probe');
-          if (skillBox && skillProbes[p]) {
-            skillBox.textContent = skillProbes[p];
-            skillBox.style.borderColor = '#10B981';
-            skillBox.style.boxShadow = '0 0 20px rgba(16, 185, 129, 0.25)';
-            setTimeout(function() {
-              skillBox.style.borderColor = 'rgba(255,255,255,0.1)';
-              skillBox.style.boxShadow = 'none';
-            }, 600);
+
+          if (p === 'token_test') {
+            if (window.astTree3D) {
+              window.astTree3D.reset();
+              window.astTree3D.pulseProbe(0x10B981);
+            }
+            isPruned = false;
+            pruneAnimation = 0.0;
+            if (astTag) {
+              astTag.textContent = 'STALE BRANCH: legacy_stripe_tokenization';
+              astTag.style.color = 'var(--accent-crimson)';
+            }
+            updateHudText('AST SYNTAX TREE • TOKEN CONSUMPTION BENCHMARK', 'var(--accent-emerald)');
+            smoothlyTransitionSteps(10);
+            setTab(tabSkill, 'skill');
+            streamSkillOutput(skillProbes.token_test);
+
+          } else if (p === 'ast_prune') {
+            if (window.astTree3D) {
+              window.astTree3D.pruneStaleBranch(function() {
+                if (astTag) {
+                  astTag.textContent = 'PRUNED: Clean Abstract Syntax Tree Active';
+                  astTag.style.color = 'var(--accent-emerald)';
+                }
+              });
+              window.astTree3D.pulseProbe(0x10B981);
+            }
+            isPruned = true;
+            updateHudText('AST SYNTAX TREE • AST PRUNER EXECUTED', 'var(--accent-emerald)');
+            smoothlyTransitionSteps(15);
+            setTab(tabAfter, 'after');
+            streamSkillOutput(skillProbes.ast_prune);
+
+          } else if (p === 'skill_yaml') {
+            if (window.astTree3D) window.astTree3D.pulseProbe(0x06B6D4);
+            updateHudText('AST SYNTAX TREE • SKILL.MD AGENT SPECIFICATION', '#06B6D4');
+            smoothlyTransitionSteps(18);
+            setTab(tabSkill, 'skill');
+            streamSkillOutput(skillProbes.skill_yaml);
+
+          } else if (p === 'pr_diff') {
+            if (window.astTree3D) window.astTree3D.pulseProbe(0x8B5CF6);
+            updateHudText('AST SYNTAX TREE • GITHUB PR #42 VERIFICATION', '#8B5CF6');
+            smoothlyTransitionSteps(20);
+            setTab(tabAst, 'ast');
+            streamSkillOutput(skillProbes.pr_diff);
           }
         });
       });

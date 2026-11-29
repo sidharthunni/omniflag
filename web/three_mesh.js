@@ -844,6 +844,7 @@ class AstTree3D {
     this.container = document.getElementById(containerId);
     if (!this.container || typeof THREE === 'undefined') return;
     this.isPruned = false;
+    this.pulseEnergy = 0;
     this.init();
   }
 
@@ -853,7 +854,7 @@ class AstTree3D {
 
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(50, width / height, 0.1, 1000);
-    this.camera.position.set(0, 2, 22);
+    this.camera.position.set(0, 1.5, 20);
 
     this.renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
     this.renderer.setSize(width, height);
@@ -863,43 +864,98 @@ class AstTree3D {
     this.group = new THREE.Group();
     this.scene.add(this.group);
 
-    // Root AST Node: FunctionDef
-    const rootGeo = new THREE.BoxGeometry(3.6, 1.4, 1.4);
-    const rootMat = new THREE.MeshBasicMaterial({ color: 0xFFFFFF, wireframe: true });
-    this.root = new THREE.Mesh(rootGeo, rootMat);
-    this.root.position.set(0, 6.5, 0);
+    // Root AST Node: FunctionDef (Dual layer: inner solid + outer wireframe)
+    const rootGeo = new THREE.BoxGeometry(4.2, 1.6, 1.6);
+    const rootWireMat = new THREE.MeshBasicMaterial({ color: 0xFFFFFF, wireframe: true });
+    const rootSolidMat = new THREE.MeshBasicMaterial({ color: 0x1E293B, transparent: true, opacity: 0.85 });
+    this.root = new THREE.Mesh(rootGeo, rootWireMat);
+    this.rootInner = new THREE.Mesh(rootGeo, rootSolidMat);
+    this.root.add(this.rootInner);
+    this.root.position.set(0, 5.5, 0);
     this.group.add(this.root);
 
+    // Root indicator
+    const sphereGeo = new THREE.SphereGeometry(0.5, 16, 16);
+    const sphereMat = new THREE.MeshBasicMaterial({ color: 0x38BDF8 });
+    this.rootSphere = new THREE.Mesh(sphereGeo, sphereMat);
+    this.rootSphere.position.set(0, 0, 0);
+    this.root.add(this.rootSphere);
+
     // Active Code Branch (Emerald)
-    const activeGeo = new THREE.BoxGeometry(3.2, 1.2, 1.2);
-    const activeMat = new THREE.MeshBasicMaterial({ color: 0x10B981, wireframe: true });
-    this.activeBranch = new THREE.Mesh(activeGeo, activeMat);
-    this.activeBranch.position.set(-6, 0, 0);
+    const activeGeo = new THREE.BoxGeometry(3.6, 1.4, 1.4);
+    this.activeMat = new THREE.MeshBasicMaterial({ color: 0x10B981, wireframe: true });
+    this.activeInnerMat = new THREE.MeshBasicMaterial({ color: 0x064E3B, transparent: true, opacity: 0.85 });
+    this.activeBranch = new THREE.Mesh(activeGeo, this.activeMat);
+    this.activeInner = new THREE.Mesh(activeGeo, this.activeInnerMat);
+    this.activeBranch.add(this.activeInner);
+    this.activeBranch.position.set(-6, -0.5, 0);
     this.group.add(this.activeBranch);
 
-    // Stale Dormant Branch (Crimson/Amber)
-    const staleGeo = new THREE.BoxGeometry(3.2, 1.2, 1.2);
+    // Active Sub-Node: Return(vault_process)
+    const childGeo = new THREE.BoxGeometry(2.4, 1.0, 1.0);
+    this.activeChildMat = new THREE.MeshBasicMaterial({ color: 0x34D399, wireframe: true });
+    this.activeChild = new THREE.Mesh(childGeo, this.activeChildMat);
+    this.activeChild.position.set(-6, -5.0, 0);
+    this.group.add(this.activeChild);
+
+    // Active Child Connecting Line
+    const activeChildLineGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(-6, -0.5, 0),
+      new THREE.Vector3(-6, -5.0, 0)
+    ]);
+    this.activeChildLine = new THREE.Line(activeChildLineGeo, new THREE.LineBasicMaterial({ color: 0x10B981, transparent: true, opacity: 0.6 }));
+    this.group.add(this.activeChildLine);
+
+    // Stale Dormant Branch (Crimson)
+    const staleGeo = new THREE.BoxGeometry(3.6, 1.4, 1.4);
     this.staleMat = new THREE.MeshBasicMaterial({ color: 0xEF4444, wireframe: true });
+    this.staleInnerMat = new THREE.MeshBasicMaterial({ color: 0x450A0A, transparent: true, opacity: 0.85 });
     this.staleBranch = new THREE.Mesh(staleGeo, this.staleMat);
-    this.staleBranch.position.set(6, 0, 0);
+    this.staleInner = new THREE.Mesh(staleGeo, this.staleInnerMat);
+    this.staleBranch.add(this.staleInner);
+    this.staleBranch.position.set(6, -0.5, 0);
     this.group.add(this.staleBranch);
 
-    // Connecting Branch Lines
-    const leftLineGeo = new THREE.BufferGeometry().setFromPoints([
-      new THREE.Vector3(0, 6.5, 0),
-      new THREE.Vector3(-6, 0, 0)
+    // Stale Sub-Node: Return(legacy_token)
+    this.staleChildMat = new THREE.MeshBasicMaterial({ color: 0xF87171, wireframe: true });
+    this.staleChild = new THREE.Mesh(childGeo, this.staleChildMat);
+    this.staleChild.position.set(6, -5.0, 0);
+    this.group.add(this.staleChild);
+
+    // Stale Child Connecting Line
+    const staleChildLineGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(6, -0.5, 0),
+      new THREE.Vector3(6, -5.0, 0)
     ]);
-    const leftLineMat = new THREE.LineBasicMaterial({ color: 0x10B981, transparent: true, opacity: 0.5 });
-    this.leftLine = new THREE.Line(leftLineGeo, leftLineMat);
+    this.staleChildLineMat = new THREE.LineBasicMaterial({ color: 0xEF4444, transparent: true, opacity: 0.6 });
+    this.staleChildLine = new THREE.Line(staleChildLineGeo, this.staleChildLineMat);
+    this.group.add(this.staleChildLine);
+
+    // Connecting Branch Lines (Root to Branches)
+    const leftLineGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(0, 5.5, 0),
+      new THREE.Vector3(-6, -0.5, 0)
+    ]);
+    this.leftLineMat = new THREE.LineBasicMaterial({ color: 0x10B981, transparent: true, opacity: 0.8 });
+    this.leftLine = new THREE.Line(leftLineGeo, this.leftLineMat);
     this.group.add(this.leftLine);
 
     const rightLineGeo = new THREE.BufferGeometry().setFromPoints([
-      new THREE.Vector3(0, 6.5, 0),
-      new THREE.Vector3(6, 0, 0)
+      new THREE.Vector3(0, 5.5, 0),
+      new THREE.Vector3(6, -0.5, 0)
     ]);
-    this.rightLineMat = new THREE.LineBasicMaterial({ color: 0xEF4444, transparent: true, opacity: 0.5 });
+    this.rightLineMat = new THREE.LineBasicMaterial({ color: 0xEF4444, transparent: true, opacity: 0.8 });
     this.rightLine = new THREE.Line(rightLineGeo, this.rightLineMat);
     this.group.add(this.rightLine);
+
+    // Streaming Data Packets
+    const packetGeo = new THREE.SphereGeometry(0.22, 8, 8);
+    this.activePackets = [];
+    for (let i = 0; i < 4; i++) {
+      const p = new THREE.Mesh(packetGeo, new THREE.MeshBasicMaterial({ color: 0x34D399 }));
+      this.group.add(p);
+      this.activePackets.push({ mesh: p, progress: i * 0.25 });
+    }
 
     attachDragOrbit(this.container, this.group);
 
@@ -916,46 +972,118 @@ class AstTree3D {
     const animate = () => {
       requestAnimationFrame(animate);
       time += 0.02;
-      this.group.rotation.y += 0.003;
+
+      // Gentle continuous ambient oscillation & compound rotation
+      this.group.rotation.y += 0.005;
+      this.group.rotation.x = Math.sin(time * 0.4) * 0.04;
+
+      // Pulse decay & energy reaction
       if (this.pulseEnergy > 0.01) {
-        this.pulseEnergy *= 0.93;
-        this.surface.position.y = Math.sin(time * 10) * (0.35 * this.pulseEnergy);
+        this.pulseEnergy *= 0.94;
+        const s = 1.0 + Math.sin(time * 15) * 0.12 * this.pulseEnergy;
+        this.root.scale.set(s, s, s);
       } else {
-        this.surface.position.y = 0;
+        this.root.scale.set(1, 1, 1);
       }
+
+      // Stream packets along active line
+      const leftTargetX = this.activeBranch.position.x;
+      this.activePackets.forEach(pkt => {
+        pkt.progress = (pkt.progress + 0.012) % 1.0;
+        const prog = pkt.progress;
+        pkt.mesh.position.x = (1 - prog) * 0 + prog * leftTargetX;
+        pkt.mesh.position.y = (1 - prog) * 5.5 + prog * (-0.5);
+        pkt.mesh.position.z = 0;
+      });
+
       this.renderer.render(this.scene, this.camera);
     };
     animate();
+  }
+
+  pulseProbe(colorHex) {
+    this.pulseEnergy = 1.0;
+    if (this.rootSphere && colorHex) {
+      this.rootSphere.material.color.setHex(colorHex);
+    }
+  }
+
+  reset() {
+    this.isPruned = false;
+    this.activeBranch.position.set(-6, -0.5, 0);
+    this.activeChild.position.set(-6, -5.0, 0);
+    this.activeChildLine.geometry.setFromPoints([
+      new THREE.Vector3(-6, -0.5, 0),
+      new THREE.Vector3(-6, -5.0, 0)
+    ]);
+    this.leftLine.geometry.setFromPoints([
+      new THREE.Vector3(0, 5.5, 0),
+      new THREE.Vector3(-6, -0.5, 0)
+    ]);
+
+    this.staleBranch.visible = true;
+    this.staleBranch.position.set(6, -0.5, 0);
+    this.staleBranch.rotation.set(0, 0, 0);
+    this.staleMat.opacity = 1.0;
+    this.staleMat.transparent = false;
+    this.staleInnerMat.opacity = 0.85;
+
+    this.staleChild.visible = true;
+    this.staleChild.position.set(6, -5.0, 0);
+    this.staleChild.rotation.set(0, 0, 0);
+
+    this.rightLine.visible = true;
+    this.rightLineMat.opacity = 0.8;
+    this.staleChildLine.visible = true;
+    this.staleChildLineMat.opacity = 0.6;
   }
 
   pruneStaleBranch(onComplete) {
     if (this.isPruned) return;
     this.isPruned = true;
 
-    // Animate stale branch fracture, collapse downward and dissolve
+    this.staleMat.transparent = true;
+    this.staleChildMat.transparent = true;
+
     let vy = 0.05;
     let opacity = 1.0;
     const collapse = () => {
-      vy += 0.04;
+      vy += 0.05;
       this.staleBranch.position.y -= vy;
-      this.staleBranch.position.x += 0.1;
-      this.staleBranch.rotation.z += 0.08;
-      opacity -= 0.035;
-      this.staleMat.opacity = Math.max(0, opacity);
-      this.rightLineMat.opacity = Math.max(0, opacity);
+      this.staleBranch.position.x += 0.12;
+      this.staleBranch.rotation.z += 0.1;
 
-      // Re-center active branch smoothly
-      this.activeBranch.position.x += (0 - this.activeBranch.position.x) * 0.06;
+      this.staleChild.position.y -= vy * 1.2;
+      this.staleChild.position.x += 0.15;
+      this.staleChild.rotation.z += 0.14;
+
+      opacity -= 0.04;
+      this.staleMat.opacity = Math.max(0, opacity);
+      this.staleInnerMat.opacity = Math.max(0, opacity * 0.85);
+      this.staleChildMat.opacity = Math.max(0, opacity);
+      this.rightLineMat.opacity = Math.max(0, opacity);
+      this.staleChildLineMat.opacity = Math.max(0, opacity);
+
+      // Re-center active branch smoothly to center (x = 0)
+      this.activeBranch.position.x += (0 - this.activeBranch.position.x) * 0.08;
+      this.activeChild.position.x += (0 - this.activeChild.position.x) * 0.08;
+
       this.leftLine.geometry.setFromPoints([
-        new THREE.Vector3(0, 6.5, 0),
-        new THREE.Vector3(this.activeBranch.position.x, 0, 0)
+        new THREE.Vector3(0, 5.5, 0),
+        new THREE.Vector3(this.activeBranch.position.x, -0.5, 0)
+      ]);
+      this.activeChildLine.geometry.setFromPoints([
+        new THREE.Vector3(this.activeBranch.position.x, -0.5, 0),
+        new THREE.Vector3(this.activeChild.position.x, -5.0, 0)
       ]);
 
       if (opacity > 0) {
         requestAnimationFrame(collapse);
       } else {
         this.staleBranch.visible = false;
+        this.staleChild.visible = false;
         this.rightLine.visible = false;
+        this.staleChildLine.visible = false;
         if (onComplete) onComplete();
       }
     };
