@@ -151,10 +151,27 @@
             <span><strong>Kernel:</strong> Gaussian Kernel f(&ell;) = (1/&sigma;&radic;(2&pi;)) e^(-&frac12;((&ell;-&mu;)/&sigma;)&sup2;)</span>
           </div>
 
-          <div style="margin-top: 16px; display: flex; gap: 10px;">
-            <button id="injectAnomalyBtn" class="btn-pill-secondary-dark" style="border-color: rgba(239, 68, 68, 0.5); color: #EF4444;">
-              <span data-icon="alertTriangle"></span> Inject 8.5% Outage Anomaly
-            </button>
+          <!-- Anomaly Injection Controller with Editable Target Rate & Presets -->
+          <div style="margin-top: 16px; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.08); border-radius: var(--radius-inner); padding: 12px 14px;">
+            <div style="display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 8px;">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span style="font-size: 11px; font-family: var(--font-mono); color: var(--text-dark-muted);">Target Outage Rate:</span>
+                <div style="display: flex; align-items: center; background: #000000; border: 1px solid rgba(239, 68, 68, 0.4); border-radius: 9999px; padding: 2px 10px;">
+                  <input type="number" id="anomalyRateInput" value="8.5" min="2.0" max="30.0" step="0.5" 
+                    style="width: 50px; background: transparent; border: none; outline: none; color: #EF4444; font-family: var(--font-mono); font-size: 13px; font-weight: 700; text-align: right;" />
+                  <span style="color: #EF4444; font-family: var(--font-mono); font-size: 12px; margin-left: 2px;">%</span>
+                </div>
+              </div>
+              <button id="injectAnomalyBtn" class="btn-pill-secondary-dark" style="border-color: rgba(239, 68, 68, 0.6); color: #EF4444; font-weight: 600; padding: 6px 16px; cursor: pointer;">
+                <span data-icon="alertTriangle"></span> Inject Outage Anomaly
+              </button>
+            </div>
+            <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;" id="anomalyPresetRow">
+              <span style="font-size: 10px; color: var(--text-dark-muted);">Test Rates:</span>
+              <button class="anomaly-preset-btn btn-pill-secondary-dark" data-rate="4.2" style="padding: 2px 10px; font-size: 10px; cursor: pointer;">4.2% Soft Drift</button>
+              <button class="anomaly-preset-btn btn-pill-secondary-dark" data-rate="8.5" style="padding: 2px 10px; font-size: 10px; border-color: rgba(239, 68, 68, 0.5); color: #EF4444; cursor: pointer;">8.5% Critical Outage (Default)</button>
+              <button class="anomaly-preset-btn btn-pill-secondary-dark" data-rate="15.0" style="padding: 2px 10px; font-size: 10px; cursor: pointer;">15.0% Catastrophic</button>
+            </div>
           </div>
         </div>
       </div>
@@ -203,13 +220,21 @@
             <button class="btn-pill-secondary-dark mcp-btn" data-tool="flagsmith_explain_flag_for_identity" style="font-size: 11px; padding: 6px 14px;">flagsmith_explain_flag_for_identity</button>
           </div>
 
-          <!-- Dynamic Identity Evaluator Row -->
-          <div id="mcpIdentityRow" style="display: none; align-items: center; gap: 10px; margin-bottom: 12px; background: rgba(255,255,255,0.04); padding: 8px 12px; border-radius: var(--radius-pill); border: 1px solid rgba(255,255,255,0.1);">
-            <span style="font-size: 11px; font-family: var(--font-mono); color: var(--text-dark-muted);">Target Identity:</span>
-            <input type="text" id="mcpIdentityInput" value="user_enterprise_982" style="flex: 1; background: #000000; border: 1px solid rgba(255,255,255,0.2); border-radius: 9999px; padding: 4px 12px; font-size: 11px; color: #FFFFFF; font-family: var(--font-mono);" />
-            <button id="mcpExecIdentityBtn" class="btn-pill-white" style="padding: 4px 12px; font-size: 11px;">
-              <span data-icon="play"></span> Evaluate
-            </button>
+          <!-- Dynamic Identity Evaluator Row with 3 Preset Identities -->
+          <div id="mcpIdentityRow" style="display: none; flex-direction: column; gap: 8px; margin-bottom: 12px; background: rgba(255,255,255,0.04); padding: 10px 14px; border-radius: var(--radius-inner); border: 1px solid rgba(255,255,255,0.1);">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span style="font-size: 11px; font-family: var(--font-mono); color: var(--text-dark-muted);">Target Identity:</span>
+              <input type="text" id="mcpIdentityInput" value="user_enterprise_982" style="flex: 1; background: #000000; border: 1px solid rgba(255,255,255,0.2); border-radius: 9999px; padding: 4px 12px; font-size: 11px; color: #FFFFFF; font-family: var(--font-mono);" />
+              <button id="mcpExecIdentityBtn" class="btn-pill-white" style="padding: 4px 14px; font-size: 11px; cursor: pointer;">
+                <span data-icon="play"></span> Evaluate
+              </button>
+            </div>
+            <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+              <span style="font-size: 10px; color: var(--text-dark-muted);">Test Identities:</span>
+              <button class="mcp-id-preset btn-pill-secondary-dark" data-id="user_enterprise_982" style="padding: 2px 8px; font-size: 10px; border-color: var(--accent-emerald); cursor: pointer;">user_enterprise_982 (Enterprise)</button>
+              <button class="mcp-id-preset btn-pill-secondary-dark" data-id="user_beta_tester_404" style="padding: 2px 8px; font-size: 10px; cursor: pointer;">user_beta_tester_404 (Beta)</button>
+              <button class="mcp-id-preset btn-pill-secondary-dark" data-id="user_free_tier_101" style="padding: 2px 8px; font-size: 10px; cursor: pointer;">user_free_tier_101 (Standard)</button>
+            </div>
           </div>
 
           <pre id="mcpJsonBox" style="background: #000000; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: var(--radius-inner); padding: 14px; font-family: var(--font-mono); font-size: 11px; color: #FFFFFF; line-height: 1.6; max-height: 200px; overflow-y: auto;">
@@ -387,6 +412,8 @@
       var maxPoints = 60;
       var currentErrorRate = 0.12;
       var isAlertMode = false;
+      var activeAnomalyTarget = 8.5;
+      var mcpHeartbeatPulse = 0.0;
 
       for (var i = 0; i < maxPoints; i++) {
         points.push(0.10 + Math.random() * 0.08);
@@ -428,30 +455,35 @@
         ctx.beginPath();
         var stepX = w / (maxPoints - 1);
         for (var j = 0; j < points.length; j++) {
-          var y = (h - 15) - (points[j] / 10.0) * (h - 30);
+          var y = (h - 15) - (points[j] / 16.0) * (h - 30);
           if (j === 0) ctx.moveTo(0, y);
           else ctx.lineTo(j * stepX, y);
         }
 
-        ctx.strokeStyle = isAlertMode ? '#EF4444' : '#10B981';
+        var isBreach = currentErrorRate > 2.0;
+        ctx.strokeStyle = isBreach ? '#EF4444' : (currentErrorRate > 1.0 ? '#F59E0B' : '#10B981');
         ctx.lineWidth = 2.5;
         ctx.stroke();
 
         ctx.lineTo(w, h);
         ctx.lineTo(0, h);
         ctx.closePath();
-        ctx.fillStyle = isAlertMode ? 'rgba(239, 68, 68, 0.18)' : 'rgba(16, 185, 129, 0.12)';
+        ctx.fillStyle = isBreach ? 'rgba(239, 68, 68, 0.22)' : 'rgba(16, 185, 129, 0.12)';
         ctx.fill();
       }
 
       // Stream loop: tick every 80ms
       setInterval(function() {
         var nextVal;
+        var loadJitter = (currentLoad / 10000) * 0.45;
         if (isAlertMode) {
-          nextVal = 8.2 + Math.random() * 0.9;
+          nextVal = (activeAnomalyTarget - 0.4) + Math.random() * 0.8 + loadJitter;
         } else {
-          nextVal = 0.10 + Math.random() * 0.08;
+          nextVal = 0.08 + Math.random() * (0.08 + loadJitter) + (mcpHeartbeatPulse * 0.25);
         }
+        if (mcpHeartbeatPulse > 0.05) mcpHeartbeatPulse *= 0.85;
+        else mcpHeartbeatPulse = 0;
+
         currentErrorRate = nextVal;
         points.shift();
         points.push(nextVal);
@@ -459,9 +491,12 @@
 
         var statusEl = document.getElementById('telemetryCurrentStatus');
         if (statusEl) {
-          if (isAlertMode) {
+          if (nextVal > 2.0) {
             statusEl.textContent = 'CRITICAL SLO BREACH: ' + nextVal.toFixed(2) + '% (>2.0% SLO)';
             statusEl.style.color = '#EF4444';
+          } else if (nextVal > 1.0) {
+            statusEl.textContent = 'WARNING DRIFT: ' + nextVal.toFixed(2) + '%';
+            statusEl.style.color = '#F59E0B';
           } else {
             statusEl.textContent = 'CURRENT: ' + nextVal.toFixed(2) + '% (HEALTHY)';
             statusEl.style.color = 'var(--accent-emerald)';
@@ -479,10 +514,18 @@
 
       var loadSlider = document.getElementById('sentryLoadSlider');
       var loadVal = document.getElementById('sentryLoadVal');
+
+      function updateIngressLoad(load) {
+        currentLoad = load;
+        if (loadVal) loadVal.textContent = currentLoad.toLocaleString() + ' req/s';
+        if (window.sentry3D && typeof window.sentry3D.setLoad === 'function') {
+          window.sentry3D.setLoad(currentLoad);
+        }
+      }
+
       if (loadSlider) {
         loadSlider.addEventListener('input', function() {
-          currentLoad = parseInt(loadSlider.value);
-          if (loadVal) loadVal.textContent = currentLoad.toLocaleString() + ' req/s';
+          updateIngressLoad(parseInt(loadSlider.value));
         });
       }
 
@@ -515,14 +558,15 @@
         latCtx.stroke();
         latCtx.setLineDash([]);
 
-        var loadFactor = (currentLoad / 10000) * 16;
-        var muH = 60 + loadFactor;
-        var sigH = 12 + (currentLoad / 10000) * 3;
+        // Noticeable rightward latency shift scaling with Ingress Load!
+        var loadFactor = (currentLoad / 10000) * 65;
+        var muH = 50 + loadFactor;
+        var sigH = 11 + (currentLoad / 10000) * 16;
 
-        var muA1 = 75 + loadFactor;
+        var muA1 = 70 + loadFactor;
         var sigA1 = 18;
-        var muA2 = 285;
-        var sigA2 = 42;
+        var muA2 = 275 + (currentLoad / 10000) * 35;
+        var sigA2 = 38;
 
         latTime += 0.03;
         var shimmer = Math.sin(latTime * 3) * 0.03;
@@ -532,8 +576,8 @@
         for (var px = 0; px <= w; px += step) {
           var ms = (px / w) * 400;
           var dH = (1 / (sigH * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * Math.pow((ms - muH) / sigH, 2));
-          var dA = 0.3 * (1 / (sigA1 * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * Math.pow((ms - muA1) / sigA1, 2)) +
-                   0.7 * (1 / (sigA2 * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * Math.pow((ms - muA2) / sigA2, 2));
+          var dA = 0.25 * (1 / (sigA1 * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * Math.pow((ms - muA1) / sigA1, 2)) +
+                   0.75 * (1 / (sigA2 * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * Math.pow((ms - muA2) / sigA2, 2));
 
           var d = (1 - currentMorph) * dH + currentMorph * dA;
           var py = (h - 15) - (d * 2200) * (1 + shimmer);
@@ -556,16 +600,19 @@
         latCtx.fillStyle = 'rgba(' + rCol + ',' + gCol + ',' + bCol + ',' + (0.12 + currentMorph * 0.08) + ')';
         latCtx.fill();
 
-        // Dynamic Percentile Markers
+        // Dynamic Percentile Markers scaling with currentLoad and currentMorph
         var p50 = Math.round((1 - currentMorph) * muH + currentMorph * 185);
         var p90 = Math.round((1 - currentMorph) * (muH + 1.28 * sigH) + currentMorph * 310);
         var p99 = Math.round((1 - currentMorph) * (muH + 2.33 * sigH) + currentMorph * 385);
 
         var statEl = document.getElementById('latencyStatsTag');
         if (statEl) {
-          if (currentMorph > 0.5) {
+          if (currentMorph > 0.4 || p99 >= 200) {
             statEl.textContent = 'P50: ' + p50 + 'ms • P90: ' + p90 + 'ms • P99: ' + p99 + 'ms (SLO BREACH)';
             statEl.style.color = '#EF4444';
+          } else if (p99 > 150) {
+            statEl.textContent = 'P50: ' + p50 + 'ms • P90: ' + p90 + 'ms • P99: ' + p99 + 'ms (HIGH LOAD)';
+            statEl.style.color = '#F59E0B';
           } else {
             statEl.textContent = 'P50: ' + p50 + 'ms • P90: ' + p90 + 'ms • P99: ' + p99 + 'ms (HEALTHY)';
             statEl.style.color = 'var(--accent-emerald)';
@@ -576,58 +623,175 @@
       }
       requestAnimationFrame(drawLatencySpectrum);
 
-      // Anomaly Injection
+      // Gradual Anomaly Injection with Custom Target Rates
       var anomalyBtn = document.getElementById('injectAnomalyBtn');
+      var rateInput = document.getElementById('anomalyRateInput');
       var pBox = document.getElementById('proposalBox');
       var pHeader = document.getElementById('propHeaderTag');
       var pTitle = document.getElementById('propTitle');
       var pDesc = document.getElementById('propDesc');
       var authBtn = document.getElementById('authProposalBtn');
+      var isSentryTransitioning = false;
+
+      function triggerAnomalyInjection(targetRate) {
+        if (isSentryTransitioning) return;
+        isSentryTransitioning = true;
+        isAlertMode = true;
+        activeAnomalyTarget = targetRate;
+
+        if (anomalyBtn) {
+          anomalyBtn.disabled = true;
+          anomalyBtn.style.opacity = '0.6';
+        }
+
+        var startLoad = currentLoad;
+        var endLoad = Math.min(10000, Math.max(5000, Math.round(2500 + targetRate * 500)));
+        var totalSteps = 15;
+        var step = 0;
+
+        var animTimer = setInterval(function() {
+          step++;
+          var frac = step / totalSteps;
+
+          targetMorph = frac;
+
+          // Interpolate load slider
+          var curL = Math.round(startLoad + (endLoad - startLoad) * frac);
+          if (loadSlider) loadSlider.value = curL;
+          updateIngressLoad(curL);
+
+          // Interpolate error rate
+          var curRate = (0.12 + (targetRate - 0.12) * frac).toFixed(2);
+          points.shift();
+          points.push(parseFloat(curRate));
+          drawOscilloscope();
+
+          // 3D Sentinel Shield gradual morph
+          if (window.sentry3D && typeof window.sentry3D.setGradualAlarm === 'function') {
+            window.sentry3D.setGradualAlarm(frac);
+          }
+
+          if (pBox) {
+            pBox.style.borderColor = frac > 0.5 ? '#EF4444' : '#F59E0B';
+          }
+
+          if (step >= totalSteps) {
+            clearInterval(animTimer);
+            isSentryTransitioning = false;
+            if (anomalyBtn) {
+              anomalyBtn.disabled = false;
+              anomalyBtn.style.opacity = '1';
+            }
+
+            if (pHeader) {
+              pHeader.textContent = '[EMERGENCY_PROPOSAL] SLO_BREACH_CIRCUIT_BREAKER • ID: prop_crit_' + Math.round(targetRate * 10);
+              pHeader.style.color = '#EF4444';
+            }
+            if (pTitle) {
+              pTitle.textContent = 'CRITICAL INCIDENT: Canary Outage Detected (' + targetRate.toFixed(1) + '% Error Rate)';
+            }
+            if (pDesc) {
+              pDesc.textContent = 'Automated release gate tripped. Canary error rate (' + targetRate.toFixed(1) + '%) exceeded the 2.0% SLO boundary. Sentry proposes an immediate rollback mutation via Flagsmith MCP to restore baseline stability.';
+            }
+            if (authBtn) {
+              authBtn.innerHTML = '<span data-icon="shieldCheck"></span> Authorize Emergency Rollback via MCP';
+              authBtn.disabled = false;
+              authBtn.style.opacity = '1';
+            }
+            document.querySelectorAll('[data-icon]').forEach(function(el) {
+              var icon = el.getAttribute('data-icon');
+              if (typeof getIcon === 'function') el.innerHTML = getIcon(icon);
+            });
+          }
+        }, 80);
+      }
 
       if (anomalyBtn) {
         anomalyBtn.addEventListener('click', function() {
-          isAlertMode = true;
-          targetMorph = 1.0;
-          if (window.sentry3D) window.sentry3D.setAlarmState(true);
-
-          if (pBox) pBox.style.borderColor = '#EF4444';
-          if (pHeader) {
-            pHeader.textContent = '[EMERGENCY_PROPOSAL] SLO_BREACH_CIRCUIT_BREAKER • ID: prop_crit_091';
-            pHeader.style.color = '#EF4444';
-          }
-          if (pTitle) pTitle.textContent = 'CRITICAL INCIDENT: Canary Outage Detected (8.5% Error Rate)';
-          if (pDesc) pDesc.textContent = 'Automated release gate tripped. Canary error rate exceeded the 2.0% SLO boundary. Sentry proposes an immediate rollback mutation via Flagsmith MCP to restore baseline stability.';
-          if (authBtn) authBtn.innerHTML = '<span data-icon="shieldCheck"></span> Authorize Emergency Rollback via MCP';
-          document.querySelectorAll('[data-icon]').forEach(function(el) {
-            var icon = el.getAttribute('data-icon');
-            if (typeof getIcon === 'function') el.innerHTML = getIcon(icon);
-          });
+          var val = rateInput ? parseFloat(rateInput.value) : 8.5;
+          if (isNaN(val) || val <= 0) val = 8.5;
+          triggerAnomalyInjection(val);
         });
       }
 
-      // Authorization Click
+      document.querySelectorAll('.anomaly-preset-btn').forEach(function(b) {
+        b.addEventListener('click', function() {
+          var r = parseFloat(b.getAttribute('data-rate'));
+          if (rateInput) rateInput.value = r;
+
+          document.querySelectorAll('.anomaly-preset-btn').forEach(function(p) {
+            p.style.borderColor = 'rgba(255, 255, 255, 0.15)';
+            p.style.color = '#FFFFFF';
+          });
+          b.style.borderColor = 'rgba(239, 68, 68, 0.6)';
+          b.style.color = '#EF4444';
+
+          triggerAnomalyInjection(r);
+        });
+      });
+
+      // Gradual Restoration on Authorization Click
       if (authBtn) {
         authBtn.addEventListener('click', function() {
-          isAlertMode = false;
-          targetMorph = 0.0;
-          if (window.sentry3D) window.sentry3D.setAlarmState(false);
+          if (isSentryTransitioning) return;
+          isSentryTransitioning = true;
+          authBtn.disabled = true;
+          authBtn.style.opacity = '0.6';
 
-          if (pBox) pBox.style.borderColor = 'rgba(16, 185, 129, 0.4)';
-          if (pHeader) {
-            pHeader.textContent = '[MUTATION_APPLIED] APPLIED_VIA_MCP • ID: prop_exec_200';
-            pHeader.style.color = 'var(--accent-emerald)';
-          }
-          if (pTitle) pTitle.textContent = 'Mitigation Complete: Production Stabilized';
-          if (pDesc) pDesc.textContent = 'Flagsmith multivariate weights reverted to Control. P99 latency restored to 64ms. Sentry gate returned to steady-state monitoring.';
-          if (authBtn) authBtn.innerHTML = '<span data-icon="check"></span> System Fully Protected &bull; 0 Incidents Pending';
-          document.querySelectorAll('[data-icon]').forEach(function(el) {
-            var icon = el.getAttribute('data-icon');
-            if (typeof getIcon === 'function') el.innerHTML = getIcon(icon);
-          });
+          var startLoad = currentLoad;
+          var endLoad = 2500;
+          var startRate = currentErrorRate;
+          var endRate = 0.12;
+          var totalSteps = 15;
+          var step = 0;
+
+          var restTimer = setInterval(function() {
+            step++;
+            var frac = step / totalSteps;
+
+            targetMorph = 1.0 - frac;
+
+            var curL = Math.round(startLoad - (startLoad - endLoad) * frac);
+            if (loadSlider) loadSlider.value = curL;
+            updateIngressLoad(curL);
+
+            var curRate = (startRate - (startRate - endRate) * frac).toFixed(2);
+            points.shift();
+            points.push(parseFloat(curRate));
+            drawOscilloscope();
+
+            if (window.sentry3D && typeof window.sentry3D.setGradualAlarm === 'function') {
+              window.sentry3D.setGradualAlarm(1.0 - frac);
+            }
+
+            if (pBox) {
+              pBox.style.borderColor = frac > 0.5 ? 'rgba(16, 185, 129, 0.4)' : '#F59E0B';
+            }
+
+            if (step >= totalSteps) {
+              clearInterval(restTimer);
+              isSentryTransitioning = false;
+              isAlertMode = false;
+              authBtn.disabled = false;
+              authBtn.style.opacity = '1';
+
+              if (pHeader) {
+                pHeader.textContent = '[MUTATION_APPLIED] APPLIED_VIA_MCP • ID: prop_exec_200';
+                pHeader.style.color = 'var(--accent-emerald)';
+              }
+              if (pTitle) pTitle.textContent = 'Mitigation Complete: Production Stabilized';
+              if (pDesc) pDesc.textContent = 'Flagsmith multivariate weights reverted to Control. Error rate restored to 0.12%. P99 latency restored to 64ms. Sentry gate returned to steady-state monitoring.';
+              authBtn.innerHTML = '<span data-icon="check"></span> System Fully Protected &bull; 0 Incidents Pending';
+              document.querySelectorAll('[data-icon]').forEach(function(el) {
+                var icon = el.getAttribute('data-icon');
+                if (typeof getIcon === 'function') el.innerHTML = getIcon(icon);
+              });
+            }
+          }, 80);
         });
       }
 
-      // MCP Client Buttons
+      // Interactive MCP Client with Live Typewriter Stream & Cross-Visualizer Reactivity
       var mcpDefs = {
         flagsmith_get_experiment_status: {
           jsonrpc: "2.0", id: 1,
@@ -651,78 +815,118 @@
       var idInput = document.getElementById('mcpIdentityInput');
       var idBtn = document.getElementById('mcpExecIdentityBtn');
       var box = document.getElementById('mcpJsonBox');
+      var isMcpStreaming = false;
 
-      function flashBox() {
+      function streamMcpOutput(text) {
         if (!box) return;
-        box.style.borderColor = '#10B981';
-        box.style.boxShadow = '0 0 20px rgba(16, 185, 129, 0.25)';
-        setTimeout(function() {
-          box.style.borderColor = 'rgba(255,255,255,0.1)';
-          box.style.boxShadow = 'none';
-        }, 600);
+        if (isMcpStreaming) return;
+        isMcpStreaming = true;
+
+        // Pulse 3D shield and telemetry
+        if (window.sentry3D && typeof window.sentry3D.pulseMcpQuery === 'function') {
+          window.sentry3D.pulseMcpQuery();
+        }
+        mcpHeartbeatPulse = 1.0;
+
+        box.style.borderColor = '#06B6D4';
+        box.style.boxShadow = '0 0 20px rgba(6, 182, 212, 0.25)';
+
+        box.textContent = "";
+        var charIdx = 0;
+        var streamTimer = setInterval(function() {
+          charIdx += 8;
+          box.textContent = text.substring(0, charIdx) + "_";
+          if (charIdx >= text.length) {
+            clearInterval(streamTimer);
+            box.textContent = text;
+            box.style.borderColor = '#10B981';
+            box.style.boxShadow = 'none';
+            isMcpStreaming = false;
+          }
+        }, 12);
       }
 
       document.querySelectorAll('.mcp-btn').forEach(function(btn) {
-        btn.addEventListener('click', function(e) {
+        b = btn;
+        b.addEventListener('click', function() {
           document.querySelectorAll('.mcp-btn').forEach(function(b) { b.classList.remove('active'); });
           btn.classList.add('active');
           var tool = btn.getAttribute('data-tool');
-          
+
           if (tool === 'flagsmith_explain_flag_for_identity') {
             if (idRow) idRow.style.display = 'flex';
           } else {
             if (idRow) idRow.style.display = 'none';
           }
 
-          if (box && mcpDefs[tool]) {
-            box.textContent = JSON.stringify(mcpDefs[tool], null, 2);
-            flashBox();
+          if (mcpDefs[tool]) {
+            streamMcpOutput(JSON.stringify(mcpDefs[tool], null, 2));
           }
         });
       });
 
-      function executeIdentityExplanation() {
-        var idVal = idInput ? idInput.value.trim() : 'user_enterprise_982';
+      function executeIdentityExplanation(customId) {
+        var idVal = customId || (idInput ? idInput.value.trim() : 'user_enterprise_982');
         if (!idVal) idVal = 'user_enterprise_982';
+        if (idInput) idInput.value = idVal;
 
-        var isEnterprise = idVal.toLowerCase().indexOf('enterprise') !== -1 || idVal.toLowerCase().indexOf('corp') !== -1;
-        var bucket = Math.abs((idVal.split('').reduce(function(a,c){ return a + c.charCodeAt(0); }, 0) * 17) % 100);
-        
-        var assignedVariant = isEnterprise ? 'variant_speculative' : (bucket < 33 ? 'control_standard' : (bucket < 66 ? 'variant_speculative' : 'variant_ensemble'));
+        var lower = idVal.toLowerCase();
+        var isEnterprise = lower.indexOf('enterprise') !== -1 || lower.indexOf('corp') !== -1;
+        var isBeta = lower.indexOf('beta') !== -1 || lower.indexOf('test') !== -1;
+
+        var assignedVariant = isEnterprise ? 'variant_speculative' : (isBeta ? 'variant_ensemble' : 'control_standard');
+        var matchedSegment = isEnterprise ? 'Enterprise_Priority_Tier' : (isBeta ? 'Beta_Feature_Flighting' : 'Default_Public_Traffic');
+        var bucket = Math.abs((idVal.split('').reduce(function(a,c){ return a + c.charCodeAt(0); }, 0) * 19) % 100);
+
         var reason = isEnterprise 
-          ? "Matched Segment 'Enterprise Scale Tier' & Hash bucket " + bucket + "% evaluated to speculative priority."
-          : "Deterministic identity hash bucket " + bucket + "% routed to variant " + assignedVariant + " under 33/33/34 split.";
+          ? "Matched Flagsmith Segment '" + matchedSegment + "' (Priority Speculative Inference Arm)."
+          : (isBeta 
+            ? "Matched Flagsmith Segment '" + matchedSegment + "' (Multi-model Consensus Arm)." 
+            : "Deterministic identity hash bucket " + bucket + "% routed to baseline Control under standard release rules.");
 
-        mcpDefs.flagsmith_explain_flag_for_identity = {
+        var resObj = {
           jsonrpc: "2.0",
           id: Math.floor(Math.random() * 900) + 100,
           result: {
             flag_key: "ai_routing_engine",
             identity: idVal,
             assigned_variant: assignedVariant,
-            hash_bucket: bucket,
+            flagsmith_segment: matchedSegment,
+            hash_bucket_pct: bucket,
             traits_evaluated: {
               environment: "production",
-              tier: isEnterprise ? "enterprise" : "developer",
-              latency_profile: "edge_accelerated"
+              tier: isEnterprise ? "enterprise" : (isBeta ? "beta" : "standard"),
+              latency_profile: isEnterprise ? "speculative_draft" : (isBeta ? "ensemble_vote" : "direct_edge")
             },
             explanation: reason
           }
         };
 
-        if (box) {
-          box.textContent = JSON.stringify(mcpDefs.flagsmith_explain_flag_for_identity, null, 2);
-          flashBox();
-        }
+        streamMcpOutput(JSON.stringify(resObj, null, 2));
       }
 
-      if (idBtn) idBtn.addEventListener('click', executeIdentityExplanation);
+      if (idBtn) {
+        idBtn.addEventListener('click', function() {
+          executeIdentityExplanation();
+        });
+      }
+
       if (idInput) {
         idInput.addEventListener('keydown', function(e) {
           if (e.key === 'Enter') executeIdentityExplanation();
         });
       }
-    });
-  </script>
+
+      document.querySelectorAll('.mcp-id-preset').forEach(function(pill) {
+        pill.addEventListener('click', function() {
+          var id = pill.getAttribute('data-id');
+          document.querySelectorAll('.mcp-id-preset').forEach(function(p) {
+            p.style.borderColor = 'rgba(255, 255, 255, 0.15)';
+          });
+          pill.style.borderColor = 'var(--accent-emerald)';
+          executeIdentityExplanation(id);
+        });
+      });
+    });</script>
 </body>
 </html>

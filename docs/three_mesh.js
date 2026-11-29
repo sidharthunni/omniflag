@@ -474,6 +474,9 @@ class SentryShield3D {
     this.container = document.getElementById(containerId);
     if (!this.container || typeof THREE === 'undefined') return;
     this.isAlert = false;
+    this.alarmFrac = 0.0;
+    this.loadFactor = 1.0;
+    this.mcpPulse = 0.0;
     this.shockwaves = [];
     this.init();
   }
@@ -553,7 +556,9 @@ class SentryShield3D {
     const animate = () => {
       requestAnimationFrame(animate);
       time += 0.015;
-      const speed = this.isAlert ? 0.035 : 0.006;
+      const baseSpeed = 0.006 * this.loadFactor;
+      const alertSpeed = 0.035 * (0.8 + this.alarmFrac * 0.7);
+      const speed = baseSpeed * (1 - this.alarmFrac) + alertSpeed * this.alarmFrac;
 
       this.core.rotation.y += speed * 1.5;
       this.core.rotation.x += speed;
@@ -561,22 +566,29 @@ class SentryShield3D {
       this.r1.rotation.x += speed * 1.2;
       this.r2.rotation.y += speed;
 
-      if (this.isAlert) {
-        const pulse = 1 + Math.sin(time * 12) * 0.15;
+      if (this.mcpPulse > 0.02) {
+        this.mcpPulse *= 0.93;
+      } else {
+        this.mcpPulse = 0;
+      }
+
+      if (this.isAlert || this.alarmFrac > 0.05) {
+        const pulse = 1 + Math.sin(time * (8 + this.alarmFrac * 10)) * (0.15 * this.alarmFrac) + (this.mcpPulse * 0.3);
         this.core.scale.set(pulse, pulse, pulse);
 
-        // Animate expanding shockwave rings
-        this.shockwaves.forEach((sw, idx) => {
+        // Animate expanding shockwave rings with opacity scaling with alarmFrac
+        this.shockwaves.forEach((sw) => {
           sw.mesh.visible = true;
-          sw.scale += 0.03;
+          sw.scale += 0.03 * (0.5 + this.alarmFrac * 0.5);
           sw.mesh.scale.set(sw.scale, sw.scale, sw.scale);
-          sw.mesh.material.opacity = Math.max(0, 0.8 - (sw.scale - 1) * 0.5);
-          if (sw.scale > 2.6) {
+          sw.mesh.material.opacity = Math.max(0, (0.85 - (sw.scale - 1) * 0.45) * this.alarmFrac);
+          if (sw.scale > 2.8) {
             sw.scale = 1.0;
           }
         });
       } else {
-        this.core.scale.set(1, 1, 1);
+        const pulse = 1 + (this.mcpPulse * 0.35);
+        this.core.scale.set(pulse, pulse, pulse);
         this.shockwaves.forEach((sw) => {
           sw.mesh.visible = false;
         });
@@ -587,13 +599,58 @@ class SentryShield3D {
     animate();
   }
 
+  setLoad(load) {
+    this.loadFactor = Math.max(0.3, Math.min(3.5, load / 2500));
+  }
+
+  setGradualAlarm(frac) {
+    this.alarmFrac = Math.max(0, Math.min(1, frac));
+    this.isAlert = this.alarmFrac > 0.05;
+
+    // Smooth color interpolation: Emerald (0x10B981) -> Amber (0xF59E0B) -> Red (0xEF4444)
+    let r, g, b;
+    if (this.alarmFrac <= 0.5) {
+      const t = this.alarmFrac / 0.5;
+      r = (16 + (245 - 16) * t) / 255;
+      g = (185 + (158 - 185) * t) / 255;
+      b = (129 + (11 - 129) * t) / 255;
+    } else {
+      const t = (this.alarmFrac - 0.5) / 0.5;
+      r = (245 + (239 - 245) * t) / 255;
+      g = (158 + (68 - 158) * t) / 255;
+      b = (11 + (68 - 11) * t) / 255;
+    }
+
+    if (this.coreMat) this.coreMat.color.setRGB(r, g, b);
+    if (this.shieldMat) this.shieldMat.color.setRGB(r, g, b);
+    if (this.r1Mat) {
+      if (this.alarmFrac > 0.1) this.r1Mat.color.setRGB(r, g, b);
+      else this.r1Mat.color.setHex(0xFFFFFF);
+    }
+    if (this.r2Mat) {
+      if (this.alarmFrac > 0.1) this.r2Mat.color.setRGB(r, g, b);
+      else this.r2Mat.color.setHex(0x06B6D4);
+    }
+  }
+
   setAlarmState(alarm) {
-    this.isAlert = alarm;
-    const col = alarm ? 0xEF4444 : 0x10B981;
-    this.coreMat.color.setHex(col);
-    this.shieldMat.color.setHex(col);
-    this.r1Mat.color.setHex(alarm ? 0xEF4444 : 0xFFFFFF);
-    this.r2Mat.color.setHex(alarm ? 0xEF4444 : 0x06B6D4);
+    this.setGradualAlarm(alarm ? 1.0 : 0.0);
+  }
+
+  pulseMcpQuery() {
+    this.mcpPulse = 1.0;
+    if (this.coreMat && !this.isAlert) {
+      this.coreMat.color.setHex(0x06B6D4);
+      setTimeout(() => {
+        if (this.coreMat && !this.isAlert) this.coreMat.color.setHex(0x10B981);
+      }, 500);
+    }
+    if (this.r2Mat && !this.isAlert) {
+      this.r2Mat.color.setHex(0x10B981);
+      setTimeout(() => {
+        if (this.r2Mat && !this.isAlert) this.r2Mat.color.setHex(0x06B6D4);
+      }, 500);
+    }
   }
 }
 
