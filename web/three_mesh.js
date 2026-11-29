@@ -281,6 +281,8 @@ class BayesianManifold3D {
     this.alpha1 = 120;
     this.beta1 = 880;
     this.isSkewed = false;
+    this.skewRatio = 0.0;
+    this.pulseEnergy = 0.0;
     this.init();
   }
 
@@ -333,9 +335,17 @@ class BayesianManifold3D {
       this.renderer.setSize(w, h);
     });
 
+    let time = 0;
     const animate = () => {
       requestAnimationFrame(animate);
+      time += 0.02;
       this.group.rotation.y += 0.003;
+      if (this.pulseEnergy > 0.01) {
+        this.pulseEnergy *= 0.93;
+        this.surface.position.y = Math.sin(time * 10) * (0.35 * this.pulseEnergy);
+      } else {
+        this.surface.position.y = 0;
+      }
       this.renderer.render(this.scene, this.camera);
     };
     animate();
@@ -355,8 +365,9 @@ class BayesianManifold3D {
     const totalN = (this.alpha0 + this.beta0 + this.alpha1 + this.beta1);
     // Dynamic height scale grows visibly with sample size N (representing statistical precision)
     const precisionBoost = Math.min(2.5, Math.max(0.6, (totalN / 1200)));
-    const heightScale = this.isSkewed ? 2.8 : (5.5 * precisionBoost);
-    const spreadFactor = this.isSkewed ? 0.08 : (0.12 * precisionBoost);
+    const sr = (typeof this.skewRatio === 'number') ? this.skewRatio : (this.isSkewed ? 1.0 : 0.0);
+    const heightScale = (5.5 * precisionBoost) * (1 - sr) + 2.8 * sr;
+    const spreadFactor = (0.12 * precisionBoost) * (1 - sr) + 0.08 * sr;
 
     for (let i = 0; i < pos.count; i++) {
       const px = pos.getX(i);
@@ -365,14 +376,8 @@ class BayesianManifold3D {
       const dy = py - centerNormY;
       const distSq = dx * dx + dy * dy;
       
-      let z = 0;
-      if (this.isSkewed) {
-        // Dramatic asymmetrical distortion when skewed
-        const skewDistort = Math.sin(px * 0.5) * 2.2;
-        z = Math.exp(-distSq * spreadFactor) * heightScale + skewDistort;
-      } else {
-        z = Math.exp(-distSq * spreadFactor) * heightScale;
-      }
+      const skewDistort = Math.sin(px * 0.5) * (2.2 * sr);
+      const z = Math.exp(-distSq * spreadFactor) * heightScale + skewDistort;
       if (z > maxZ) maxZ = z;
       pos.setZ(i, Math.max(0, z));
     }
@@ -384,20 +389,55 @@ class BayesianManifold3D {
     }
   }
 
-  updateParameters(alpha0, beta0, alpha1, beta1, isSkewed = false) {
+  updateParameters(alpha0, beta0, alpha1, beta1, skewInput = 0) {
     this.alpha0 = alpha0;
     this.beta0 = beta0;
     this.alpha1 = alpha1;
     this.beta1 = beta1;
-    this.isSkewed = isSkewed;
-    this.planeMat.color.setHex(isSkewed ? 0xEF4444 : 0x10B981);
+    if (typeof skewInput === 'boolean') {
+      this.skewRatio = skewInput ? 1.0 : 0.0;
+      this.isSkewed = skewInput;
+    } else {
+      this.skewRatio = Math.max(0, Math.min(1, skewInput));
+      this.isSkewed = this.skewRatio > 0.4;
+    }
+
+    // Smooth color interpolation: Emerald (0x10B981) -> Amber (0xF59E0B) -> Red (0xEF4444)
+    if (this.planeMat) {
+      if (this.skewRatio <= 0.5) {
+        const t = this.skewRatio / 0.5;
+        const r = (16 + (245 - 16) * t) / 255;
+        const g = (185 + (158 - 185) * t) / 255;
+        const b = (129 + (11 - 129) * t) / 255;
+        this.planeMat.color.setRGB(r, g, b);
+      } else {
+        const t = (this.skewRatio - 0.5) / 0.5;
+        const r = (245 + (239 - 245) * t) / 255;
+        const g = (158 + (68 - 158) * t) / 255;
+        const b = (11 + (68 - 11) * t) / 255;
+        this.planeMat.color.setRGB(r, g, b);
+      }
+    }
+    this.recalculateSurface();
+  }
+
+  pulseEvaluation() {
+    this.pulseEnergy = 1.0;
+    if (this.peakMarker) {
+      this.peakMarker.scale.set(1.8, 1.8, 1.8);
+      this.markerMat.color.setHex(0x06B6D4);
+      setTimeout(() => {
+        if (this.peakMarker) {
+          this.peakMarker.scale.set(1.0, 1.0, 1.0);
+          this.markerMat.color.setHex(0xFFFFFF);
+        }
+      }, 500);
+    }
     this.recalculateSurface();
   }
 
   modulatePeak(factor) {
-    this.isSkewed = factor > 1.2;
-    this.planeMat.color.setHex(this.isSkewed ? 0xEF4444 : 0x10B981);
-    this.recalculateSurface();
+    this.pulseEvaluation();
   }
 }
 
@@ -723,9 +763,17 @@ class AstTree3D {
       this.renderer.setSize(w, h);
     });
 
+    let time = 0;
     const animate = () => {
       requestAnimationFrame(animate);
+      time += 0.02;
       this.group.rotation.y += 0.003;
+      if (this.pulseEnergy > 0.01) {
+        this.pulseEnergy *= 0.93;
+        this.surface.position.y = Math.sin(time * 10) * (0.35 * this.pulseEnergy);
+      } else {
+        this.surface.position.y = 0;
+      }
       this.renderer.render(this.scene, this.camera);
     };
     animate();
