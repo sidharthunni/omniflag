@@ -221,11 +221,12 @@
                 <span data-icon="play"></span> Route
               </button>
             </div>
-            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;" id="gatewayPresetContainer">
               <span style="font-size: 11px; color: var(--text-dark-muted); align-self: center;">Try presets:</span>
-              <button class="btn-pill-secondary-dark preset-btn" data-preset="Analyze financial statement quarterly cashflow table" style="padding: 4px 12px; font-size: 11px;">Financial Analysis</button>
-              <button class="btn-pill-secondary-dark preset-btn" data-preset="Generate low-latency autocomplete suggestions for SQL editor" style="padding: 4px 12px; font-size: 11px;">SQL Autocomplete</button>
-              <button class="btn-pill-secondary-dark preset-btn" data-preset="Classify customer support ticket sentiment and priority" style="padding: 4px 12px; font-size: 11px;">Sentiment Triage</button>
+              <button class="btn-pill-secondary-dark preset-btn active-preset" data-preset="Refactor legacy authentication middleware to async token validation" style="padding: 4px 12px; font-size: 11px; border-color: var(--accent-emerald); cursor: pointer;">Auth Refactor</button>
+              <button class="btn-pill-secondary-dark preset-btn" data-preset="Analyze financial statement quarterly cashflow table" style="padding: 4px 12px; font-size: 11px; cursor: pointer;">Financial Analysis</button>
+              <button class="btn-pill-secondary-dark preset-btn" data-preset="Generate low-latency autocomplete suggestions for SQL editor" style="padding: 4px 12px; font-size: 11px; cursor: pointer;">SQL Autocomplete</button>
+              <button class="btn-pill-secondary-dark preset-btn" data-preset="Classify customer support ticket sentiment and priority" style="padding: 4px 12px; font-size: 11px; cursor: pointer;">Sentiment Triage</button>
             </div>
           </div>
 
@@ -781,7 +782,7 @@
         });
       }
 
-      // Dynamic AI Gateway Prompt Router with Gradual Latency Counter & Interactive Typewriter Stream
+      // Dynamic AI Gateway Prompt Router with Gradual 2D/3D Manifold Morphing & Live JSON Stream
       var isEvaluating = false;
 
       function evaluatePrompt(text) {
@@ -802,7 +803,7 @@
           resArm.innerHTML = '<span style="color: #06B6D4;">Evaluating segment...</span>';
         }
         if (resModel) {
-          resModel.innerHTML = '<span style="color: #94A3B8;">Selecting optimal model...</span>';
+          resModel.innerHTML = '<span style="color: #94A3B8;">Selecting candidate model...</span>';
         }
         if (resLatency) {
           resLatency.innerHTML = '<span style="color: #06B6D4;">0.0 ms</span>';
@@ -820,53 +821,152 @@
           pBox.style.boxShadow = '0 0 24px rgba(6, 182, 212, 0.25)';
         }
 
-        // Determine destination arm, latency target, and payload
-        var armName = 'variant_speculative (Winner)';
-        var modelName = 'speculative-gemini-v2';
-        var targetLatency = 48.9;
-        var targetCost = '$0.00014 / 1k tokens';
-        var costNumeric = 0.00014;
-        var armColor = 'var(--accent-emerald)';
-        var chosenVariantKey = 'variant_speculative';
-        var fullOutput = "";
+        // Determine destination configuration based on prompt content
+        var config = null;
 
         if (lower.indexOf('financial') !== -1 || lower.indexOf('cashflow') !== -1 || lower.indexOf('statement') !== -1) {
-          armName = 'variant_ensemble';
-          modelName = 'claude-haiku-ensemble';
-          targetLatency = 82.1;
-          targetCost = '$0.00026 / 1k tokens';
-          costNumeric = 0.00026;
-          armColor = 'var(--accent-purple)';
-          chosenVariantKey = 'variant_ensemble';
-          fullOutput = '{\n  "status": "routed_success",\n  "routed_variant": "variant_ensemble",\n  "financial_analysis": {\n    "ebitda_margin_pct": 24.2,\n    "runway_months": 18,\n    "voting_consensus": "3/3 Models Agree (Gemini, Claude, GPT-4o)"\n  },\n  "flagsmith_routing": {\n    "flag_key": "ai_prompt_gateway_v2",\n    "eval_ms": 1.4,\n    "segment_matched": "Enterprise_Financial_Tier"\n  }\n}';
+          config = {
+            armName: 'variant_ensemble',
+            modelName: 'claude-haiku-ensemble',
+            targetLatency: 82.1,
+            latencyDiff: '-33% vs control',
+            targetCost: '$0.00026 / 1k tokens',
+            costNumeric: 0.00026,
+            armColor: 'var(--accent-purple)',
+            armHex: 0x8B5CF6,
+            chosenVariantKey: 'variant_ensemble',
+            segmentName: 'Enterprise_Financial_Tier',
+            deltaAlpha: 18,
+            deltaBeta: 170,
+            fullOutput: JSON.stringify({
+              status: "routed_success",
+              routed_variant: "variant_ensemble",
+              intent: "FINANCIAL_STATEMENT_AUDIT",
+              target_model: "claude-haiku-ensemble",
+              financial_metrics: {
+                ebitda_margin_pct: 24.2,
+                net_runway_months: 18,
+                consensus_voting: "3/3 Models Agree (Gemini, Claude, GPT-4o)"
+              },
+              flagsmith_routing: {
+                flag_key: "ai_prompt_gateway_v2",
+                segment_matched: "Enterprise_Financial_Tier",
+                eval_ms: 1.4
+              }
+            }, null, 2)
+          };
         } else if (lower.indexOf('sql') !== -1 || lower.indexOf('autocomplete') !== -1) {
-          armName = 'variant_speculative (Winner)';
-          modelName = 'speculative-gemini-v2';
-          targetLatency = 42.6;
-          targetCost = '$0.00012 / 1k tokens';
-          costNumeric = 0.00012;
-          armColor = 'var(--accent-emerald)';
-          chosenVariantKey = 'variant_speculative';
-          fullOutput = '{\n  "status": "routed_success",\n  "routed_variant": "variant_speculative",\n  "speculative_draft": "Gemini-2.0-Flash-Draft",\n  "verification_pass": true,\n  "token_saving": "42% reduction vs single-shot",\n  "flagsmith_routing": {\n    "flag_key": "ai_prompt_gateway_v2",\n    "eval_ms": 0.9,\n    "segment_matched": "Developer_Low_Latency"\n  }\n}';
+          config = {
+            armName: 'control_standard',
+            modelName: 'flagsmith-edge-v1',
+            targetLatency: 18.2,
+            latencyDiff: '-84% vs control',
+            targetCost: '$0.00006 / 1k tokens',
+            costNumeric: 0.00006,
+            armColor: '#06B6D4',
+            armHex: 0x06B6D4,
+            chosenVariantKey: 'control_standard',
+            segmentName: 'Developer_Low_Latency_Edge',
+            deltaAlpha: 8,
+            deltaBeta: 92,
+            fullOutput: JSON.stringify({
+              status: "routed_success",
+              routed_variant: "control_standard",
+              intent: "SQL_AUTOCOMPLETE_FAST",
+              target_model: "flagsmith-edge-v1",
+              query_completion: {
+                statement: "SELECT tenant_id, flag_state FROM edge_cache WHERE active = true;",
+                cache_hit: true,
+                speculative_confidence: 0.991
+              },
+              flagsmith_routing: {
+                flag_key: "ai_prompt_gateway_v2",
+                segment_matched: "Developer_Low_Latency_Edge",
+                eval_ms: 0.4
+              }
+            }, null, 2)
+          };
+        } else if (lower.indexOf('sentiment') !== -1 || lower.indexOf('ticket') !== -1 || lower.indexOf('triage') !== -1) {
+          config = {
+            armName: 'variant_speculative (Winner)',
+            modelName: 'gemini-2.0-flash',
+            targetLatency: 52.7,
+            latencyDiff: '-57% vs control',
+            targetCost: '$0.00016 / 1k tokens',
+            costNumeric: 0.00016,
+            armColor: '#F59E0B',
+            armHex: 0xF59E0B,
+            chosenVariantKey: 'variant_speculative',
+            segmentName: 'Enterprise_High_Priority_Triage',
+            deltaAlpha: 14,
+            deltaBeta: 98,
+            fullOutput: JSON.stringify({
+              status: "routed_success",
+              routed_variant: "variant_speculative",
+              intent: "SUPPORT_TICKET_TRIAGE",
+              target_model: "gemini-2.0-flash",
+              classification: {
+                sentiment: "URGENT_NEGATIVE",
+                confidence: 0.984,
+                category: "INFRASTRUCTURE_OUTAGE",
+                priority: "P0_IMMEDIATE_ESCALATION"
+              },
+              flagsmith_routing: {
+                flag_key: "ai_prompt_gateway_v2",
+                segment_matched: "Enterprise_High_Priority_Triage",
+                eval_ms: 1.1
+              }
+            }, null, 2)
+          };
         } else {
-          armName = 'variant_speculative (Winner)';
-          modelName = 'speculative-gemini-v2';
-          targetLatency = 48.9;
-          targetCost = '$0.00014 / 1k tokens';
-          costNumeric = 0.00014;
-          armColor = 'var(--accent-emerald)';
-          chosenVariantKey = 'variant_speculative';
-          fullOutput = '{\n  "status": "routed_success",\n  "routed_variant": "variant_speculative",\n  "classification": {\n    "sentiment": "URGENT_NEGATIVE",\n    "confidence": 0.984,\n    "category": "INFRASTRUCTURE_OUTAGE",\n    "priority": "P0_IMMEDIATE_ESCALATION"\n  },\n  "flagsmith_routing": {\n    "flag_key": "ai_prompt_gateway_v2",\n    "eval_ms": 1.2,\n    "segment_matched": "Enterprise_High_Priority"\n  }\n}';
+          // Default: Auth Middleware Refactoring
+          config = {
+            armName: 'variant_speculative (Winner)',
+            modelName: 'speculative-gemini-v2',
+            targetLatency: 38.4,
+            latencyDiff: '-68% vs control',
+            targetCost: '$0.00011 / 1k tokens',
+            costNumeric: 0.00011,
+            armColor: 'var(--accent-emerald)',
+            armHex: 0x10B981,
+            chosenVariantKey: 'variant_speculative',
+            segmentName: 'Developer_Code_Engine',
+            deltaAlpha: 15,
+            deltaBeta: 105,
+            fullOutput: JSON.stringify({
+              status: "routed_success",
+              routed_variant: "variant_speculative",
+              intent: "CODE_REFACTOR_AUTH",
+              target_model: "speculative-gemini-v2",
+              code_transformation: {
+                module: "middleware/auth.ts",
+                strategy: "async_jwt_rsa256",
+                verification_status: "speculative_draft_verified",
+                token_latency_ms: 38.4
+              },
+              flagsmith_routing: {
+                flag_key: "ai_prompt_gateway_v2",
+                segment_matched: "Developer_Code_Engine",
+                eval_ms: 0.8
+              }
+            }, null, 2)
+          };
         }
 
-        // Gradual Latency & Cost Counter Animation (10 steps over 350ms)
-        var countStep = 0;
-        var maxCountSteps = 10;
-        var counterTimer = setInterval(function() {
-          countStep++;
-          var frac = countStep / maxCountSteps;
-          var curLat = (targetLatency * frac).toFixed(1);
-          var curCost = (costNumeric * frac).toFixed(5);
+        var startAlpha = variants[config.chosenVariantKey].alpha;
+        var startBeta  = variants[config.chosenVariantKey].beta;
+
+        // Smooth gradual 12-step transition (80ms per step = ~960ms total)
+        var evalStep = 0;
+        var totalEvalSteps = 12;
+
+        var routingTimer = setInterval(function() {
+          evalStep++;
+          var frac = evalStep / totalEvalSteps;
+
+          // Latency & cost counter increment
+          var curLat = (config.targetLatency * frac).toFixed(1);
+          var curCost = (config.costNumeric * frac).toFixed(5);
 
           if (resLatency) {
             resLatency.textContent = curLat + ' ms (Benchmarking...)';
@@ -876,51 +976,61 @@
             resCost.textContent = '$' + curCost + ' / 1k tokens';
           }
 
-          if (countStep >= maxCountSteps) {
-            clearInterval(counterTimer);
+          // Real-time online Bayesian update with incoming traffic
+          variants[config.chosenVariantKey].alpha = startAlpha + Math.round(config.deltaAlpha * frac);
+          variants[config.chosenVariantKey].beta  = startBeta + Math.round(config.deltaBeta * frac);
 
-            // Set final resolved values
+          var curRate = ((variants[config.chosenVariantKey].alpha / (variants[config.chosenVariantKey].alpha + variants[config.chosenVariantKey].beta)) * 100).toFixed(1);
+          var curTotal = variants[config.chosenVariantKey].alpha + variants[config.chosenVariantKey].beta;
+
+          if (config.chosenVariantKey === 'variant_speculative') {
+            if (legSpec) legSpec.textContent = curRate + '% • Winner';
+            if (cntSpec) cntSpec.textContent = 'N=' + curTotal.toLocaleString();
+          } else if (config.chosenVariantKey === 'variant_ensemble') {
+            if (legEns) legEns.textContent = curRate + '%';
+            if (cntEns) cntEns.textContent = 'N=' + curTotal.toLocaleString();
+          } else if (config.chosenVariantKey === 'control_standard') {
+            if (legCtrl) legCtrl.textContent = curRate + '%';
+            if (cntCtrl) cntCtrl.textContent = 'N=' + curTotal.toLocaleString();
+          }
+
+          // Refresh 2D curves dynamically on EVERY tick!
+          refreshBayes(0);
+
+          // Morph 3D manifold dynamically towards active arm
+          if (window.bayes3D && typeof window.bayes3D.modulateArm === 'function') {
+            window.bayes3D.modulateArm(config.chosenVariantKey, frac, config.armHex);
+          }
+
+          if (evalStep >= totalEvalSteps) {
+            clearInterval(routingTimer);
+
+            // Final resolved telemetry state
             if (resArm) {
-              resArm.textContent = armName;
-              resArm.style.color = armColor;
+              resArm.textContent = config.armName;
+              resArm.style.color = config.armColor;
             }
             if (resModel) {
-              resModel.textContent = modelName;
+              resModel.textContent = config.modelName;
               resModel.style.color = '#FFFFFF';
             }
             if (resLatency) {
-              resLatency.textContent = targetLatency + ' ms (-' + (armName.indexOf('ensemble') !== -1 ? '33%' : '60%') + ' vs control)';
-              resLatency.style.color = armColor;
+              resLatency.textContent = config.targetLatency + ' ms (' + config.latencyDiff + ')';
+              resLatency.style.color = config.armColor;
             }
             if (resCost) {
-              resCost.textContent = targetCost;
+              resCost.textContent = config.targetCost;
               resCost.style.color = '#FFFFFF';
             }
 
-            // Real-time online Bayesian update with incoming inference data!
-            if (variants[chosenVariantKey]) {
-              variants[chosenVariantKey].alpha += 3;
-              variants[chosenVariantKey].beta += 22;
-              var curRate = ((variants[chosenVariantKey].alpha / (variants[chosenVariantKey].alpha + variants[chosenVariantKey].beta)) * 100).toFixed(1);
-              var curTotal = variants[chosenVariantKey].alpha + variants[chosenVariantKey].beta;
-              if (chosenVariantKey === 'variant_speculative') {
-                if (legSpec) legSpec.textContent = curRate + '% • Winner';
-                if (cntSpec) cntSpec.textContent = 'N=' + curTotal.toLocaleString();
-              } else if (chosenVariantKey === 'variant_ensemble') {
-                if (legEns) legEns.textContent = curRate + '%';
-                if (cntEns) cntEns.textContent = 'N=' + curTotal.toLocaleString();
-              }
-              // Refresh 2D curves so graph visibly reacts
-              refreshBayes(0);
-            }
-
-            // Kinetic pulse in 3D Manifold!
-            if (window.bayes3D) {
-              window.bayes3D.pulseEvaluation();
+            if (window.bayes3D && typeof window.bayes3D.resetArmHighlight === 'function') {
+              setTimeout(function() {
+                window.bayes3D.resetArmHighlight();
+              }, 800);
             }
 
             if (simStatus) {
-              simStatus.textContent = 'Live prompt routed to ' + chosenVariantKey + ' via Flagsmith segment. Latency: ' + targetLatency + ' ms.';
+              simStatus.textContent = 'Live prompt routed to ' + config.chosenVariantKey + ' via Flagsmith segment \'' + config.segmentName + '\'. Latency: ' + config.targetLatency + ' ms.';
             }
 
             // Stream typewriter output JSON
@@ -933,10 +1043,10 @@
               var charIdx = 0;
               var typeTimer = setInterval(function() {
                 charIdx += 8;
-                outPre.textContent = fullOutput.substring(0, charIdx) + "_";
-                if (charIdx >= fullOutput.length) {
+                outPre.textContent = config.fullOutput.substring(0, charIdx) + "_";
+                if (charIdx >= config.fullOutput.length) {
                   clearInterval(typeTimer);
-                  outPre.textContent = fullOutput;
+                  outPre.textContent = config.fullOutput;
                   if (streamBadge) {
                     streamBadge.textContent = '200 OK';
                     streamBadge.style.color = 'var(--accent-emerald)';
@@ -952,7 +1062,7 @@
               isEvaluating = false;
             }
           }
-        }, 35);
+        }, 70);
       }
 
       var routeBtn = document.getElementById('sendPromptBtn');
@@ -964,10 +1074,17 @@
       }
 
       document.querySelectorAll('.preset-btn').forEach(function(b) {
-        b.addEventListener('click', function(e) {
-          var promptText = e.target.getAttribute('data-preset');
+        b.addEventListener('click', function() {
+          var promptText = b.getAttribute('data-preset');
           var inp = document.getElementById('userPromptInput');
           if (inp) inp.value = promptText;
+
+          // Highlight selected preset pill
+          document.querySelectorAll('.preset-btn').forEach(function(p) {
+            p.style.borderColor = 'rgba(255, 255, 255, 0.15)';
+          });
+          b.style.borderColor = 'var(--accent-emerald)';
+
           evaluatePrompt(promptText);
         });
       });

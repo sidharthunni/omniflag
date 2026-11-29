@@ -436,6 +436,31 @@ class BayesianManifold3D {
     this.recalculateSurface();
   }
 
+  modulateArm(variantKey, stepFrac, armHex) {
+    this.pulseEnergy = Math.sin(stepFrac * Math.PI) * 1.5;
+    if (this.planeMat && armHex) {
+      const tc = new THREE.Color(armHex);
+      this.planeMat.color.lerp(tc, 0.45);
+    }
+    if (this.peakMarker) {
+      const s = 1.0 + Math.sin(stepFrac * Math.PI) * 1.3;
+      this.peakMarker.scale.set(s, s, s);
+      if (armHex) this.markerMat.color.set(armHex);
+    }
+    this.recalculateSurface();
+  }
+
+  resetArmHighlight() {
+    if (this.peakMarker) {
+      this.peakMarker.scale.set(1.0, 1.0, 1.0);
+      this.markerMat.color.setHex(0xFFFFFF);
+    }
+    if (this.planeMat && !this.isSkewed) {
+      this.planeMat.color.setHex(0x10B981);
+    }
+    this.recalculateSurface();
+  }
+
   modulatePeak(factor) {
     this.pulseEvaluation();
   }
