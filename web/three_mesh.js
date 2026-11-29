@@ -487,7 +487,8 @@ class SentryShield3D {
 
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
-    this.camera.position.z = 24;
+    this.camera.position.set(0, 3, 23);
+    this.camera.lookAt(0, 0, 0);
 
     this.renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
     this.renderer.setSize(width, height);
@@ -556,15 +557,24 @@ class SentryShield3D {
     const animate = () => {
       requestAnimationFrame(animate);
       time += 0.015;
-      const baseSpeed = 0.006 * this.loadFactor;
-      const alertSpeed = 0.035 * (0.8 + this.alarmFrac * 0.7);
+      const baseSpeed = 0.016 * (this.loadFactor || 1.0);
+      const alertSpeed = 0.045 * (0.8 + this.alarmFrac * 0.8);
       const speed = baseSpeed * (1 - this.alarmFrac) + alertSpeed * this.alarmFrac;
 
-      this.core.rotation.y += speed * 1.5;
-      this.core.rotation.x += speed;
-      this.shield.rotation.y -= speed * 0.8;
-      this.r1.rotation.x += speed * 1.2;
-      this.r2.rotation.y += speed;
+      // Active 3D Group Orbiting (Ensures the model is continuously in 3D motion)
+      this.group.rotation.y += 0.008 * (this.loadFactor || 1.0);
+      this.group.rotation.x = Math.sin(time * 0.7) * 0.22;
+      this.group.rotation.z = Math.cos(time * 0.5) * 0.12;
+
+      // Dynamic Gyroscopic Tumbling
+      this.core.rotation.y += speed * 2.2;
+      this.core.rotation.x += speed * 1.5;
+      this.shield.rotation.y -= speed * 1.4;
+      this.shield.rotation.z += speed * 0.8;
+      this.r1.rotation.x += speed * 2.0;
+      this.r1.rotation.y += speed * 1.4;
+      this.r2.rotation.y += speed * 1.8;
+      this.r2.rotation.z += speed * 1.2;
 
       if (this.mcpPulse > 0.02) {
         this.mcpPulse *= 0.93;
@@ -573,13 +583,13 @@ class SentryShield3D {
       }
 
       if (this.isAlert || this.alarmFrac > 0.05) {
-        const pulse = 1 + Math.sin(time * (8 + this.alarmFrac * 10)) * (0.15 * this.alarmFrac) + (this.mcpPulse * 0.3);
+        const pulse = 1 + Math.sin(time * (10 + this.alarmFrac * 12)) * (0.2 * this.alarmFrac) + (this.mcpPulse * 0.4);
         this.core.scale.set(pulse, pulse, pulse);
 
-        // Animate expanding shockwave rings with opacity scaling with alarmFrac
+        // Animate expanding shockwave rings
         this.shockwaves.forEach((sw) => {
           sw.mesh.visible = true;
-          sw.scale += 0.03 * (0.5 + this.alarmFrac * 0.5);
+          sw.scale += 0.035 * (0.6 + this.alarmFrac * 0.6);
           sw.mesh.scale.set(sw.scale, sw.scale, sw.scale);
           sw.mesh.material.opacity = Math.max(0, (0.85 - (sw.scale - 1) * 0.45) * this.alarmFrac);
           if (sw.scale > 2.8) {
@@ -587,7 +597,7 @@ class SentryShield3D {
           }
         });
       } else {
-        const pulse = 1 + (this.mcpPulse * 0.35);
+        const pulse = 1 + Math.sin(time * 3 * (this.loadFactor || 1.0)) * 0.06 + (this.mcpPulse * 0.4);
         this.core.scale.set(pulse, pulse, pulse);
         this.shockwaves.forEach((sw) => {
           sw.mesh.visible = false;
@@ -638,18 +648,23 @@ class SentryShield3D {
   }
 
   pulseMcpQuery() {
-    this.mcpPulse = 1.0;
-    if (this.coreMat && !this.isAlert) {
-      this.coreMat.color.setHex(0x06B6D4);
+    this.pulseTier(0x06B6D4);
+  }
+
+  pulseTier(tierColorHex) {
+    this.mcpPulse = 1.4;
+    if (tierColorHex && !this.isAlert) {
+      const c = new THREE.Color(tierColorHex);
+      if (this.coreMat) this.coreMat.color.copy(c);
+      if (this.shieldMat) this.shieldMat.color.copy(c);
+      if (this.r2Mat) this.r2Mat.color.copy(c);
       setTimeout(() => {
-        if (this.coreMat && !this.isAlert) this.coreMat.color.setHex(0x10B981);
-      }, 500);
-    }
-    if (this.r2Mat && !this.isAlert) {
-      this.r2Mat.color.setHex(0x10B981);
-      setTimeout(() => {
-        if (this.r2Mat && !this.isAlert) this.r2Mat.color.setHex(0x06B6D4);
-      }, 500);
+        if (!this.isAlert) {
+          if (this.coreMat) this.coreMat.color.setHex(0x10B981);
+          if (this.shieldMat) this.shieldMat.color.setHex(0x10B981);
+          if (this.r2Mat) this.r2Mat.color.setHex(0x06B6D4);
+        }
+      }, 900);
     }
   }
 }
@@ -913,7 +928,8 @@ class TelemetryVisualizer {
 
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
-    this.camera.position.z = 24;
+    this.camera.position.set(0, 3, 23);
+    this.camera.lookAt(0, 0, 0);
 
     this.renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
     this.renderer.setSize(width, height);

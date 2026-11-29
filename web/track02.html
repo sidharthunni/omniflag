@@ -791,7 +791,7 @@
         });
       }
 
-      // Interactive MCP Client with Live Typewriter Stream & Cross-Visualizer Reactivity
+      // Interactive MCP Client with Full Cross-Visualizer Reactivity
       var mcpDefs = {
         flagsmith_get_experiment_status: {
           jsonrpc: "2.0", id: 1,
@@ -815,18 +815,43 @@
       var idInput = document.getElementById('mcpIdentityInput');
       var idBtn = document.getElementById('mcpExecIdentityBtn');
       var box = document.getElementById('mcpJsonBox');
+      var hudEl = document.querySelector('#sentry3DBox .motion-hud');
       var isMcpStreaming = false;
+
+      function updateHudText(text, color) {
+        if (hudEl) {
+          hudEl.textContent = text;
+          if (color) hudEl.style.color = color;
+          setTimeout(function() {
+            if (hudEl) {
+              hudEl.textContent = 'SENTINEL POLYHEDRON • DRAG TO ORBIT';
+              hudEl.style.color = 'var(--text-dark-muted)';
+            }
+          }, 1800);
+        }
+      }
+
+      function smoothlyTransitionLoad(targetL, onComplete) {
+        var startL = currentLoad;
+        var steps = 8;
+        var s = 0;
+        var t = setInterval(function() {
+          s++;
+          var frac = s / steps;
+          var cur = Math.round(startL + (targetL - startL) * frac);
+          if (loadSlider) loadSlider.value = cur;
+          updateIngressLoad(cur);
+          if (s >= steps) {
+            clearInterval(t);
+            if (onComplete) onComplete();
+          }
+        }, 35);
+      }
 
       function streamMcpOutput(text) {
         if (!box) return;
         if (isMcpStreaming) return;
         isMcpStreaming = true;
-
-        // Pulse 3D shield and telemetry
-        if (window.sentry3D && typeof window.sentry3D.pulseMcpQuery === 'function') {
-          window.sentry3D.pulseMcpQuery();
-        }
-        mcpHeartbeatPulse = 1.0;
 
         box.style.borderColor = '#06B6D4';
         box.style.boxShadow = '0 0 20px rgba(6, 182, 212, 0.25)';
@@ -847,20 +872,36 @@
       }
 
       document.querySelectorAll('.mcp-btn').forEach(function(btn) {
-        b = btn;
-        b.addEventListener('click', function() {
+        btn.addEventListener('click', function() {
           document.querySelectorAll('.mcp-btn').forEach(function(b) { b.classList.remove('active'); });
           btn.classList.add('active');
           var tool = btn.getAttribute('data-tool');
 
-          if (tool === 'flagsmith_explain_flag_for_identity') {
-            if (idRow) idRow.style.display = 'flex';
-          } else {
+          if (tool === 'flagsmith_get_experiment_status') {
             if (idRow) idRow.style.display = 'none';
-          }
+            // Live cross-visualizer reaction!
+            smoothlyTransitionLoad(2500);
+            mcpHeartbeatPulse = 1.2;
+            if (window.sentry3D && typeof window.sentry3D.pulseTier === 'function') {
+              window.sentry3D.pulseTier(0x10B981);
+            }
+            updateHudText('SENTINEL SHIELD • EXPERIMENT AUDIT (RUNNING)', 'var(--accent-emerald)');
+            streamMcpOutput(JSON.stringify(mcpDefs.flagsmith_get_experiment_status, null, 2));
 
-          if (mcpDefs[tool]) {
-            streamMcpOutput(JSON.stringify(mcpDefs[tool], null, 2));
+          } else if (tool === 'flagsmith_list_flags') {
+            if (idRow) idRow.style.display = 'none';
+            // Live cross-visualizer reaction!
+            smoothlyTransitionLoad(3200);
+            mcpHeartbeatPulse = 0.8;
+            if (window.sentry3D && typeof window.sentry3D.pulseTier === 'function') {
+              window.sentry3D.pulseTier(0x06B6D4);
+            }
+            updateHudText('SENTINEL SHIELD • 3 PRODUCTION FLAGS AUDITED', '#06B6D4');
+            streamMcpOutput(JSON.stringify(mcpDefs.flagsmith_list_flags, null, 2));
+
+          } else if (tool === 'flagsmith_explain_flag_for_identity') {
+            if (idRow) idRow.style.display = 'flex';
+            executeIdentityExplanation('user_enterprise_982');
           }
         });
       });
@@ -877,6 +918,20 @@
         var assignedVariant = isEnterprise ? 'variant_speculative' : (isBeta ? 'variant_ensemble' : 'control_standard');
         var matchedSegment = isEnterprise ? 'Enterprise_Priority_Tier' : (isBeta ? 'Beta_Feature_Flighting' : 'Default_Public_Traffic');
         var bucket = Math.abs((idVal.split('').reduce(function(a,c){ return a + c.charCodeAt(0); }, 0) * 19) % 100);
+
+        // Cross-visualizer reaction according to chosen identity tier!
+        var targetL = isEnterprise ? 5000 : (isBeta ? 3500 : 1500);
+        var tierHex = isEnterprise ? 0x10B981 : (isBeta ? 0x8B5CF6 : 0x06B6D4);
+        var tierColorStr = isEnterprise ? 'var(--accent-emerald)' : (isBeta ? 'var(--accent-purple)' : '#06B6D4');
+        var hudLabel = isEnterprise ? 'SENTINEL SHIELD • ENTERPRISE IDENTIFIED' : (isBeta ? 'SENTINEL SHIELD • BETA CONSENSUS' : 'SENTINEL SHIELD • STANDARD IDENTITY');
+
+        smoothlyTransitionLoad(targetL);
+        mcpHeartbeatPulse = 1.0;
+
+        if (window.sentry3D && typeof window.sentry3D.pulseTier === 'function') {
+          window.sentry3D.pulseTier(tierHex);
+        }
+        updateHudText(hudLabel, tierColorStr);
 
         var reason = isEnterprise 
           ? "Matched Flagsmith Segment '" + matchedSegment + "' (Priority Speculative Inference Arm)."
