@@ -226,7 +226,7 @@ Status: HEALTHY
             <p style="font-size: 13px; color: var(--text-dark-secondary); margin-bottom: 10px;">
               Deploy on any server or local development laptop with Docker Compose:
             </p>
-            <div style="background: #000000; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: var(--radius-inner); padding: 14px; font-family: var(--font-mono); font-size: 12px; color: #FFFFFF; line-height: 1.8; overflow-x: auto;">
+            <div id="dockerCommandBox" style="background: #000000; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: var(--radius-inner); padding: 14px; font-family: var(--font-mono); font-size: 12px; color: #FFFFFF; line-height: 1.8; overflow-x: auto; min-height: 130px; transition: border-color 0.3s ease;">
               <div style="color: var(--text-dark-muted);"># Clone and boot self-hosted Flagsmith stack</div>
               <div>$ git clone https://github.com/sidharthunni/omniflag.git</div>
               <div>$ cd omniflag &amp;&amp; docker compose up -d</div>
@@ -237,7 +237,7 @@ Status: HEALTHY
             <p style="font-size: 13px; color: var(--text-dark-secondary); margin-bottom: 10px;">
               Query flags from local Flagsmith API directly via cURL:
             </p>
-            <div style="background: #000000; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: var(--radius-inner); padding: 14px; font-family: var(--font-mono); font-size: 12px; color: #FFFFFF; line-height: 1.8; overflow-x: auto;">
+            <div id="dockerCurlBox" style="background: #000000; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: var(--radius-inner); padding: 14px; font-family: var(--font-mono); font-size: 12px; color: #FFFFFF; line-height: 1.8; overflow-x: auto; min-height: 130px; transition: border-color 0.3s ease;">
               <div style="color: var(--text-dark-muted);"># Query multivariate evaluation</div>
               <div>$ curl -s http://localhost:8000/api/v1/flags/ \\</div>
               <div>&nbsp;&nbsp;&nbsp;&nbsp;-H "X-Environment-Key: ser.development_key_seeded"</div>
@@ -475,6 +475,108 @@ Status: HEALTHY
         if (window.topology3D && typeof window.topology3D.updateTrafficSplit === 'function') {
           window.topology3D.updateTrafficSplit(parseFloat(cPct), parseFloat(sPct), parseFloat(ePct));
         }
+
+        updateDockerCodeBoxes();
+      }
+
+      // Dynamic Docker Compose & Developer Integration Code Boxes
+      var dockerCmdBox = document.getElementById('dockerCommandBox');
+      var dockerCurlBox = document.getElementById('dockerCurlBox');
+      var activeDockerMode = 'default';
+
+      function updateDockerCodeBoxes(overrideMode) {
+        if (!dockerCmdBox || !dockerCurlBox) return;
+        var mode = overrideMode || activeDockerMode;
+
+        var cPct = (cWeight * 100).toFixed(1);
+        var sPct = (sWeight * 100).toFixed(1);
+        var ePct = (eWeight * 100).toFixed(1);
+
+        if (mode === 'postgres') {
+          dockerCmdBox.innerHTML = 
+            '<div style="color: var(--text-dark-muted);"># Query Postgres 15-alpine relational state &amp; schema pool</div>' +
+            '<div>$ docker compose exec postgres pg_isready -h localhost -p 5432 -U flagsmith</div>' +
+            '<div style="color: #94A3B8;">localhost:5432 - accepting connections (0.42ms socket roundtrip)</div>' +
+            '<div>$ docker compose exec postgres psql -U flagsmith -c "SELECT count(*) FROM features_feature;"</div>' +
+            '<div style="color: var(--accent-emerald);">[+] 24 features &bull; 100% migrations applied &bull; Pool: 12/50 connections active</div>';
+
+          dockerCurlBox.innerHTML = 
+            '<div style="color: var(--text-dark-muted);"># Flagsmith relational query backed by PostgreSQL</div>' +
+            '<div>$ curl -s http://localhost:8000/api/v1/flags/ai_routing_engine/</div>' +
+            '<div style="color: #CBD5E1;">{ "feature_id": 101, "engine": "Flagsmith v2.x", "allocations": { "control": "' + cPct + '%", "speculative": "' + sPct + '%", "ensemble": "' + ePct + '%" } }</div>' +
+            '<div style="color: var(--accent-emerald);">[+] 200 OK &bull; Direct PostgreSQL 15-alpine relational read (1.2ms)</div>';
+
+        } else if (mode === 'flagsmith') {
+          dockerCmdBox.innerHTML = 
+            '<div style="color: var(--text-dark-muted);"># Flagsmith v2.x engine logs &amp; speculative route execution</div>' +
+            '<div>$ docker compose logs --tail=2 flagsmith_core</div>' +
+            '<div style="color: #94A3B8;">[INFO] GET /api/v1/flags/ 200 OK (0.42ms, in-memory cache hit)</div>' +
+            '<div style="color: #94A3B8;">[INFO] Speculative Arm Routing: Fast-path haiku speculative decode enabled</div>' +
+            '<div style="color: var(--accent-emerald);">[+] Flagsmith Core Healthy &bull; 0 Silenced Warnings &bull; Python 3.11</div>';
+
+          dockerCurlBox.innerHTML = 
+            '<div style="color: var(--text-dark-muted);"># Live Flag Evaluation - Speculative Winner Mode</div>' +
+            '<div>$ curl -s http://localhost:8000/api/v1/flags/ -H "X-Environment-Key: ser.development_key_seeded"</div>' +
+            '<div style="color: #CBD5E1;">{ "winner": "variant_speculative", "allocation": "' + sPct + '%", "expected_latency": "142ms", "p99_savings": "48.2%", "consensus_guard": "passed" }</div>' +
+            '<div style="color: var(--accent-emerald);">[+] 200 OK &bull; Speculative winner surge active &bull; 0 cloud calls</div>';
+
+        } else if (mode === 'seeds') {
+          dockerCmdBox.innerHTML = 
+            '<div style="color: var(--text-dark-muted);"># Seed script verification &amp; offline flag configuration</div>' +
+            '<div>$ docker compose exec omniflag python seed_flags.py --verify-all</div>' +
+            '<div style="color: #94A3B8;">[SEED] Verified environment: &apos;development&apos; (key: ser.development_key_seeded)</div>' +
+            '<div style="color: #94A3B8;">[SEED] Multivariate Feature: ai_routing_engine (Ctrl=' + cPct + '%, Spec=' + sPct + '%, Ens=' + ePct + '%)</div>' +
+            '<div style="color: var(--accent-emerald);">[+] 3 Seeded Variations Synchronized &bull; Zero External Network Callouts</div>';
+
+          dockerCurlBox.innerHTML = 
+            '<div style="color: var(--text-dark-muted);"># Inspect seeded multivariate definitions</div>' +
+            '<div>$ curl -s http://localhost:8000/api/v1/features/ -H "Authorization: Token dev_local_token"</div>' +
+            '<div style="color: #CBD5E1;">[ { "name": "ai_routing_engine", "type": "MULTIVARIATE", "options": [ "control_standard", "variant_speculative", "variant_ensemble" ] } ]</div>' +
+            '<div style="color: var(--accent-emerald);">[+] 200 OK &bull; Fully deterministic offline test fixture populated</div>';
+
+        } else if (mode === 'airgap') {
+          dockerCmdBox.innerHTML = 
+            '<div style="color: var(--text-dark-muted);"># Air-gapped zero-egress network isolation audit</div>' +
+            '<div>$ docker compose exec flagsmith_core ping -c 1 -W 1 8.8.8.8</div>' +
+            '<div style="color: #EF4444;">ping: connect: Network is unreachable (iptables DROP 0.0.0.0/0)</div>' +
+            '<div>$ docker compose exec flagsmith_core curl -I -m 1 https://flagsmith.com</div>' +
+            '<div style="color: var(--accent-emerald);">[+] 100% Self-Sovereign Isolated Network (Zero WAN Egress Confirmed)</div>';
+
+          dockerCurlBox.innerHTML = 
+            '<div style="color: var(--text-dark-muted);"># In-memory zero-egress local flag evaluation</div>' +
+            '<div>$ curl -s http://localhost:8000/api/v1/flags/ --interface 127.0.0.1</div>' +
+            '<div style="color: #CBD5E1;">{ "air_gapped": true, "cloud_leakage_bytes": 0, "eval_duration_us": 140, "active_split": { "ctrl": "' + cPct + '%", "spec": "' + sPct + '%", "ens": "' + ePct + '%" } }</div>' +
+            '<div style="color: var(--accent-emerald);">[+] 200 OK &bull; 0.14ms latency &bull; Zero external cloud dependency</div>';
+
+        } else if (mode === 'sync') {
+          dockerCmdBox.innerHTML = 
+            '<div style="color: var(--text-dark-muted);"># Committing multivariate weights via Flagsmith Admin REST API</div>' +
+            '<div>$ curl -X PATCH http://localhost:8000/api/v1/features/ai_routing_engine/mv-options/ \\</div>' +
+            '<div>&nbsp;&nbsp;&nbsp;&nbsp;-H "Authorization: Token dev_local_token" \\</div>' +
+            '<div>&nbsp;&nbsp;&nbsp;&nbsp;-d &apos;{"control": ' + cPct + ', "speculative": ' + sPct + ', "ensemble": ' + ePct + '}&apos;</div>' +
+            '<div style="color: var(--accent-emerald);">[+] HTTP 200 OK: PostgreSQL updated in 38ms (committed transaction)</div>';
+
+          dockerCurlBox.innerHTML = 
+            '<div style="color: var(--text-dark-muted);"># Verification query post-synchronization</div>' +
+            '<div>$ curl -s http://localhost:8000/api/v1/flags/ -H "X-Environment-Key: ser.development_key_seeded"</div>' +
+            '<div style="color: #CBD5E1;">{ "status": "SYNCHRONIZED", "split": { "control": "' + cPct + '%", "speculative": "' + sPct + '%", "ensemble": "' + ePct + '%" }, "updated": "LIVE" }</div>' +
+            '<div style="color: var(--accent-emerald);">[+] 200 OK &bull; Cache invalidated &bull; PostgreSQL 15 transaction committed</div>';
+
+        } else {
+          // Default / Slider drag
+          dockerCmdBox.innerHTML = 
+            '<div style="color: var(--text-dark-muted);"># Clone and boot self-hosted Flagsmith stack</div>' +
+            '<div>$ cd omniflag &amp;&amp; docker compose ps --format "table {{.Name}}\t{{.Status}}\t{{.Ports}}"</div>' +
+            '<div style="color: #94A3B8;">flagsmith_postgres_1 &nbsp; Up 2 hours &nbsp; 127.0.0.1:5432-&gt;5432/tcp</div>' +
+            '<div style="color: #94A3B8;">flagsmith_core_1 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Up 2 hours &nbsp; 127.0.0.1:8000-&gt;8000/tcp</div>' +
+            '<div style="color: var(--accent-emerald);">[+] Active Split: Control=' + cPct + '% &bull; Speculative=' + sPct + '% &bull; Ensemble=' + ePct + '%</div>';
+
+          dockerCurlBox.innerHTML = 
+            '<div style="color: var(--text-dark-muted);"># Query multivariate evaluation from local Flagsmith API</div>' +
+            '<div>$ curl -s http://localhost:8000/api/v1/flags/ -H "X-Environment-Key: ser.development_key_seeded"</div>' +
+            '<div style="color: #CBD5E1;">{ "feature": "ai_routing_engine", "split": { "ctrl": "' + cPct + '%", "spec": "' + sPct + '%", "ens": "' + ePct + '%" }, "latency": "0.42ms" }</div>' +
+            '<div style="color: var(--accent-emerald);">[+] 200 OK &bull; 0.42ms roundtrip &bull; 0 cloud calls &bull; Local Cache Hit</div>';
+        }
       }
 
       // Smooth gradual slider transition function (10 steps over 350ms)
@@ -506,6 +608,7 @@ Status: HEALTHY
         }, 35);
       }
 
+      // High-visibility dynamic harmonic waveform engine with neon glow and floating crest HUD pills
       function drawVariantWaves() {
         if (!waveCtx || !waveCvs) return;
         var w = waveCvs.width;
@@ -530,45 +633,112 @@ Status: HEALTHY
           waveCtx.stroke();
         }
 
-        function renderHarmonicWave(weight, baseColor, alphaFill, freq, speed, phase, yBaseOffset) {
-          var amp = (h * 0.28) * Math.max(0.08, weight * 2.4);
-          var midY = (h * 0.5) + yBaseOffset;
+        var maxWeight = Math.max(cWeight, sWeight, eWeight);
+
+        function renderHarmonicWave(weight, baseColor, rgbStr, freq, speed, phase, yBaseOffset, label, xBadgeRatio) {
+          var isLeader = (weight === maxWeight && weight > 0.35);
+          // Nonlinear dynamic amplitude: low weights become gentle ripples, dominant weights surge tall!
+          var amp = Math.max(7, Math.pow(weight, 1.25) * 115);
+          var midY = (h * 0.52) + yBaseOffset;
+
+          waveCtx.save();
+          if (isLeader) {
+            waveCtx.shadowColor = baseColor;
+            waveCtx.shadowBlur = 18;
+          } else if (weight > 0.3) {
+            waveCtx.shadowColor = baseColor;
+            waveCtx.shadowBlur = 8;
+          } else {
+            waveCtx.shadowBlur = 0;
+          }
 
           waveCtx.beginPath();
-          for (var px = 0; px <= w; px += 4) {
+          var badgeX = Math.round(w * xBadgeRatio);
+          var badgeY = midY;
+
+          for (var px = 0; px <= w; px += 3) {
             var py = midY + Math.sin(px * freq + waveTime * speed + phase) * amp 
-                          + Math.sin(px * (freq * 1.8) - waveTime * (speed * 0.7)) * (amp * 0.25);
+                          + Math.sin(px * (freq * 1.8) - waveTime * (speed * 0.7)) * (amp * 0.28);
             if (px === 0) waveCtx.moveTo(px, py);
             else waveCtx.lineTo(px, py);
+
+            if (Math.abs(px - badgeX) < 4) {
+              badgeY = py;
+            }
           }
           waveCtx.strokeStyle = baseColor;
-          waveCtx.lineWidth = 2.4;
+          waveCtx.lineWidth = isLeader ? 3.8 : (weight > 0.3 ? 2.5 : 1.4);
           waveCtx.stroke();
+          waveCtx.restore();
+
+          // Gradient under-fill
+          var grad = waveCtx.createLinearGradient(0, midY - amp, 0, h);
+          var fillAlpha = Math.min(0.38, Math.max(0.04, weight * 0.45));
+          grad.addColorStop(0, 'rgba(' + rgbStr + ',' + fillAlpha + ')');
+          grad.addColorStop(1, 'rgba(' + rgbStr + ', 0.01)');
 
           waveCtx.lineTo(w, h);
           waveCtx.lineTo(0, h);
           waveCtx.closePath();
-          waveCtx.fillStyle = alphaFill;
+          waveCtx.fillStyle = grad;
           waveCtx.fill();
+
+          // Live floating HUD pill on wave crest
+          var badgeText = label + ': ' + (weight * 100).toFixed(1) + '%';
+          if (isLeader) badgeText += ' [DOMINANT]';
+
+          waveCtx.save();
+          waveCtx.font = '600 10px monospace';
+          var textMetrics = waveCtx.measureText(badgeText);
+          var bw = textMetrics.width + 16;
+          var bh = 18;
+          var bx = Math.min(w - bw - 10, Math.max(10, badgeX - bw / 2));
+          var by = Math.max(12, Math.min(h - bh - 8, badgeY - 14));
+
+          // Pill background
+          waveCtx.fillStyle = 'rgba(10, 15, 24, 0.90)';
+          waveCtx.strokeStyle = baseColor;
+          waveCtx.lineWidth = isLeader ? 1.6 : 1.0;
+          if (isLeader) {
+            waveCtx.shadowColor = baseColor;
+            waveCtx.shadowBlur = 10;
+          }
+          waveCtx.beginPath();
+          if (typeof waveCtx.roundRect === 'function') {
+            waveCtx.roundRect(bx, by, bw, bh, 4);
+          } else {
+            waveCtx.rect(bx, by, bw, bh);
+          }
+          waveCtx.fill();
+          waveCtx.stroke();
+
+          // Pill text
+          waveCtx.shadowBlur = 0;
+          waveCtx.fillStyle = isLeader ? '#FFFFFF' : baseColor;
+          waveCtx.fillText(badgeText, bx + 8, by + 13);
+          waveCtx.restore();
         }
 
         // Render waves back to front: Control (Slate), Ensemble (Purple), Speculative (Emerald)
-        renderHarmonicWave(cWeight, '#94A3B8', 'rgba(148, 163, 184, 0.12)', 0.018, 1.2, 0, 15);
-        renderHarmonicWave(eWeight, '#8B5CF6', 'rgba(139, 92, 246, 0.14)', 0.022, 1.6, 2.0, 5);
-        renderHarmonicWave(sWeight, '#10B981', 'rgba(16, 185, 129, 0.20)', 0.025, 2.0, 4.0, -10);
+        renderHarmonicWave(cWeight, '#94A3B8', '148, 163, 184', 0.016, 1.1, 0, 16, 'Control', 0.20);
+        renderHarmonicWave(eWeight, '#8B5CF6', '139, 92, 246', 0.021, 1.5, 2.0, 6, 'Ensemble', 0.50);
+        renderHarmonicWave(sWeight, '#10B981', '16, 185, 129', 0.026, 2.0, 4.0, -12, 'Speculative', 0.80);
 
         requestAnimationFrame(drawVariantWaves);
       }
       requestAnimationFrame(drawVariantWaves);
 
-      if (sliderCtrl) sliderCtrl.addEventListener('input', updateSplit);
-      if (sliderSpec) sliderSpec.addEventListener('input', updateSplit);
-      if (sliderEns) sliderEns.addEventListener('input', updateSplit);
+      if (sliderCtrl) sliderCtrl.addEventListener('input', function() { activeDockerMode = 'default'; updateSplit(); });
+      if (sliderSpec) sliderSpec.addEventListener('input', function() { activeDockerMode = 'default'; updateSplit(); });
+      if (sliderEns) sliderEns.addEventListener('input', function() { activeDockerMode = 'default'; updateSplit(); });
 
       var syncBtn = document.getElementById('syncWeightsBtn');
       var feedback = document.getElementById('syncFeedback');
       if (syncBtn) {
         syncBtn.addEventListener('click', function() {
+          activeDockerMode = 'sync';
+          updateDockerCodeBoxes('sync');
+
           syncBtn.innerHTML = '<span data-icon="refreshCw"></span> Syncing to http://localhost:8000/api/v1/flags/...';
           if (feedback) feedback.style.display = 'none';
 
@@ -650,6 +820,7 @@ Status: HEALTHY
           document.querySelectorAll('.diag-btn').forEach(function(b) { b.classList.remove('active'); });
           btn.classList.add('active');
           var probe = btn.getAttribute('data-probe');
+          activeDockerMode = probe;
 
           if (probe === 'postgres') {
             // Balanced state
@@ -689,6 +860,9 @@ Status: HEALTHY
           }
         });
       });
+
+      // Initialize Docker Code Boxes on load
+      updateDockerCodeBoxes();
     });</script>
 </body>
 </html>
