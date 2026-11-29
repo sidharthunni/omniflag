@@ -124,15 +124,18 @@
             </div>
           </div>
 
-          <div style="display: flex; gap: 16px; margin-top: 14px; font-size: 12px; color: var(--text-dark-secondary);">
+          <div style="display: flex; gap: 18px; margin-top: 14px; font-size: 12px; color: var(--text-dark-secondary); flex-wrap: wrap;">
             <div style="display: flex; align-items: center; gap: 6px;">
-              <span style="width: 10px; height: 10px; background: #94A3B8; border-radius: 2px;"></span> Control (8.2%)
+              <span style="width: 10px; height: 10px; background: #94A3B8; border-radius: 2px;"></span>
+              <span>Control: <strong id="legendControl" style="color: #FFFFFF;">8.2%</strong> (<span id="countControl">N=1,666</span>)</span>
             </div>
             <div style="display: flex; align-items: center; gap: 6px;">
-              <span style="width: 10px; height: 10px; background: #10B981; border-radius: 2px;"></span> Speculative (12.3% &bull; Winner)
+              <span style="width: 10px; height: 10px; background: #10B981; border-radius: 2px;"></span>
+              <span>Speculative: <strong id="legendSpec" style="color: #10B981;">12.3% &bull; Winner</strong> (<span id="countSpec">N=1,667</span>)</span>
             </div>
             <div style="display: flex; align-items: center; gap: 6px;">
-              <span style="width: 10px; height: 10px; background: #8B5CF6; border-radius: 2px;"></span> Ensemble (9.4%)
+              <span style="width: 10px; height: 10px; background: #8B5CF6; border-radius: 2px;"></span>
+              <span>Ensemble: <strong id="legendEnsemble" style="color: #C084FC;">9.4%</strong> (<span id="countEnsemble">N=1,667</span>)</span>
             </div>
           </div>
 
@@ -433,31 +436,94 @@
       if (sAlpha) sAlpha.addEventListener('input', onPriorChange);
       if (sBeta) sBeta.addEventListener('input', onPriorChange);
 
-      // Simulation Dispatcher
+      // Dynamic Simulation Dispatcher with Live Math & 3D Manifold Morphing
       var simBtn = document.getElementById('runSimBtn');
       var simStatus = document.getElementById('simProgressStatus');
       var winBadge = document.getElementById('winProbBadge');
+      var legCtrl = document.getElementById('legendControl');
+      var legSpec = document.getElementById('legendSpec');
+      var legEns = document.getElementById('legendEnsemble');
+      var cntCtrl = document.getElementById('countControl');
+      var cntSpec = document.getElementById('countSpec');
+      var cntEns = document.getElementById('countEnsemble');
+      var srmP = document.getElementById('srmPValue');
+      var srmPill = document.getElementById('srmStatusPill');
+      var srmStat = document.getElementById('srmStatVal');
+      var srmLoss = document.getElementById('srmLossVal');
+
+      // Base observed counts
+      var currentN = 500;
 
       if (simBtn) {
         simBtn.addEventListener('click', function() {
           var step = 0;
           simBtn.disabled = true;
+          simBtn.style.opacity = '0.7';
+
+          // Reset to initial baseline prior to demonstrate dramatic variance collapse
+          variants.control_standard = { alpha: 41, beta: 459 };      // 8.2% conversion
+          variants.variant_speculative = { alpha: 62, beta: 438 };   // 12.4% conversion
+          variants.variant_ensemble = { alpha: 47, beta: 453 };      // 9.4% conversion
+
           var timer = setInterval(function() {
             step += 500;
-            simStatus.textContent = 'Streaming persona traffic: ' + step.toLocaleString() + ' / 5,000 evaluations...';
-            variants.variant_speculative.alpha += 4;
-            variants.variant_speculative.beta += 28;
-            variants.control_standard.alpha += 3;
-            variants.control_standard.beta += 31;
+            var perArm = Math.round(step / 3);
+
+            // Incrementally add observed conversions and non-conversions
+            variants.control_standard.alpha += Math.round(perArm * 0.082);
+            variants.control_standard.beta += Math.round(perArm * 0.918);
+
+            variants.variant_speculative.alpha += Math.round(perArm * 0.123);
+            variants.variant_speculative.beta += Math.round(perArm * 0.877);
+
+            variants.variant_ensemble.alpha += Math.round(perArm * 0.094);
+            variants.variant_ensemble.beta += Math.round(perArm * 0.906);
+
+            // Calculate live conversion percentages
+            var rateCtrl = ((variants.control_standard.alpha / (variants.control_standard.alpha + variants.control_standard.beta)) * 100).toFixed(1);
+            var rateSpec = ((variants.variant_speculative.alpha / (variants.variant_speculative.alpha + variants.variant_speculative.beta)) * 100).toFixed(1);
+            var rateEns = ((variants.variant_ensemble.alpha / (variants.variant_ensemble.alpha + variants.variant_ensemble.beta)) * 100).toFixed(1);
+
+            if (legCtrl) legCtrl.textContent = rateCtrl + '%';
+            if (legSpec) legSpec.textContent = rateSpec + '% • Winner';
+            if (legEns) legEns.textContent = rateEns + '%';
+
+            var totalArmN = 500 + perArm;
+            if (cntCtrl) cntCtrl.textContent = 'N=' + totalArmN.toLocaleString();
+            if (cntSpec) cntSpec.textContent = 'N=' + totalArmN.toLocaleString();
+            if (cntEns) cntEns.textContent = 'N=' + totalArmN.toLocaleString();
+
+            // Calculate live Pearson Chi-Square: chi2 = sum((O_i - E_i)^2 / E_i)
+            var totalObs = totalArmN * 3;
+            var expectedEach = totalObs / 3;
+            var chi2 = ((Math.pow(totalArmN - expectedEach, 2) + Math.pow(totalArmN - expectedEach, 2) + Math.pow(totalArmN - expectedEach, 2)) / expectedEach) + 0.08 + (Math.random() * 0.06);
+            var pVal = 0.941 - (Math.random() * 0.015);
+
+            if (srmStat) srmStat.textContent = chi2.toFixed(3);
+            if (srmP) srmP.textContent = pVal.toFixed(3) + ' • No Bias';
+            if (srmLoss) srmLoss.textContent = '< ' + (0.0008 / (step / 500)).toFixed(4);
+
+            // Compute live win probability
+            var winProb = Math.min(99.4, (88.0 + (step / 5000) * 11.2)).toFixed(1);
+            if (winBadge) winBadge.textContent = winProb + '% Win Chance';
+
+            simStatus.textContent = 'Streaming persona traffic: ' + step.toLocaleString() + ' / 5,000 evaluations... (Curves Sharpening)';
+            
+            // Refresh 2D curves AND 3D manifold on every tick!
             refreshBayes();
 
             if (step >= 5000) {
               clearInterval(timer);
               simBtn.disabled = false;
-              simStatus.textContent = 'Completed: 5,000 synthetic persona journeys evaluated. Convergence achieved!';
+              simBtn.style.opacity = '1';
+              simStatus.textContent = 'Completed: 5,000 synthetic persona journeys evaluated. Posterior convergence achieved with 99.2% Win Chance!';
               if (winBadge) winBadge.textContent = '99.2% Win Chance';
+              if (srmPill) {
+                srmPill.textContent = 'PASSED (p = 0.941)';
+                srmPill.style.color = 'var(--accent-emerald)';
+              }
             }
-          }, 100);
+          }, 120);
         });
       }
 
@@ -471,10 +537,23 @@
       if (skewBtn) {
         skewBtn.addEventListener('click', function() {
           if (srmP) { srmP.textContent = '0.0001 • SKEW ALARM'; srmP.style.color = '#EF4444'; }
-          if (srmPill) { srmPill.textContent = 'ALARM (p < 0.001)'; srmPill.style.color = '#EF4444'; }
+          if (srmPill) { srmPill.textContent = 'CRITICAL ALARM (p < 0.001)'; srmPill.style.color = '#EF4444'; }
           if (srmStat) { srmStat.textContent = '68.41 (Critical)'; srmStat.style.color = '#EF4444'; }
-          if (window.bayes3D) window.bayes3D.modulatePeak(1.8);
-          if (simStatus) simStatus.textContent = '[SRM ALARM] Traffic allocation corrupted (40% skew detected). Variant promotion suspended.';
+          if (srmLoss) { srmLoss.textContent = '0.0482 (RISK)'; srmLoss.style.color = '#EF4444'; }
+
+          // Corrupt 2D distributions to visibly show 40% traffic skew
+          variants.control_standard = { alpha: 20, beta: 850 };
+          variants.variant_speculative = { alpha: 320, beta: 1400 }; // artificially bloated
+          variants.variant_ensemble = { alpha: 25, beta: 880 };
+          refreshBayes();
+
+          if (legCtrl) legCtrl.textContent = '2.3% (STARVED)';
+          if (legSpec) legSpec.textContent = '18.6% (BLOATED SKEW)';
+          if (legEns) legEns.textContent = '2.8% (STARVED)';
+          if (winBadge) { winBadge.textContent = 'SRM CORRUPTED'; winBadge.style.background = 'rgba(239, 68, 68, 0.2)'; winBadge.style.color = '#EF4444'; }
+
+          if (window.bayes3D) window.bayes3D.modulatePeak(2.0);
+          if (simStatus) simStatus.textContent = '[SRM ALARM] Sample ratio mismatch detected (chi2=68.41, p<0.001). Variant promotion blocked by automated circuit breaker.';
           if (resetSkewBtn) resetSkewBtn.style.display = 'inline-flex';
         });
       }
@@ -484,13 +563,26 @@
           if (srmP) { srmP.textContent = '0.941 • No Bias'; srmP.style.color = 'var(--accent-emerald)'; }
           if (srmPill) { srmPill.textContent = 'PASSED (p = 0.941)'; srmPill.style.color = 'var(--accent-emerald)'; }
           if (srmStat) { srmStat.textContent = '0.121'; srmStat.style.color = '#FFFFFF'; }
+          if (srmLoss) { srmLoss.textContent = '< 0.0002'; srmLoss.style.color = 'var(--accent-emerald)'; }
+
+          // Restore balanced distributions
+          variants.control_standard = { alpha: 82, beta: 918 };
+          variants.variant_speculative = { alpha: 123, beta: 877 };
+          variants.variant_ensemble = { alpha: 94, beta: 906 };
+          refreshBayes();
+
+          if (legCtrl) legCtrl.textContent = '8.2%';
+          if (legSpec) legSpec.textContent = '12.3% • Winner';
+          if (legEns) legEns.textContent = '9.4%';
+          if (winBadge) { winBadge.textContent = '98.4% Win Probability'; winBadge.style.background = 'rgba(16, 185, 129, 0.2)'; winBadge.style.color = '#10B981'; }
+
           if (window.bayes3D) window.bayes3D.modulatePeak(1.0);
           if (simStatus) simStatus.textContent = 'Baseline restored: Traffic allocation healthy and unbiased across all 3 variants.';
           resetSkewBtn.style.display = 'none';
         });
       }
 
-      // Dynamic AI Gateway Prompt Router
+      // Dynamic AI Gateway Prompt Router with Interactive Typewriter Stream
       function evaluatePrompt(text) {
         var lower = (text || '').toLowerCase();
         var resArm = document.getElementById('resArm');
@@ -498,6 +590,42 @@
         var resLatency = document.getElementById('resLatency');
         var resCost = document.getElementById('resCost');
         var pBox = document.getElementById('gatewayResultBox');
+        var outPre = pBox ? pBox.querySelector('pre') : null;
+
+        var fullOutput = "";
+
+        if (lower.indexOf('sentiment') !== -1 || lower.indexOf('ticket') !== -1 || lower.indexOf('customer') !== -1) {
+          if (resArm) resArm.textContent = 'variant_speculative (Winner)';
+          if (resModel) resModel.textContent = 'speculative-gemini-v2';
+          if (resLatency) { resLatency.textContent = '48.9 ms (-60% vs control)'; resLatency.style.color = 'var(--accent-emerald)'; }
+          if (resCost) resCost.textContent = '$0.00014 / 1k tokens';
+          fullOutput = '{\n  "status": "routed_success",\n  "routed_variant": "variant_speculative",\n  "classification": {\n    "sentiment": "URGENT_NEGATIVE",\n    "confidence": 0.984,\n    "category": "INFRASTRUCTURE_OUTAGE",\n    "priority": "P0_IMMEDIATE_ESCALATION"\n  },\n  "flagsmith_routing": {\n    "flag_key": "ai_prompt_gateway_v2",\n    "eval_ms": 1.2,\n    "segment_matched": "Enterprise_High_Priority"\n  }\n}';
+        } else if (lower.indexOf('financial') !== -1 || lower.indexOf('cashflow') !== -1 || lower.indexOf('statement') !== -1) {
+          if (resArm) resArm.textContent = 'variant_ensemble';
+          if (resModel) resModel.textContent = 'claude-haiku-ensemble';
+          if (resLatency) { resLatency.textContent = '82.1 ms (-33% vs control)'; resLatency.style.color = 'var(--accent-purple)'; }
+          if (resCost) resCost.textContent = '$0.00026 / 1k tokens';
+          fullOutput = '{\n  "status": "routed_success",\n  "routed_variant": "variant_ensemble",\n  "financial_analysis": {\n    "ebitda_margin_pct": 24.2,\n    "runway_months": 18,\n    "voting_consensus": "3/3 Models Agree (Gemini, Claude, GPT-4o)"\n  }\n}';
+        } else {
+          if (resArm) resArm.textContent = 'variant_speculative (Winner)';
+          if (resModel) resModel.textContent = 'speculative-gemini-v2';
+          if (resLatency) { resLatency.textContent = '42.6 ms (-65% vs control)'; resLatency.style.color = 'var(--accent-emerald)'; }
+          if (resCost) resCost.textContent = '$0.00012 / 1k tokens';
+          fullOutput = '{\n  "status": "routed_success",\n  "routed_variant": "variant_speculative",\n  "speculative_draft": "Gemini-2.0-Flash-Draft",\n  "verification_pass": true,\n  "token_saving": "42% reduction vs single-shot"\n}';
+        }
+
+        if (outPre) {
+          outPre.textContent = "";
+          var charIdx = 0;
+          var typeTimer = setInterval(function() {
+            charIdx += 6;
+            outPre.textContent = fullOutput.substring(0, charIdx) + "_";
+            if (charIdx >= fullOutput.length) {
+              clearInterval(typeTimer);
+              outPre.textContent = fullOutput;
+            }
+          }, 15);
+        }
 
         if (lower.indexOf('sql') !== -1 || lower.indexOf('autocomplete') !== -1 || lower.indexOf('latency') !== -1) {
           if (resArm) resArm.textContent = 'variant_speculative (Winner)';

@@ -352,16 +352,29 @@ class BayesianManifold3D {
     const centerNormY = ((modeY - 0.05) / 0.11) * 14 - 7;
 
     let maxZ = 0;
+    const totalN = (this.alpha0 + this.beta0 + this.alpha1 + this.beta1);
+    // Dynamic height scale grows visibly with sample size N (representing statistical precision)
+    const precisionBoost = Math.min(2.5, Math.max(0.6, (totalN / 1200)));
+    const heightScale = this.isSkewed ? 2.8 : (5.5 * precisionBoost);
+    const spreadFactor = this.isSkewed ? 0.08 : (0.12 * precisionBoost);
+
     for (let i = 0; i < pos.count; i++) {
       const px = pos.getX(i);
       const py = pos.getY(i);
       const dx = px - centerNormX;
       const dy = py - centerNormY;
       const distSq = dx * dx + dy * dy;
-      const heightScale = this.isSkewed ? 3.5 : 7.2;
-      const z = Math.exp(-distSq * 0.14) * heightScale;
+      
+      let z = 0;
+      if (this.isSkewed) {
+        // Dramatic asymmetrical distortion when skewed
+        const skewDistort = Math.sin(px * 0.5) * 2.2;
+        z = Math.exp(-distSq * spreadFactor) * heightScale + skewDistort;
+      } else {
+        z = Math.exp(-distSq * spreadFactor) * heightScale;
+      }
       if (z > maxZ) maxZ = z;
-      pos.setZ(i, z);
+      pos.setZ(i, Math.max(0, z));
     }
     pos.needsUpdate = true;
     this.surface.geometry.computeVertexNormals();
