@@ -397,7 +397,7 @@ Status: HEALTHY
         window.topology3D = new NetworkTopology3D('topology3DBox');
       }
 
-      // Continuous 60fps Multi-Variant Ingress Waveform Stream Canvas
+      // Continuous 60fps Multi-Variant Ingress Waveform Stream Canvas with Full Cross-Visualizer Integration
       var waveCvs = document.getElementById('variantWaveCanvas');
       var waveCtx = waveCvs ? waveCvs.getContext('2d') : null;
       var waveTime = 0;
@@ -422,10 +422,24 @@ Status: HEALTHY
       var rateSpec = document.getElementById('rateSpec');
       var rateEns = document.getElementById('rateEns');
       var rateTotal = document.getElementById('rateTotal');
+      var hudEl = document.querySelector('#topology3DBox .motion-hud');
 
       var cWeight = 0.333;
       var sWeight = 0.333;
       var eWeight = 0.334;
+
+      function updateHudText(text, color) {
+        if (hudEl) {
+          hudEl.textContent = text;
+          if (color) hudEl.style.color = color;
+          setTimeout(function() {
+            if (hudEl) {
+              hudEl.textContent = 'CLUSTER TOPOLOGY • DRAG TO ORBIT';
+              hudEl.style.color = 'var(--text-dark-muted)';
+            }
+          }, 1800);
+        }
+      }
 
       function updateSplit() {
         var c = parseInt(sliderCtrl.value) || 0;
@@ -458,9 +472,38 @@ Status: HEALTHY
         if (sValSpec) sValSpec.textContent = s + '%';
         if (sValEns) sValEns.textContent = e + '%';
 
-        if (window.topology3D) {
+        if (window.topology3D && typeof window.topology3D.updateTrafficSplit === 'function') {
           window.topology3D.updateTrafficSplit(parseFloat(cPct), parseFloat(sPct), parseFloat(ePct));
         }
+      }
+
+      // Smooth gradual slider transition function (10 steps over 350ms)
+      function smoothlyTransitionWeights(targetC, targetS, targetE, onComplete) {
+        var startC = parseInt(sliderCtrl.value) || 33;
+        var startS = parseInt(sliderSpec.value) || 33;
+        var startE = parseInt(sliderEns.value) || 34;
+
+        var steps = 10;
+        var step = 0;
+        var anim = setInterval(function() {
+          step++;
+          var frac = step / steps;
+
+          var curC = Math.round(startC + (targetC - startC) * frac);
+          var curS = Math.round(startS + (targetS - startS) * frac);
+          var curE = Math.round(startE + (targetE - startE) * frac);
+
+          if (sliderCtrl) sliderCtrl.value = curC;
+          if (sliderSpec) sliderSpec.value = curS;
+          if (sliderEns) sliderEns.value = curE;
+
+          updateSplit();
+
+          if (step >= steps) {
+            clearInterval(anim);
+            if (onComplete) onComplete();
+          }
+        }, 35);
       }
 
       function drawVariantWaves() {
@@ -471,7 +514,7 @@ Status: HEALTHY
 
         waveTime += 0.025;
 
-        // Subtle Grid
+        // Grid lines
         waveCtx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
         waveCtx.lineWidth = 1;
         for (var x = 40; x < w; x += 60) {
@@ -488,7 +531,7 @@ Status: HEALTHY
         }
 
         function renderHarmonicWave(weight, baseColor, alphaFill, freq, speed, phase, yBaseOffset) {
-          var amp = (h * 0.25) * Math.max(0.08, weight * 2.2);
+          var amp = (h * 0.28) * Math.max(0.08, weight * 2.4);
           var midY = (h * 0.5) + yBaseOffset;
 
           waveCtx.beginPath();
@@ -499,7 +542,7 @@ Status: HEALTHY
             else waveCtx.lineTo(px, py);
           }
           waveCtx.strokeStyle = baseColor;
-          waveCtx.lineWidth = 2.2;
+          waveCtx.lineWidth = 2.4;
           waveCtx.stroke();
 
           waveCtx.lineTo(w, h);
@@ -509,7 +552,7 @@ Status: HEALTHY
           waveCtx.fill();
         }
 
-        // Render waves back to front
+        // Render waves back to front: Control (Slate), Ensemble (Purple), Speculative (Emerald)
         renderHarmonicWave(cWeight, '#94A3B8', 'rgba(148, 163, 184, 0.12)', 0.018, 1.2, 0, 15);
         renderHarmonicWave(eWeight, '#8B5CF6', 'rgba(139, 92, 246, 0.14)', 0.022, 1.6, 2.0, 5);
         renderHarmonicWave(sWeight, '#10B981', 'rgba(16, 185, 129, 0.20)', 0.025, 2.0, 4.0, -10);
@@ -528,9 +571,18 @@ Status: HEALTHY
         syncBtn.addEventListener('click', function() {
           syncBtn.innerHTML = '<span data-icon="refreshCw"></span> Syncing to http://localhost:8000/api/v1/flags/...';
           if (feedback) feedback.style.display = 'none';
+
+          if (window.topology3D && typeof window.topology3D.pulseProbe === 'function') {
+            window.topology3D.pulseProbe(0x10B981);
+          }
+          updateHudText('CLUSTER TOPOLOGY • WEIGHTS COMMITTED (200 OK)', 'var(--accent-emerald)');
+
           setTimeout(function() {
             syncBtn.innerHTML = '<span data-icon="check"></span> Weights Synchronized Successfully';
-            if (feedback) feedback.style.display = 'block';
+            if (feedback) {
+              feedback.textContent = '[200 OK] Weights Synced to Flagsmith PostgreSQL Core: Ctrl=' + (cWeight*100).toFixed(0) + '%, Spec=' + (sWeight*100).toFixed(0) + '%, Ens=' + (eWeight*100).toFixed(0) + '% (38ms)';
+              feedback.style.display = 'block';
+            }
             document.querySelectorAll('[data-icon]').forEach(function(el) {
               var icon = el.getAttribute('data-icon');
               if (typeof getIcon === 'function') el.innerHTML = getIcon(icon);
@@ -539,7 +591,7 @@ Status: HEALTHY
         });
       }
 
-      // Self-Hosted Diagnostics Console Probes
+      // Self-Hosted Diagnostics Console Probes with Typewriter Streaming & Cross-Visualizer Reactivity
       var diagData = {
         postgres: "[PROBE: POSTGRESQL 15-ALPINE]\nHost: localhost:5432 • User: flagsmith • Database: flagsmith\n$ pg_isready -h localhost -p 5432 -U flagsmith\n> accepting connections (0.42ms socket roundtrip)\nStorage: /var/lib/postgresql/data (docker volume mounted)\nTables: 24 active • Migrations: 100% applied • Pool: 12/50 connections active\nStatus: HEALTHY",
         flagsmith: JSON.stringify({
@@ -549,40 +601,94 @@ Status: HEALTHY
           version: "v2.114.0",
           organization: "OmniFlag Core",
           active_environments: ["production", "development"],
-          response_latency_ms: 1.2
+          response_latency_ms: 1.2,
+          traffic_mode: "multivariate_speculative_boost"
         }, null, 2),
         seeds: JSON.stringify({
           feature_name: "ai_routing_engine",
           type: "MULTIVARIATE",
           default_enabled: true,
           multivariate_options: [
-            { id: 101, string_value: "control_standard", default_percentage_allocation: 33.33 },
-            { id: 102, string_value: "variant_speculative", default_percentage_allocation: 33.33 },
-            { id: 103, string_value: "variant_ensemble", default_percentage_allocation: 33.34 }
+            { id: 101, string_value: "control_standard", default_percentage_allocation: 15.0 },
+            { id: 102, string_value: "variant_speculative", default_percentage_allocation: 20.0 },
+            { id: 103, string_value: "variant_ensemble", default_percentage_allocation: 65.0 }
           ],
-          air_gapped_persistence: true
+          air_gapped_persistence: true,
+          consensus_engine: "claude-haiku-ensemble"
         }, null, 2),
         airgap: "[PROBE: AIR-GAPPED ZERO-EGRESS TEST]\nExternal Gateway (WAN): DISABLED (iptables DROP 0.0.0.0/0)\nInternal Docker Bridge (172.20.0.0/16): ACTIVE\nLocal Flag Evaluation Latency: 0.14ms (Direct in-memory hash cache)\nFailed Evaluations: 0 / 10,000 (0.00% error rate)\nResult: 100% Self-Sovereign • Zero External Vendor Dependency"
       };
 
       var diagBox = document.getElementById('diagTerminalBox');
+      var isDiagStreaming = false;
+
+      function streamDiagOutput(text) {
+        if (!diagBox) return;
+        if (isDiagStreaming) return;
+        isDiagStreaming = true;
+
+        diagBox.style.borderColor = '#06B6D4';
+        diagBox.style.boxShadow = '0 0 20px rgba(6, 182, 212, 0.25)';
+
+        diagBox.textContent = "";
+        var charIdx = 0;
+        var timer = setInterval(function() {
+          charIdx += 8;
+          diagBox.textContent = text.substring(0, charIdx) + "_";
+          if (charIdx >= text.length) {
+            clearInterval(timer);
+            diagBox.textContent = text;
+            diagBox.style.borderColor = '#10B981';
+            diagBox.style.boxShadow = 'none';
+            isDiagStreaming = false;
+          }
+        }, 12);
+      }
+
       document.querySelectorAll('.diag-btn').forEach(function(btn) {
         btn.addEventListener('click', function() {
           document.querySelectorAll('.diag-btn').forEach(function(b) { b.classList.remove('active'); });
           btn.classList.add('active');
           var probe = btn.getAttribute('data-probe');
-          if (diagBox && diagData[probe]) {
-            diagBox.textContent = diagData[probe];
-            diagBox.style.borderColor = '#10B981';
-            diagBox.style.boxShadow = '0 0 20px rgba(16, 185, 129, 0.25)';
-            setTimeout(function() {
-              diagBox.style.borderColor = 'rgba(255,255,255,0.1)';
-              diagBox.style.boxShadow = 'none';
-            }, 600);
+
+          if (probe === 'postgres') {
+            // Balanced state
+            smoothlyTransitionWeights(33, 33, 34);
+            if (window.topology3D && typeof window.topology3D.pulseProbe === 'function') {
+              window.topology3D.pulseProbe(0x3B82F6);
+            }
+            updateHudText('CLUSTER TOPOLOGY • POSTGRES 15 (5432) BALANCED', '#3B82F6');
+            streamDiagOutput(diagData.postgres);
+
+          } else if (probe === 'flagsmith') {
+            // Speculative winner surge (20% / 65% / 15%)
+            smoothlyTransitionWeights(20, 65, 15);
+            if (window.topology3D && typeof window.topology3D.pulseProbe === 'function') {
+              window.topology3D.pulseProbe(0x10B981);
+            }
+            updateHudText('CLUSTER TOPOLOGY • SPECULATIVE WINNER SURGE (65%)', 'var(--accent-emerald)');
+            streamDiagOutput(diagData.flagsmith);
+
+          } else if (probe === 'seeds') {
+            // Ensemble focus surge (15% / 20% / 65%)
+            smoothlyTransitionWeights(15, 20, 65);
+            if (window.topology3D && typeof window.topology3D.pulseProbe === 'function') {
+              window.topology3D.pulseProbe(0x8B5CF6);
+            }
+            updateHudText('CLUSTER TOPOLOGY • ENSEMBLE CONSENSUS FOCUS (65%)', 'var(--accent-purple)');
+            streamDiagOutput(diagData.seeds);
+
+          } else if (probe === 'airgap') {
+            // Air-gapped self-sovereign control (45% / 30% / 25%)
+            smoothlyTransitionWeights(45, 30, 25);
+            if (window.topology3D && typeof window.topology3D.pulseProbe === 'function') {
+              window.topology3D.pulseProbe(0x06B6D4);
+            }
+            updateHudText('CLUSTER TOPOLOGY • AIR-GAPPED SHIELDED (0% LEAKAGE)', '#06B6D4');
+            streamDiagOutput(diagData.airgap);
           }
         });
       });
-    });
-  </script>
+    });</script>
 </body>
 </html>

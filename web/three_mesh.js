@@ -685,7 +685,8 @@ class NetworkTopology3D {
 
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(50, width / height, 0.1, 1000);
-    this.camera.position.set(0, 0, 24);
+    this.camera.position.set(0, 3, 24);
+    this.camera.lookAt(0, 0, 0);
 
     this.renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
     this.renderer.setSize(width, height);
@@ -753,12 +754,39 @@ class NetworkTopology3D {
       this.renderer.setSize(w, h);
     });
 
+    this.probePulse = 0.0;
+    let time = 0;
+
     const animate = () => {
       requestAnimationFrame(animate);
-      this.group.rotation.z += 0.002;
-      this.core.rotation.y += 0.008;
+      time += 0.015;
 
-      // Animate flowing data packets
+      // Active 3D Compound Orbiting
+      this.group.rotation.y += 0.006;
+      this.group.rotation.x = Math.sin(time * 0.6) * 0.22;
+      this.group.rotation.z += 0.003;
+
+      // Core spinning
+      this.core.rotation.y += 0.015;
+      this.core.rotation.x += 0.008;
+
+      // Arm nodes local tumbling
+      if (this.armNodes.length >= 3) {
+        this.armNodes[0].rotation.y += 0.012;
+        this.armNodes[1].rotation.x += 0.015;
+        this.armNodes[2].rotation.z += 0.014;
+      }
+
+      if (this.probePulse > 0.02) {
+        this.probePulse *= 0.92;
+        const s = 1.0 + this.probePulse * 0.45;
+        this.core.scale.set(s, s, s);
+      } else {
+        this.probePulse = 0;
+        this.core.scale.set(1, 1, 1);
+      }
+
+      // Animate flowing data packets along each spline
       this.dataPackets.forEach((pkt) => {
         pkt.progress += pkt.speed;
         if (pkt.progress > 1) pkt.progress = 0;
@@ -767,7 +795,7 @@ class NetworkTopology3D {
         pkt.mesh.position.set(
           tx * pkt.progress,
           ty * pkt.progress,
-          Math.sin(pkt.progress * Math.PI) * 2.0
+          Math.sin(pkt.progress * Math.PI) * 2.2
         );
       });
 
@@ -778,9 +806,33 @@ class NetworkTopology3D {
 
   updateTrafficSplit(ctrl, spec, ens) {
     if (this.armNodes.length < 3) return;
-    this.armNodes[0].scale.setScalar(0.8 + (ctrl / 100) * 1.5);
-    this.armNodes[1].scale.setScalar(0.8 + (spec / 100) * 1.5);
-    this.armNodes[2].scale.setScalar(0.8 + (ens / 100) * 1.5);
+    this.armNodes[0].scale.setScalar(0.6 + (ctrl / 100) * 2.2);
+    this.armNodes[1].scale.setScalar(0.6 + (spec / 100) * 2.2);
+    this.armNodes[2].scale.setScalar(0.6 + (ens / 100) * 2.2);
+
+    // Dynamically adjust packet speeds along each branch according to weight!
+    if (this.dataPackets.length >= 12) {
+      for (let i = 0; i < 4; i++) {
+        this.dataPackets[i].speed = 0.006 + (ctrl / 100) * 0.038;
+      }
+      for (let i = 4; i < 8; i++) {
+        this.dataPackets[i].speed = 0.006 + (spec / 100) * 0.038;
+      }
+      for (let i = 8; i < 12; i++) {
+        this.dataPackets[i].speed = 0.006 + (ens / 100) * 0.038;
+      }
+    }
+  }
+
+  pulseProbe(colorHex) {
+    this.probePulse = 1.2;
+    if (colorHex && this.coreMat) {
+      const c = new THREE.Color(colorHex);
+      this.coreMat.color.copy(c);
+      setTimeout(() => {
+        if (this.coreMat) this.coreMat.color.setHex(0xFFFFFF);
+      }, 800);
+    }
   }
 }
 
