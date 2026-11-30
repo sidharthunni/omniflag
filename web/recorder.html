@@ -3,18 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DepthWizard · Screen & Voice Studio</title>
+  <title>OmniFlag · High-Definition Screen & System Audio Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #030712;
-      --card: rgba(15, 23, 42, 0.85);
-      --border: rgba(255, 255, 255, 0.1);
+      --card: rgba(15, 23, 42, 0.88);
+      --border: rgba(255, 255, 255, 0.12);
       --accent: #0ea5e9;
       --accent-glow: rgba(14, 165, 233, 0.35);
       --success: #10b981;
       --danger: #ef4444;
+      --warning: #f59e0b;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -30,7 +31,7 @@
     }
     .container {
       width: 100%;
-      max-width: 680px;
+      max-width: 740px;
       background: var(--card);
       backdrop-filter: blur(24px);
       border: 1px solid var(--border);
@@ -48,9 +49,9 @@
       color: var(--accent);
       background: rgba(14, 165, 233, 0.15);
       border: 1px solid rgba(14, 165, 233, 0.35);
-      padding: 4px 12px;
+      padding: 4px 14px;
       border-radius: 20px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       text-transform: uppercase;
       letter-spacing: 0.8px;
     }
@@ -63,25 +64,69 @@
     p.sub {
       font-size: 13px;
       color: #94a3b8;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
       line-height: 1.5;
     }
-    .mic-meter-box {
-      background: rgba(3, 7, 18, 0.7);
-      border: 1px solid rgba(255,255,255,0.08);
+
+    /* Important Notice for System Audio & Dropdowns */
+    .notice-card {
+      background: rgba(14, 165, 233, 0.08);
+      border: 1px solid rgba(14, 165, 233, 0.25);
       border-radius: 12px;
       padding: 14px 18px;
-      margin-bottom: 24px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
+      margin-bottom: 22px;
+      text-align: left;
+      font-size: 12px;
+      line-height: 1.6;
+      color: #cbd5e1;
     }
-    .mic-icon { font-size: 20px; }
+    .notice-card strong { color: #38bdf8; }
+    .notice-card ul { margin-left: 20px; margin-top: 6px; }
+    .notice-card li { margin-bottom: 4px; }
+    .notice-card code {
+      background: rgba(0, 0, 0, 0.4);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      color: #f1f5f9;
+      font-size: 11px;
+    }
+
+    .audio-meters-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .meter-box {
+      background: rgba(3, 7, 18, 0.75);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: left;
+    }
+    .meter-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .meter-status {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      color: #38bdf8;
+    }
     .meter-container {
-      flex: 1;
-      height: 12px;
+      height: 10px;
       background: rgba(255,255,255,0.08);
-      border-radius: 6px;
+      border-radius: 5px;
       overflow: hidden;
       position: relative;
     }
@@ -89,23 +134,16 @@
       height: 100%;
       width: 0%;
       background: linear-gradient(90deg, #10b981 0%, #fbbf24 70%, #ef4444 100%);
-      border-radius: 6px;
+      border-radius: 5px;
       transition: width 0.05s ease-out;
     }
-    .meter-label {
-      font-size: 11px;
-      font-weight: 700;
-      color: #34d399;
-      font-family: 'JetBrains Mono', monospace;
-      min-width: 80px;
-      text-align: right;
-    }
+
     .timer-display {
       font-family: 'JetBrains Mono', monospace;
       font-size: 38px;
       font-weight: 800;
       color: #fff;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       letter-spacing: 2px;
     }
     .timer-display.recording {
@@ -113,6 +151,7 @@
       animation: pulseText 1.5s infinite;
     }
     @keyframes pulseText { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+
     .btn-row {
       display: flex;
       gap: 12px;
@@ -168,7 +207,7 @@
       background: rgba(255,255,255,0.03);
       border-radius: 12px;
       padding: 16px;
-      margin-top: 24px;
+      margin-top: 20px;
       text-align: left;
       font-size: 12px;
       color: #94a3b8;
@@ -188,17 +227,39 @@
 <body>
 
   <div class="container">
-    <div class="badge">🎙️ Ubuntu Wayland Screen & Voice Studio</div>
-    <h1>Record Screen & Microphone Together</h1>
-    <p class="sub">Ubuntu's default screen recorder (Print Screen) <b>disables mic audio by design</b>.<br>This built-in tool captures your full screen and your <b>HyperX Headset Mic</b> together in high fidelity.</p>
+    <div class="badge">[ OmniFlag Studio · Dual-Source Audio Mixer ]</div>
+    <h1>Capture Screen, System Audio &amp; Microphone</h1>
+    <p class="sub">Records high-definition screen video while simultaneously mixing system/tab audio (AI speech, sounds) and your microphone voiceover into one unified recording track.</p>
 
-    <!-- Live Microphone Level Meter -->
-    <div class="mic-meter-box">
-      <span class="mic-icon" id="micIcon">🎙️</span>
-      <div class="meter-container">
-        <div class="meter-bar" id="meterBar"></div>
+    <!-- Important Guidance Notice -->
+    <div class="notice-card">
+      <strong>CRITICAL INSTRUCTIONS FOR AUDIO &amp; DROPDOWN MENUS:</strong>
+      <ul>
+        <li><strong>System/Tab Audio:</strong> When the browser screen share popup appears, select <code>Chrome Tab</code> (or <code>Entire Screen</code>) and <strong>ensure the "Also share tab audio" / "Share system audio" checkbox is CHECKED</strong>. If unchecked, the browser blocks audio from reaching the recorder.</li>
+        <li><strong>Language &amp; Select Menus:</strong> Selecting <code>Entire Screen</code> guarantees OS-level elements and native dropdown popups are cleanly recorded without window clipping. Custom DOM dropdowns are also now fully embedded inside web pages.</li>
+      </ul>
+    </div>
+
+    <!-- Live Dual-Source Audio Level Meters -->
+    <div class="audio-meters-row">
+      <div class="meter-box">
+        <div class="meter-header">
+          <span>Microphone Voice</span>
+          <span class="meter-status" id="micStatus">Ready</span>
+        </div>
+        <div class="meter-container">
+          <div class="meter-bar" id="micMeterBar"></div>
+        </div>
       </div>
-      <span class="meter-label" id="meterLabel">Mic: Ready</span>
+      <div class="meter-box">
+        <div class="meter-header">
+          <span>System / Tab Audio</span>
+          <span class="meter-status" id="sysStatus">Standby</span>
+        </div>
+        <div class="meter-container">
+          <div class="meter-bar" id="sysMeterBar"></div>
+        </div>
+      </div>
     </div>
 
     <!-- Live Timer -->
@@ -207,13 +268,13 @@
     <!-- Action Buttons -->
     <div class="btn-row">
       <button class="btn-start" id="btnStart" onclick="startRecording()">
-        <span>🔴</span> Start Screen & Mic Recording
+        Start Recording (Screen + System + Mic)
       </button>
       <button class="btn-stop" id="btnStop" onclick="stopRecording()">
-        <span>⏹️</span> Stop Recording
+        Stop Recording
       </button>
       <button class="btn-download" id="btnDownload" onclick="downloadVideo()">
-        <span>💾</span> Download Video (with Voiceover)
+        Download Master Recording (.webm)
       </button>
     </div>
 
@@ -223,91 +284,194 @@
     </div>
 
     <div class="steps-box">
-      <b>Quick 3-Step Guide:</b><br>
-      1. Click <b>Start Screen & Mic Recording</b> (allow microphone if Chrome asks).<br>
-      2. When prompted: choose <b>Entire Screen</b> (or DepthWizard tab) and click <b>Share</b>.<br>
-      3. Switch to your DepthWizard tab and read your 5-minute script. When done, click <b>Stop & Download</b>!
+      <b>Recording Checklist:</b><br>
+      1. Click <b>Start Recording</b> and allow microphone access.<br>
+      2. In the Chrome dialog, select the desired Tab or Entire Screen, and <b>check "Also share tab audio"</b>.<br>
+      3. Navigate to your Ekalavya or OmniFlag presentation tab and proceed with your demonstration. AI agent voice output, sound effects, and your speech are actively mixed.<br>
+      4. When finished, return here or click "Stop sharing" in the browser banner, then click <b>Download Master Recording</b>.
     </div>
 
-    <a href="/" class="back-link">← Return to DepthWizard 3D Command Center</a>
+    <a href="./index.html" class="back-link">&larr; Return to Dashboard</a>
   </div>
 
   <script>
     let mediaRecorder = null;
     let recordedChunks = [];
     let audioContext = null;
-    let analyser = null;
     let micStream = null;
     let displayStream = null;
+    let mixedAudioStream = null;
+    let micAnalyser = null;
+    let sysAnalyser = null;
     let timerInterval = null;
     let secondsElapsed = 0;
     let recordedBlob = null;
+    let animFrameId = null;
 
-    // Monitor mic audio levels in real time
+    // Monitor mic audio levels
     async function initMicMonitor() {
       try {
-        micStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
-        audioContext = new (window.AudioContext || window.webkitAudioContext)();
-        const source = audioContext.createMediaStreamSource(micStream);
-        analyser = audioContext.createAnalyser();
-        analyser.fftSize = 256;
-        source.connect(analyser);
-
-        const dataArray = new Uint8Array(analyser.frequencyBinCount);
-        const meterBar = document.getElementById('meterBar');
-        const meterLabel = document.getElementById('meterLabel');
-
-        function updateMeter() {
-          if (!analyser) return;
-          analyser.getByteFrequencyData(dataArray);
-          let sum = 0;
-          for (let i = 0; i < dataArray.length; i++) {
-            sum += dataArray[i];
-          }
-          const avg = sum / dataArray.length;
-          const pct = Math.min(100, Math.round((avg / 128) * 100));
-          meterBar.style.width = pct + '%';
-          if (pct > 5) {
-            meterLabel.innerText = 'Voice: ' + pct + '%';
-            meterLabel.style.color = '#34d399';
-          } else {
-            meterLabel.innerText = 'Mic: Active';
-            meterLabel.style.color = '#94a3b8';
-          }
-          requestAnimationFrame(updateMeter);
+        micStream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true
+          },
+          video: false
+        });
+        if (!audioContext) {
+          audioContext = new (window.AudioContext || window.webkitAudioContext)();
         }
-        updateMeter();
+        if (audioContext.state === 'suspended') {
+          await audioContext.resume();
+        }
+        const source = audioContext.createMediaStreamSource(micStream);
+        micAnalyser = audioContext.createAnalyser();
+        micAnalyser.fftSize = 256;
+        source.connect(micAnalyser);
+        document.getElementById('micStatus').innerText = 'Active';
       } catch (e) {
         console.warn('Mic pre-access:', e.message);
-        document.getElementById('meterLabel').innerText = 'Mic: Click Start';
+        document.getElementById('micStatus').innerText = 'Click Start';
       }
     }
     initMicMonitor();
 
+    function updateAudioMeters() {
+      const dataArray = new Uint8Array(128);
+
+      // Mic meter
+      if (micAnalyser) {
+        micAnalyser.getByteFrequencyData(dataArray);
+        let sum = 0;
+        for (let i = 0; i < dataArray.length; i++) sum += dataArray[i];
+        const avg = sum / dataArray.length;
+        const pct = Math.min(100, Math.round((avg / 128) * 100));
+        const bar = document.getElementById('micMeterBar');
+        if (bar) bar.style.width = pct + '%';
+        const status = document.getElementById('micStatus');
+        if (status) {
+          if (pct > 4) {
+            status.innerText = `Speaking: ${pct}%`;
+            status.style.color = '#34d399';
+          } else {
+            status.innerText = 'Active';
+            status.style.color = '#38bdf8';
+          }
+        }
+      }
+
+      // System / Tab audio meter
+      if (sysAnalyser) {
+        sysAnalyser.getByteFrequencyData(dataArray);
+        let sum = 0;
+        for (let i = 0; i < dataArray.length; i++) sum += dataArray[i];
+        const avg = sum / dataArray.length;
+        const pct = Math.min(100, Math.round((avg / 128) * 100));
+        const bar = document.getElementById('sysMeterBar');
+        if (bar) bar.style.width = pct + '%';
+        const status = document.getElementById('sysStatus');
+        if (status) {
+          if (pct > 2) {
+            status.innerText = `Playing: ${pct}%`;
+            status.style.color = '#10b981';
+          } else {
+            status.innerText = 'Connected';
+            status.style.color = '#38bdf8';
+          }
+        }
+      }
+
+      animFrameId = requestAnimationFrame(updateAudioMeters);
+    }
+    updateAudioMeters();
+
     async function startRecording() {
       try {
-        if (!micStream) {
-          micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        if (!audioContext) {
+          audioContext = new (window.AudioContext || window.webkitAudioContext)();
         }
+        if (audioContext.state === 'suspended') {
+          await audioContext.resume();
+        }
+
+        // 1. Acquire mic stream if not already active
+        if (!micStream || !micStream.active) {
+          micStream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+              echoCancellation: true,
+              noiseSuppression: true,
+              autoGainControl: true
+            }
+          });
+          const micSrc = audioContext.createMediaStreamSource(micStream);
+          micAnalyser = audioContext.createAnalyser();
+          micAnalyser.fftSize = 256;
+          micSrc.connect(micAnalyser);
+          document.getElementById('micStatus').innerText = 'Active';
+        }
+
+        // 2. Prompt for display media with explicit audio requested
         displayStream = await navigator.mediaDevices.getDisplayMedia({
-          video: { frameRate: { ideal: 30 } },
-          audio: true
+          video: {
+            frameRate: { ideal: 60 },
+            cursor: 'always'
+          },
+          audio: {
+            echoCancellation: false,
+            noiseSuppression: false,
+            autoGainControl: false
+          }
         });
 
-        // Combine display video with mic audio track
-        const combinedTracks = [
-          ...displayStream.getVideoTracks(),
-          ...micStream.getAudioTracks()
-        ];
-        const combinedStream = new MediaStream(combinedTracks);
+        // 3. Setup Web Audio Destination to mix Mic + System audio
+        const audioDestination = audioContext.createMediaStreamDestination();
 
+        // Connect Mic
+        const micSource = audioContext.createMediaStreamSource(micStream);
+        const micGain = audioContext.createGain();
+        micGain.gain.value = 1.0;
+        micSource.connect(micGain);
+        micGain.connect(audioDestination);
+
+        // Connect Display Audio (System / Tab Audio) if user granted audio
+        const sysAudioTracks = displayStream.getAudioTracks();
+        if (sysAudioTracks.length > 0) {
+          const sysStream = new MediaStream([sysAudioTracks[0]]);
+          const sysSource = audioContext.createMediaStreamSource(sysStream);
+          const sysGain = audioContext.createGain();
+          sysGain.gain.value = 1.0;
+          sysAnalyser = audioContext.createAnalyser();
+          sysAnalyser.fftSize = 256;
+
+          sysSource.connect(sysGain);
+          sysGain.connect(sysAnalyser);
+          sysGain.connect(audioDestination);
+          document.getElementById('sysStatus').innerText = 'Connected';
+        } else {
+          document.getElementById('sysStatus').innerText = 'No Tab Audio Checked';
+          console.warn('User did not check Share tab audio / system audio in the screen picker dialog.');
+        }
+
+        // 4. Combine Video track + Mixed Audio track
+        const mixedTracks = [
+          ...displayStream.getVideoTracks(),
+          ...audioDestination.stream.getAudioTracks()
+        ];
+        const combinedStream = new MediaStream(mixedTracks);
+
+        // 5. Select optimal MIME type
         let mime = 'video/webm;codecs=vp9,opus';
         if (!MediaRecorder.isTypeSupported(mime)) mime = 'video/webm;codecs=vp8,opus';
         if (!MediaRecorder.isTypeSupported(mime)) mime = 'video/webm';
 
-        mediaRecorder = new MediaRecorder(combinedStream, { mimeType: mime });
-        recordedChunks = [];
+        mediaRecorder = new MediaRecorder(combinedStream, {
+          mimeType: mime,
+          audioBitsPerSecond: 192000,
+          videoBitsPerSecond: 4000000
+        });
 
+        recordedChunks = [];
         mediaRecorder.ondataavailable = (e) => {
           if (e.data && e.data.size > 0) recordedChunks.push(e.data);
         };
@@ -321,11 +485,12 @@
           document.getElementById('btnDownload').style.display = 'inline-flex';
           document.getElementById('btnStop').style.display = 'none';
           document.getElementById('btnStart').style.display = 'inline-flex';
-          document.getElementById('btnStart').innerHTML = '<span>🔄</span> Record Again';
+          document.getElementById('btnStart').innerText = 'Record Again';
           clearInterval(timerInterval);
           document.getElementById('timerDisplay').classList.remove('recording');
         };
 
+        // If user stops sharing via browser bar
         displayStream.getVideoTracks()[0].onended = () => {
           stopRecording();
         };
@@ -365,7 +530,8 @@
       if (!recordedBlob) return;
       const a = document.createElement('a');
       a.href = URL.createObjectURL(recordedBlob);
-      a.download = 'DepthWizard_ControlX_SIH26175_Demo.webm';
+      const timestamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+      a.download = `OmniFlag_Screen_Voice_Recording_${timestamp}.webm`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
