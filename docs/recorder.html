@@ -264,6 +264,7 @@
 
     <!-- Live Timer -->
     <div class="timer-display" id="timerDisplay">00:00</div>
+    <div id="qualityBadge" style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #38bdf8; margin-top: -12px; margin-bottom: 18px; letter-spacing: 0.5px;">QUALITY: 1080p+ NATIVE HD &middot; 60 FPS &middot; 16 MBPS (DETAIL MODE)</div>
 
     <!-- Action Buttons -->
     <div class="btn-row">
@@ -411,18 +412,41 @@
           document.getElementById('micStatus').innerText = 'Active';
         }
 
-        // 2. Prompt for display media with explicit audio requested
+        // 2. Prompt for display media at native Full HD / 4K with explicit audio requested
+        const targetW = Math.max(window.screen.width * (window.devicePixelRatio || 1), 1920);
+        const targetH = Math.max(window.screen.height * (window.devicePixelRatio || 1), 1080);
         displayStream = await navigator.mediaDevices.getDisplayMedia({
           video: {
-            frameRate: { ideal: 60 },
+            width: { ideal: targetW, max: 3840 },
+            height: { ideal: targetH, max: 2160 },
+            frameRate: { ideal: 60, max: 60 },
             cursor: 'always'
           },
           audio: {
             echoCancellation: false,
             noiseSuppression: false,
-            autoGainControl: false
+            autoGainControl: false,
+            sampleRate: 48000,
+            channelCount: 2
           }
         });
+
+        // Hint encoder to preserve sharp UI text, thin lines, and charts without blur
+        const videoTrack = displayStream.getVideoTracks()[0];
+        if (videoTrack) {
+          if ('contentHint' in videoTrack) {
+            videoTrack.contentHint = 'detail';
+          }
+          const settings = videoTrack.getSettings ? videoTrack.getSettings() : {};
+          const actualW = settings.width || targetW;
+          const actualH = settings.height || targetH;
+          const actualFps = Math.round(settings.frameRate || 60);
+          const qBadge = document.getElementById('qualityBadge');
+          if (qBadge) {
+            qBadge.innerText = `CAPTURING: ${actualW}x${actualH} @ ${actualFps} FPS · 16 MBPS HD (DETAIL MODE)`;
+            qBadge.style.color = '#10b981';
+          }
+        }
 
         // 3. Setup Web Audio Destination to mix Mic + System audio
         const audioDestination = audioContext.createMediaStreamDestination();
@@ -460,15 +484,16 @@
         ];
         const combinedStream = new MediaStream(mixedTracks);
 
-        // 5. Select optimal MIME type
+        // 5. Select optimal high-definition MIME type & high bitrate
         let mime = 'video/webm;codecs=vp9,opus';
+        if (!MediaRecorder.isTypeSupported(mime)) mime = 'video/webm;codecs=h264,opus';
         if (!MediaRecorder.isTypeSupported(mime)) mime = 'video/webm;codecs=vp8,opus';
         if (!MediaRecorder.isTypeSupported(mime)) mime = 'video/webm';
 
         mediaRecorder = new MediaRecorder(combinedStream, {
           mimeType: mime,
-          audioBitsPerSecond: 192000,
-          videoBitsPerSecond: 4000000
+          audioBitsPerSecond: 256000,
+          videoBitsPerSecond: 16000000
         });
 
         recordedChunks = [];
